@@ -1,0 +1,791 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import CharacterCard from '../components/CharacterCard.astro';
+import NovelCard from '../components/NovelCard.astro';
+
+// ---------- Collections ----------
+const allCharacters = (await getCollection('characters')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const allNovels = (await getCollection('novels')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+// El Detective NO aparece en el orbital (anonimato canónico).
+// Solo los 3 personajes con retrato real entran en el anillo medio.
+const orbitalCharacters = allCharacters.filter(
+  c => c.data.portraitMode === 'image',
+);
+
+// Posiciones canónicas del orbital (las dejamos hardcoded por slug —
+// el orden importa narrativamente y los pares posición↔personaje son
+// estables). Si en el futuro se añade un cuarto personaje al orbital,
+// se reasignan aquí.
+const characterPositions: Record<string, { top: string; left: string }> = {
+  'abigail-perez':   { top: '18%', left: '50%' },  // ápice superior
+  'ray-salazar':     { top: '66%', left: '78%' },  // base derecha
+  'natalia-clemente':{ top: '66%', left: '22%' },  // base izquierda
+};
+
+const novelPositions: Record<string, { top: string; left: string }> = {
+  'las-reglas-de-la-noche': { top: '27%', left: '90%' }, // arriba derecha
+  'la-sota-de-corazones':   { top: '96%', left: '50%' }, // abajo
+  'la-pequena-fenicia':     { top: '27%', left: '10%' }, // arriba izquierda
+};
+
+// Etiqueta corta de novelas para el tooltip del personaje
+const novelShortLabel: Record<string, string> = {
+  'las-reglas-de-la-noche': 'Reglas',
+  'la-sota-de-corazones': 'Sota',
+  'la-pequena-fenicia': 'Fenicia',
+};
+function characterMeta(c: CollectionEntry<'characters'>): string {
+  return c.data.novels.map(slug => novelShortLabel[slug] ?? slug).join(' · ');
+}
+
+// ---------- Trazos del manifiesto destilado (4 cards bajo el hero) ----------
+type Trazo = {
+  number: string;
+  titleGold: string;
+  titleLight: string;
+  body: string;
+};
+
+const trazos: readonly Trazo[] = [
+  {
+    number: '01',
+    titleGold: 'Sol y',
+    titleLight: 'Sombra',
+    body: 'Crimen a 40 grados a la sombra. Málaga, Costa del Sol, <em>lujo obsceno</em> y chiringuitos de playa. La oscuridad no viene de la falta de luz, sino de la falta de escrúpulos.',
+  },
+  {
+    number: '02',
+    titleGold: 'La Risa',
+    titleLight: 'Nerviosa',
+    body: 'Humor negro como mecanismo de supervivencia. El protagonista <em>le roba el reloj de oro al criminal después de matarlo</em>. Cuando la situación es tan absurda que solo queda reír.',
+  },
+  {
+    number: '03',
+    titleGold: 'Tech',
+    titleLight: 'Noir',
+    body: 'Crimen clásico + IA, cripto, biohacking, realidad social española. <em>Black Mirror comiendo jamón</em>. La tecnología es herramienta del crimen, no su protagonista.',
+  },
+  {
+    number: '04',
+    titleGold: 'Super',
+    titleLight: 'vivientes',
+    body: 'No hay héroes — solo supervivientes. Protagonistas amorales, hedonistas o rotos que hacen lo correcto por las razones equivocadas. <em>Ray Salazar te salvará la vida, pero te cobrará la gasolina del Ferrari</em>.',
+  },
+];
+---
+
+<Layout
+  title="Boke Noir — Universo de novela negra malaguita"
+  description="Boke Noir: tres novelas, cuatro protagonistas, una Costa del Sol que esconde más de lo que enseña. Un universo de novela negra malaguita escrito por Uriel Montero Seijas."
+>
+  <!-- ============================================================
+       HERO + ORBITAL
+       ============================================================ -->
+  <section class="hero">
+    <div class="hero-titles">
+      <p class="hero-tagline">Novela negra malaguita</p>
+      <h1 class="hero-title">
+        <span class="title-gold">Boke</span>
+        <span class="title-light">Noir</span>
+      </h1>
+    </div>
+
+    <div class="orbital-stage" aria-label="Mapa orbital del universo Boke Noir">
+      <!-- Anillos guía SVG de fondo -->
+      <svg class="orbital-rings" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <g class="ring-outer">
+          <circle cx="50" cy="50" r="46" />
+        </g>
+        <circle class="ring-inner" cx="50" cy="50" r="32" />
+        <circle class="ring-inner inner-dotted" cx="50" cy="50" r="14" />
+      </svg>
+
+      <!-- Líneas de relación núcleo→personajes -->
+      <svg class="orbit-connections" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="50" y1="50" x2="50" y2="18" />
+        <line x1="50" y1="50" x2="78" y2="66" />
+        <line x1="50" y1="50" x2="22" y2="66" />
+      </svg>
+
+      <!-- NÚCLEO: La Buganvilla — pieza nuclear del universo -->
+      <a href="#manifiesto" class="orbit-core" title="La Buganvilla — la urbanización donde todo confluye">
+        <img class="orbit-core-img" src="/images/locations/villa-ferdinand.jpg" alt="La Buganvilla" />
+        <span class="orbit-core-label">La Buganvilla</span>
+      </a>
+
+      <!-- ANILLO MEDIO: 3 personajes con retrato -->
+      {orbitalCharacters.map(c => {
+        const pos = characterPositions[c.id];
+        if (!pos) return null;
+        return (
+          <a
+            href={`/personajes/${c.id}`}
+            class="orbit-node orbit-node-character"
+            style={`top: ${pos.top}; left: ${pos.left};`}
+          >
+            <div class="orbit-node-circle">
+              <div class="orbit-node-portrait">
+                {c.data.portrait && <img src={c.data.portrait} alt={c.data.name} />}
+              </div>
+            </div>
+            <div class="orbit-tooltip">
+              <h4>{c.data.name}</h4>
+              <p>{c.data.tag}</p>
+              <span class="meta">{characterMeta(c)}</span>
+            </div>
+          </a>
+        );
+      })}
+
+      <!-- ANILLO EXTERIOR: 3 novelas con portada real (rotación lenta) -->
+      <div class="orbit-outer-track">
+        {allNovels.map(n => {
+          const pos = novelPositions[n.id];
+          if (!pos) return null;
+          const statusLabel = n.data.status === 'publicada' ? 'Publicada' : 'Próximamente';
+          return (
+            <a
+              href={`/novelas/${n.id}`}
+              class="orbit-node orbit-node-novel"
+              style={`top: ${pos.top}; left: ${pos.left};`}
+            >
+              <div class="orbit-node-cover">
+                <img src={n.data.cover} alt={n.data.title} />
+              </div>
+              <div class="orbit-tooltip">
+                <h4>{n.data.title}</h4>
+                <p>{n.data.tagline}</p>
+                <span class="meta">{n.data.year} · {statusLabel}</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+
+    <p class="hero-subtitle">
+      Una nueva forma de entender el crimen se ha asentado en la Costa del Sol.
+      Tres novelas unidas por el mismo universo. Causa y efecto. Un único destino.
+    </p>
+
+    <a href="#manifiesto" class="hero-scroll-cue">
+      <span>Manifiesto</span>
+      <span aria-hidden="true">↓</span>
+    </a>
+  </section>
+
+  <!-- ============================================================
+       BLOQUE A — Manifiesto destilado (4 trazos)
+       ============================================================ -->
+  <section id="manifiesto" class="block-manifiesto">
+    <div class="section-header">
+      <p class="eyebrow">El género</p>
+      <h2 class="display-title">
+        <span class="gold">Boke Noir,</span>
+        <span class="light">en cuatro trazos</span>
+      </h2>
+      <div class="ornament-line"></div>
+    </div>
+
+    <div class="trazos-grid">
+      {trazos.map(t => (
+        <article class="trazo">
+          <span class="trazo-number" aria-hidden="true">{t.number}</span>
+          <h3 class="trazo-title">
+            <span class="gold">{t.titleGold}</span> <span class="light">{t.titleLight}</span>
+          </h3>
+          <p class="trazo-body" set:html={t.body} />
+        </article>
+      ))}
+    </div>
+
+    <div class="center-cta">
+      <a href="/genero" class="section-cta-link">Manifiesto completo</a>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       BLOQUE B — Las novelas
+       ============================================================ -->
+  <section id="novelas-block" class="block-novelas">
+    <div class="section-header">
+      <p class="eyebrow">Biblioteca noir</p>
+      <h2 class="display-title">
+        <span class="gold">Las</span> <span class="light">novelas</span>
+      </h2>
+      <div class="ornament-line"></div>
+    </div>
+
+    <div class="novelas-grid">
+      {allNovels.map(n => (
+        <NovelCard novel={n} variant="grid" />
+      ))}
+    </div>
+
+    <div class="center-cta">
+      <a href="/novelas" class="section-cta-link">Ver todas</a>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       BLOQUE C — El elenco
+       ============================================================ -->
+  <section id="personajes-block" class="block-personajes">
+    <div class="section-header">
+      <p class="eyebrow">El elenco</p>
+      <h2 class="display-title">
+        <span class="gold">Quién</span> <span class="light">habita Boke Noir</span>
+      </h2>
+      <div class="ornament-line"></div>
+    </div>
+
+    <div class="personajes-grid">
+      {allCharacters.map(c => (
+        <CharacterCard character={c} variant="grid" />
+      ))}
+    </div>
+
+    <div class="center-cta">
+      <a href="/personajes" class="section-cta-link">Conocerlos</a>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       BLOQUE D — Contacto
+       ============================================================ -->
+  <section id="contacto-block" class="block-contacto">
+    <div class="section-header">
+      <p class="eyebrow">Entra en la red</p>
+      <h2 class="display-title">
+        <span class="gold">Donde</span> <span class="light">encontrarme</span>
+      </h2>
+      <div class="ornament-line"></div>
+    </div>
+
+    <div class="contacto-text-wrap">
+      <p class="contacto-text">
+        Por ahora la conversación pasa por <em>Instagram</em>. Si quieres
+        saber qué leo, qué escribo o cuándo sale el siguiente libro, ese
+        es el sitio.
+      </p>
+      <a class="contacto-cta" href="/contacto">
+        Entrar en /contacto
+      </a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* =====================================================
+     HERO + ORBITAL
+     ===================================================== */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    justify-items: center;
+    padding: 6rem 2rem 4rem;
+    gap: 2rem;
+    position: relative;
+  }
+
+  .hero-titles {
+    text-align: center;
+    max-width: var(--max-line);
+  }
+
+  .hero-tagline {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.4em;
+    color: var(--blood-soft);
+    margin: 0 0 1.25rem;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(3rem, 9vw, 6.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin: 0;
+    font-variation-settings: 'opsz' 144, 'SOFT' 50;
+  }
+  :global(.title-gold) { color: var(--gold); }
+  :global(.title-light) { color: var(--text-main); }
+
+  .hero-subtitle {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-style: italic;
+    font-size: clamp(1rem, 1.8vw, 1.25rem);
+    line-height: 1.45;
+    color: var(--text-muted);
+    max-width: 32rem;
+    text-align: center;
+    margin: 1.5rem auto 0;
+  }
+
+  .hero-scroll-cue {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    text-decoration: none;
+    animation: float 2.4s ease-in-out infinite;
+  }
+  .hero-scroll-cue:hover { color: var(--gold); }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(0.4rem); }
+  }
+
+  /* ----------------------------------------------------------
+     MAPA ORBITAL — corazón del hero
+     ---------------------------------------------------------- */
+  .orbital-stage {
+    position: relative;
+    width: clamp(380px, 70vmin, 640px);
+    aspect-ratio: 1;
+    margin: 1rem auto;
+  }
+
+  /* Anillos guía SVG de fondo */
+  .orbital-rings {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .orbital-rings circle {
+    fill: none;
+    stroke: var(--gold-line);
+    stroke-width: 1;
+    stroke-dasharray: 2 6;
+    vector-effect: non-scaling-stroke;
+  }
+  .orbital-rings .ring-outer circle {
+    transform-origin: 50px 50px;
+    animation: rotate-slow 120s linear infinite;
+  }
+  .orbital-rings .ring-inner {
+    stroke: rgba(42, 133, 103, 0.25);
+    stroke-dasharray: 1 4;
+  }
+  .orbital-rings .inner-dotted {
+    stroke-dasharray: 0.5 2;
+  }
+
+  @keyframes rotate-slow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* Núcleo: La Buganvilla — foto recortada en círculo + glow + pulso. */
+  .orbit-core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(110px, 22%, 150px);
+    height: clamp(110px, 22%, 150px);
+    border-radius: 50%;
+    border: 1px solid var(--gold-line);
+    overflow: hidden;
+    box-shadow:
+      0 0 40px rgba(217, 162, 78, 0.18),
+      inset 0 0 40px rgba(139, 34, 56, 0.25);
+    cursor: pointer;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+    animation: pulse-core 5s ease-in-out infinite;
+    text-decoration: none;
+  }
+
+  @keyframes pulse-core {
+    0%, 100% {
+      box-shadow:
+        0 0 40px rgba(217, 162, 78, 0.18),
+        inset 0 0 40px rgba(139, 34, 56, 0.25);
+    }
+    50% {
+      box-shadow:
+        0 0 60px rgba(217, 162, 78, 0.3),
+        inset 0 0 50px rgba(139, 34, 56, 0.4);
+    }
+  }
+
+  .orbit-core:hover {
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow:
+      0 0 70px rgba(217, 162, 78, 0.4),
+      inset 0 0 50px rgba(139, 34, 56, 0.4);
+  }
+
+  .orbit-core-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: contrast(1.05) saturate(1.05);
+  }
+
+  .orbit-core-label {
+    position: absolute;
+    bottom: -2.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+    white-space: nowrap;
+  }
+
+  /* Nodos base (anillo medio) */
+  .orbit-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    text-decoration: none;
+  }
+  .orbit-node:hover { transform: translate(-50%, -50%) scale(1.08); }
+
+  .orbit-node-circle {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--bg-surface);
+    border: 1px solid var(--gold-line);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .orbit-node:hover .orbit-node-circle {
+    border-color: var(--gold);
+    box-shadow:
+      0 8px 28px rgba(0, 0, 0, 0.6),
+      0 0 24px rgba(217, 162, 78, 0.25);
+  }
+
+  .orbit-node-portrait {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-surface) 100%);
+    filter: grayscale(1) contrast(1.05);
+    transition: filter 0.4s ease;
+    position: relative;
+  }
+  .orbit-node-portrait img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    display: block;
+  }
+  .orbit-node:hover .orbit-node-portrait { filter: grayscale(0); }
+
+  /* Personajes (anillo medio) */
+  .orbit-node-character {
+    width: clamp(78px, 14%, 100px);
+    height: clamp(78px, 14%, 100px);
+  }
+
+  /* Novelas (anillo exterior) — track rotante con contrarrotación de nodos.
+     `pointer-events: none` en el track para que NO capture el cursor sobre
+     la villa central (cubre toda la stage por su `inset: 0`). Solo los
+     nodos de novela vuelven a recibir cursor con `pointer-events: auto`. */
+  .orbit-outer-track {
+    position: absolute;
+    inset: 0;
+    animation: rotate-slow 180s linear infinite;
+    transform-origin: center;
+    pointer-events: none;
+  }
+  .orbit-node-novel {
+    width: clamp(64px, 11%, 84px);
+    height: clamp(96px, 16.5%, 126px);
+    animation: rotate-counter 180s linear infinite;
+    transform-origin: center;
+    pointer-events: auto;
+  }
+  @keyframes rotate-counter {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to   { transform: translate(-50%, -50%) rotate(-360deg); }
+  }
+  .orbit-node-novel:hover {
+    animation-play-state: paused;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  /* Pausar también el track padre al hacer hover sobre cualquier novela —
+     si solo se pausa el nodo, el track sigue moviéndolo bajo el cursor. */
+  .orbital-stage:has(.orbit-node-novel:hover) .orbit-outer-track {
+    animation-play-state: paused;
+  }
+
+  .orbit-node-cover {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--gold-line);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    background: linear-gradient(160deg, var(--blood-dim), var(--bg-deep), var(--gold-dim));
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+  }
+  .orbit-node-novel:hover .orbit-node-cover {
+    border-color: var(--gold);
+    box-shadow:
+      0 8px 28px rgba(0, 0, 0, 0.7),
+      0 0 24px rgba(217, 162, 78, 0.25);
+  }
+  .orbit-node-cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Bocadillo de hover */
+  .orbit-tooltip {
+    position: absolute;
+    bottom: calc(100% + 0.9rem);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 11rem;
+    padding: 0.75rem 0.9rem;
+    background: rgba(21, 17, 15, 0.96);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--gold-line);
+    border-radius: 6px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 5;
+  }
+  .orbit-node:hover .orbit-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-2px);
+  }
+  .orbit-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--gold-line);
+  }
+  .orbit-tooltip h4 {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--gold);
+    margin: 0 0 0.2rem;
+  }
+  .orbit-tooltip p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+    margin: 0;
+  }
+  .orbit-tooltip .meta {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-top: 0.4rem;
+    font-style: normal;
+    display: block;
+  }
+
+  /* Líneas de relación */
+  .orbit-connections {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .orbit-connections line {
+    stroke: rgba(42, 133, 103, 0.18);
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media (max-width: 600px) {
+    .orbital-stage { width: 92vw; }
+    .orbit-tooltip { width: 9rem; }
+  }
+
+  /* =====================================================
+     BLOQUES EDITORIALES — Manifiesto / Novelas / Personajes / Contacto
+     OJO: nunca usar `padding: 0 2rem` (shorthand) en un selector con
+     más especificidad que el de cada bloque — machaca el padding
+     vertical al colapsarlo a 0. Cada bloque maneja su padding entero
+     con propiedades sin shorthand.
+     ===================================================== */
+  .block-manifiesto,
+  .block-novelas,
+  .block-personajes,
+  .block-contacto {
+    padding-top: var(--rhythm);
+    padding-bottom: var(--rhythm);
+    padding-inline: 2rem;
+  }
+
+  .center-cta {
+    text-align: center;
+    margin-top: 3rem;
+  }
+
+  /* MANIFIESTO DESTILADO — 4 cards */
+  .trazos-grid {
+    max-width: 64rem;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+  @media (max-width: 720px) {
+    .trazos-grid { grid-template-columns: 1fr; }
+  }
+
+  .trazo {
+    padding: 2rem 1.75rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 4px;
+    background: linear-gradient(180deg,
+      rgba(21, 17, 15, 0.7) 0%,
+      rgba(10, 8, 7, 0.5) 100%);
+    transition: border-color 0.3s ease, transform 0.3s ease;
+    position: relative;
+  }
+  .trazo:hover {
+    border-color: var(--green-line);
+    transform: translateY(-2px);
+  }
+
+  .trazo-number {
+    position: absolute;
+    top: 1rem;
+    right: 1.25rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 2rem;
+    color: rgba(217, 162, 78, 0.15);
+    line-height: 1;
+  }
+
+  .trazo-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    margin: 0 0 0.75rem;
+    letter-spacing: -0.005em;
+  }
+  .trazo-title .gold { color: var(--gold); }
+  .trazo-title .light { color: var(--text-main); }
+
+  .trazo-body {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    margin: 0;
+  }
+  .trazo-body :global(em) {
+    color: var(--green);
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  /* NOVELAS GRID (mismo patrón que /novelas) */
+  .novelas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+    max-width: 52rem;
+    margin: 0 auto;
+  }
+  @media (max-width: 720px) {
+    .novelas-grid { grid-template-columns: 1fr; gap: 3.5rem; max-width: 18rem; }
+  }
+
+  /* PERSONAJES GRID (mismo patrón que /personajes — incluye Detective con silueta) */
+  .personajes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    max-width: 72rem;
+    margin: 0 auto;
+  }
+  @media (max-width: 900px) {
+    .personajes-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .personajes-grid { grid-template-columns: 1fr; }
+  }
+
+  /* CONTACTO BLOCK */
+  .contacto-text-wrap {
+    max-width: var(--max-line);
+    margin: 0 auto;
+    text-align: center;
+  }
+  .contacto-text {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    margin: 0 0 2.5rem;
+  }
+  .contacto-text :global(em) { color: var(--green); font-style: italic; }
+  .contacto-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.75rem;
+    background: rgba(42, 133, 103, 0.08);
+    border: 1px solid var(--green);
+    border-radius: 4px;
+    color: var(--green-soft);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .contacto-cta:hover {
+    background: var(--green);
+    color: var(--bg-deep);
+    box-shadow: 0 0 24px rgba(42, 133, 103, 0.4);
+  }
+</style>

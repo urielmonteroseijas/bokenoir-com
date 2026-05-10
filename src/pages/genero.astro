@@ -1,0 +1,422 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+type Trazo = {
+  number: string;
+  eyebrow: string;
+  titleGold: string;
+  titleLight: string;
+  subtitle: string;
+  body: string;     // párrafo de cuerpo (puede contener <em>)
+  contrast: string; // bloque "No es..." (puede contener <em>)
+};
+
+const trazos: readonly Trazo[] = [
+  {
+    number: '01',
+    eyebrow: 'El Escenario',
+    titleGold: 'Sol y',
+    titleLight: 'Sombra',
+    subtitle: 'Crimen a 40 grados a la sombra',
+    body: 'Es Málaga, es la Costa del Sol, es <em>lujo obsceno</em> y chiringuitos de playa. La oscuridad no viene de la falta de luz, sino de la falta de escrúpulos.',
+    contrast: 'No es Nordic Noir deprimente ni detectives con gabardina bajo la lluvia de Seattle. Aquí no llueve, aquí se suda.',
+  },
+  {
+    number: '02',
+    eyebrow: 'El Tono',
+    titleGold: 'La Risa',
+    titleLight: 'Nerviosa',
+    subtitle: 'Irreverencia cínica',
+    body: 'El protagonista <em>le roba el reloj de oro al criminal después de matarlo</em>. Es humor negro que nace de la tragedia, diálogos afilados y situaciones absurdas dentro de un drama real.',
+    contrast: 'No es parodia ni comedia absurda. La gente muere, sangra y sufre de verdad. No nos reímos del crimen, nos reímos con los criminales para no llorar.',
+  },
+  {
+    number: '03',
+    eyebrow: 'Géneros Cruzados',
+    titleGold: 'Tech',
+    titleLight: 'Noir',
+    subtitle: 'Un híbrido mutante',
+    body: 'Estructura criminal clásica + ciencia ficción predictiva (IA, cripto, biohacking) y la realidad social española. <em>Black Mirror comiendo jamón.</em>',
+    contrast: 'No es novela policiaca de procedimiento ni ciencia ficción de naves espaciales. La tecnología es herramienta del crimen, no su protagonista.',
+  },
+  {
+    number: '04',
+    eyebrow: 'Los Personajes',
+    titleGold: 'Super',
+    titleLight: 'vivientes',
+    subtitle: 'No hay héroes — solo supervivientes',
+    body: 'Protagonistas amorales, vagos, hedonistas o rotos que hacen lo correcto por las razones equivocadas (o viceversa). <em>Ray Salazar te salvará la vida, pero te cobrará la gasolina del Ferrari.</em>',
+    contrast: 'No hay héroes de una pieza, policías intachables ni villanos de opereta que explican su plan. Aquí no hay lecciones morales, solo consecuencias.',
+  },
+  {
+    number: '05',
+    eyebrow: 'La Estructura',
+    titleGold: 'Meta',
+    titleLight: 'literatura',
+    subtitle: 'Un ecosistema vivo',
+    body: 'El autor es un personaje, los negocios ficticios tienen webs reales, las tramas saltan del libro a internet. Es una experiencia inmersiva.',
+    contrast: 'No es una novela cerrada que empieza en la página 1 y acaba en la 300. <em>El Boke Noir no se lee; se habita.</em>',
+  },
+];
+
+type Declaracion = {
+  texto: string;
+  subtexto: string;
+};
+
+const declaraciones: readonly Declaracion[] = [
+  { texto: 'No creo en las reglas',                subtexto: 'me gusta romper hasta las mías' },
+  { texto: 'No creo en héroes',                    subtexto: 'mis personajes son humanos y se equivocan como todos los demás' },
+  { texto: 'No creo en villanos arquetípicos',     subtexto: 'todos tenemos nuestros defectos' },
+  { texto: 'No escribo para hacerme rico',         subtexto: 'pero, si lo hago, cambiaré de opinión' },
+];
+---
+
+<Layout
+  title="El género — Boke Noir"
+  description="Manifiesto del género Boke Noir: novela negra malaguita. Cinco trazos que definen un estilo propio en la Costa del Sol."
+>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <p class="hero-tagline">Novela negra malaguita</p>
+      <h1 class="hero-title">
+        <span class="title-gold">Boke</span>
+        <span class="title-light">Noir</span>
+      </h1>
+      <p class="hero-subtitle">
+        Una nueva forma de entender el crimen se ha asentado en la Costa del Sol.
+        Tres novelas unidas por el mismo universo. Causa y efecto. Un único destino.
+      </p>
+      <a href="#manifiesto" class="hero-scroll-cue">
+        <span>Manifiesto</span>
+        <span>↓</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- MANIFIESTO -->
+  <section id="manifiesto" class="manifiesto" aria-label="Manifiesto del género">
+    {trazos.map(t => (
+      <article class="manifiesto-section">
+        <span class="manifiesto-number" aria-hidden="true">{t.number}</span>
+        <p class="manifiesto-eyebrow">{t.eyebrow}</p>
+        <h2 class="manifiesto-title">
+          <span class="title-gold">{t.titleGold}</span>{' '}
+          <span class="title-light">{t.titleLight}</span>
+        </h2>
+        <p class="manifiesto-subtitle">{t.subtitle}</p>
+        <p class="manifiesto-body" set:html={t.body} />
+        <p class="manifiesto-no" set:html={t.contrast} />
+      </article>
+    ))}
+  </section>
+
+  <!-- DECLARACIONES — cierre tipográfico -->
+  <section class="declaraciones" aria-label="Declaraciones del autor">
+    <div class="section-header">
+      <p class="eyebrow">El autor declara</p>
+      <h2 class="display-title">
+        <span class="gold">Cuatro</span> <span class="light">no creos</span>
+      </h2>
+      <div class="ornament-line"></div>
+    </div>
+
+    <ol class="declaraciones-list">
+      {declaraciones.map((d, i) => {
+        const [first, ...rest] = d.texto.split(' ');
+        return (
+          <li class="declaracion">
+            <span class="declaracion-numero" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3 class="declaracion-texto">
+              <span class="title-gold">{first}</span>{' '}
+              <span class="title-light">{rest.join(' ')}</span>
+            </h3>
+            <p class="declaracion-subtexto">{d.subtexto}</p>
+          </li>
+        );
+      })}
+    </ol>
+
+    <div class="declaraciones-cierre">
+      <span class="line" aria-hidden="true"></span>
+      <img class="seal" src="/images/branding/sello_boke_noir.png" alt="Sello Boke Noir" />
+      <span class="line" aria-hidden="true"></span>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  main { padding-top: 5rem; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+  }
+
+  .hero-content {
+    text-align: center;
+    max-width: var(--max-line);
+  }
+
+  .hero-tagline {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.4em;
+    color: var(--blood-soft);
+    margin: 0 0 1.5rem;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(3.5rem, 12vw, 8rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin: 0 0 1.5rem;
+    font-variation-settings: 'opsz' 144, 'SOFT' 50;
+  }
+
+  .hero-subtitle {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-style: italic;
+    font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+    line-height: 1.45;
+    color: var(--text-muted);
+    margin: 0 0 2.5rem;
+  }
+
+  .hero-scroll-cue {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    text-decoration: none;
+    animation: float 2.4s ease-in-out infinite;
+  }
+  .hero-scroll-cue:hover { color: var(--gold); }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(0.4rem); }
+  }
+
+  /* SHARED bicolor titles helpers (scoped to this page) */
+  :global(.title-gold) { color: var(--gold); }
+  :global(.title-light) { color: var(--text-main); }
+
+  /* MANIFIESTO */
+  .manifiesto {
+    padding: 0 2rem;
+  }
+
+  .manifiesto-section {
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: var(--rhythm) 0;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .manifiesto-section + .manifiesto-section {
+    border-top: 1px solid rgba(217, 162, 78, 0.12);
+  }
+
+  .manifiesto-number {
+    position: absolute;
+    top: var(--rhythm);
+    left: -3rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 8rem;
+    line-height: 1;
+    color: rgba(217, 162, 78, 0.06);
+    pointer-events: none;
+    user-select: none;
+    font-variation-settings: 'opsz' 144;
+  }
+
+  @media (max-width: 900px) {
+    .manifiesto-number {
+      position: static;
+      font-size: 5rem;
+      text-align: center;
+      margin-bottom: -3rem;
+    }
+  }
+
+  .manifiesto-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.32em;
+    color: var(--blood-soft);
+    margin: 0;
+  }
+
+  .manifiesto-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.25rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    margin: 0;
+    font-variation-settings: 'opsz' 144, 'SOFT' 40;
+  }
+
+  .manifiesto-subtitle {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .manifiesto-body {
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--text-main);
+    max-width: var(--max-line);
+    margin: 0;
+  }
+
+  .manifiesto-body :global(em) {
+    color: var(--green);
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .manifiesto-no {
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.05rem;
+    color: var(--blood-soft);
+    max-width: var(--max-line);
+  }
+
+  .manifiesto-no :global(em) {
+    color: var(--green);
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  /* DECLARACIONES */
+  .declaraciones {
+    padding: var(--rhythm) 2rem;
+    max-width: 70rem;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .declaraciones-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: clamp(4rem, 9vh, 7rem);
+  }
+
+  .declaracion {
+    position: relative;
+    padding: 1rem 0;
+  }
+
+  .declaracion::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--gold-line) 50%,
+      transparent 100%
+    );
+    z-index: -1;
+  }
+
+  .declaracion:nth-child(odd)  { text-align: left; }
+  .declaracion:nth-child(even) { text-align: right; }
+
+  .declaracion-numero {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(4rem, 10vw, 8rem);
+    line-height: 1;
+    color: rgba(217, 162, 78, 0.07);
+    position: absolute;
+    top: -2rem;
+    pointer-events: none;
+    user-select: none;
+    font-variation-settings: 'opsz' 144;
+  }
+
+  .declaracion:nth-child(odd) .declaracion-numero  { right: 0; }
+  .declaracion:nth-child(even) .declaracion-numero { left: 0; }
+
+  .declaracion-texto {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 4.5vw, 3.25rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 1rem;
+    font-variation-settings: 'opsz' 144, 'SOFT' 40;
+  }
+
+  .declaracion-subtexto {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .declaraciones-cierre {
+    margin-top: calc(var(--rhythm) * 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+
+  .declaraciones-cierre .line {
+    width: 4rem;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  .declaraciones-cierre .seal {
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: contain;
+    opacity: 0.75;
+    filter: drop-shadow(0 0 12px rgba(217, 162, 78, 0.3));
+  }
+</style>

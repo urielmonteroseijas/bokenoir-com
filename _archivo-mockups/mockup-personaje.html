@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Detective — Boke Noir</title>
+  <meta name="description" content="El Detective, narrador anónimo de Las reglas de la noche y La Sota de Corazones. Universo Boke Noir." />
+
+  <link rel="icon" type="image/png" href="public/images/branding/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+  />
+
+  <style>
+    /* =====================================================
+       TOKENS — paleta cálida + verde mediterráneo (canon 2026-05-09)
+       ===================================================== */
+    :root {
+      --bg-deep: #0a0807;
+      --bg-surface: #15110f;
+      --bg-elevated: #1d1814;
+
+      --gold: #d9a24e;
+      --gold-soft: #e6b96b;
+      --gold-dim: #8a6a3a;
+      --gold-line: rgba(217, 162, 78, 0.3);
+
+      --blood: #8b2238;
+      --blood-soft: #a83a4f;
+      --blood-dim: #5c1722;
+
+      --green: #2a8567;
+      --green-soft: #4ba98a;
+      --green-dim: #155041;
+      --green-line: rgba(42, 133, 103, 0.3);
+
+      --text-main: #e8e0d6;
+      --text-muted: #9a8e7e;
+      --text-faint: #5c544a;
+
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+
+      --max-content: 56rem;
+      --max-line: 38rem;
+      --rhythm: clamp(6rem, 14vh, 11rem);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+      z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' fill='%23fff'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      background: radial-gradient(ellipse 120% 80% at 50% 50%, transparent 0%, transparent 55%, rgba(0,0,0,0.45) 100%);
+    }
+
+    /* =====================================================
+       NAVBAR
+       ===================================================== */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      background: rgba(10, 8, 7, 0.7);
+      border-bottom: 1px solid var(--gold-line);
+    }
+    .navbar-inner {
+      max-width: 80rem;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-seal {
+      width: 2.75rem;
+      height: 2.75rem;
+      flex-shrink: 0;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(217, 162, 78, 0.35));
+      transition: filter 0.3s ease, transform 0.3s ease;
+    }
+    .brand:hover .brand-seal {
+      filter: drop-shadow(0 0 16px rgba(217, 162, 78, 0.55));
+      transform: rotate(-4deg);
+    }
+    .brand-text {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .brand-text .gold { color: var(--gold); }
+    .brand-text .light { color: var(--text-main); }
+
+    .nav-links {
+      display: flex;
+      gap: 2.25rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-link {
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.25s ease;
+      position: relative;
+      padding-bottom: 0.25rem;
+    }
+    .nav-link:hover, .nav-link[aria-current='true'] { color: var(--gold); }
+    .nav-link[aria-current='true']::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: -2px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold) 50%, transparent);
+    }
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+    }
+
+    /* =====================================================
+       BREADCRUMB (encima del hero)
+       ===================================================== */
+    .breadcrumb {
+      max-width: 80rem;
+      margin: 0 auto;
+      padding: 7rem 2rem 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+    .breadcrumb a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .breadcrumb a:hover { color: var(--gold); }
+    .breadcrumb .sep {
+      margin: 0 0.85rem;
+      color: var(--text-faint);
+    }
+    .breadcrumb .current { color: var(--gold); }
+
+    /* =====================================================
+       HERO POV — cabecera con imagen apaisada del despacho
+       ===================================================== */
+    .hero-pov {
+      position: relative;
+      width: 100%;
+      height: clamp(440px, 70vh, 720px);
+      overflow: hidden;
+      margin-bottom: var(--rhythm);
+    }
+    .hero-pov-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 35%;
+      filter: contrast(1.05) saturate(0.95);
+    }
+    /* Overlay degradado para legibilidad */
+    .hero-pov-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg,
+          rgba(10, 8, 7, 0.35) 0%,
+          rgba(10, 8, 7, 0.0) 25%,
+          rgba(10, 8, 7, 0.0) 50%,
+          rgba(10, 8, 7, 0.85) 100%),
+        linear-gradient(90deg,
+          rgba(10, 8, 7, 0.55) 0%,
+          rgba(10, 8, 7, 0.0) 50%);
+      pointer-events: none;
+    }
+
+    .hero-pov-content {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 3rem 2rem 2.5rem;
+      max-width: 80rem;
+      margin: 0 auto;
+    }
+
+    .hero-pov-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.32em;
+      color: var(--blood-soft);
+      margin: 0 0 1rem;
+    }
+
+    .hero-pov-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(3rem, 9vw, 6rem);
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      color: var(--gold);
+      margin: 0 0 1rem;
+      font-variation-settings: 'opsz' 144, 'SOFT' 50;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-pov-tag {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+      color: var(--text-main);
+      max-width: 32rem;
+      margin: 0 0 1.5rem;
+      line-height: 1.4;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-pov-novelas {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .hero-pov-novelas .chip {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding: 0.4rem 0.85rem;
+      border: 1px solid var(--gold-line);
+      border-radius: 2px;
+      background: rgba(10, 8, 7, 0.55);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Nota canónica del anonimato — pequeña anotación atmosférica */
+    .hero-pov-anonim {
+      position: absolute;
+      top: 1.5rem;
+      right: 2rem;
+      max-width: 18rem;
+      padding: 0.75rem 1rem;
+      background: rgba(10, 8, 7, 0.7);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--gold-line);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .hero-pov-anonim::before {
+      content: '※';
+      color: var(--gold);
+      margin-right: 0.4rem;
+    }
+    @media (max-width: 720px) {
+      .hero-pov-anonim { display: none; }
+    }
+
+    /* =====================================================
+       PATRÓN COMÚN: SectionHeader + bloques editoriales
+       ===================================================== */
+    section { padding: 0 2rem; }
+
+    .section-header {
+      text-align: center;
+      max-width: var(--max-content);
+      margin: 0 auto 3.5rem;
+      padding: 0;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.32em;
+      color: var(--blood-soft);
+      margin: 0 0 1rem;
+    }
+    .display-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.015em;
+      margin: 0 0 1.5rem;
+      font-variation-settings: 'opsz' 144, 'SOFT' 30;
+    }
+    .display-title .gold { color: var(--gold); }
+    .display-title .light { color: var(--text-main); }
+    .ornament-line {
+      width: 12rem;
+      height: 1px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, transparent, var(--gold) 50%, transparent);
+    }
+
+    /* =====================================================
+       SECCIÓN: Quién es (cuerpo editorial)
+       ===================================================== */
+    .biografia {
+      padding-bottom: var(--rhythm);
+    }
+    .biografia-body {
+      max-width: var(--max-line);
+      margin: 0 auto;
+      font-family: var(--font-body);
+      font-size: 1.125rem;
+      line-height: 1.75;
+      color: var(--text-main);
+    }
+    .biografia-body p {
+      margin: 0 0 1.5rem;
+    }
+    .biografia-body p:last-child { margin-bottom: 0; }
+    .biografia-body em {
+      color: var(--green);
+      font-style: italic;
+      font-weight: 500;
+    }
+    .biografia-body strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* =====================================================
+       SECCIÓN: Expediente (chips horizontales)
+       ===================================================== */
+    .expediente {
+      padding-top: var(--rhythm);
+      padding-bottom: var(--rhythm);
+      background: linear-gradient(180deg, transparent 0%, rgba(21, 17, 15, 0.5) 50%, transparent 100%);
+    }
+    .expediente-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      justify-content: center;
+      max-width: 56rem;
+      margin: 0 auto;
+    }
+    .expediente-chip {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding: 0.65rem 1.25rem;
+      border: 1px solid var(--gold-line);
+      border-radius: 2px;
+      background: rgba(21, 17, 15, 0.7);
+      transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+    }
+    .expediente-chip:hover {
+      border-color: var(--gold);
+      color: var(--gold-soft);
+      transform: translateY(-1px);
+    }
+
+    /* =====================================================
+       SECCIÓN: Voz (cita canónica)
+       ===================================================== */
+    .voz {
+      padding-top: var(--rhythm);
+      padding-bottom: var(--rhythm);
+    }
+    .voz-quote {
+      max-width: 42rem;
+      margin: 0 auto;
+      text-align: center;
+      position: relative;
+    }
+    .voz-quote::before {
+      content: '"';
+      position: absolute;
+      top: -3.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-display);
+      font-size: 8rem;
+      line-height: 1;
+      color: var(--gold);
+      opacity: 0.18;
+      pointer-events: none;
+      font-variation-settings: 'opsz' 144;
+    }
+    .voz-quote-text {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+      line-height: 1.35;
+      color: var(--text-main);
+      margin: 0 0 2rem;
+      letter-spacing: -0.01em;
+      font-variation-settings: 'opsz' 144, 'SOFT' 40;
+    }
+    .voz-quote-attr {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+    .voz-quote-attr .work {
+      color: var(--gold);
+    }
+
+    /* =====================================================
+       SECCIÓN: Aparece en (mini-covers de novela)
+       ===================================================== */
+    .aparece {
+      padding-top: var(--rhythm);
+      padding-bottom: var(--rhythm);
+    }
+    .aparece-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+    @media (max-width: 600px) {
+      .aparece-grid { grid-template-columns: 1fr; }
+    }
+    .aparece-card {
+      display: flex;
+      gap: 1.25rem;
+      padding: 1.25rem;
+      background: rgba(21, 17, 15, 0.5);
+      border: 1px solid var(--gold-line);
+      border-radius: 4px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.3s ease, transform 0.3s ease;
+    }
+    .aparece-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+    .aparece-card-cover {
+      width: 70px;
+      flex-shrink: 0;
+      aspect-ratio: 2/3;
+      border-radius: 2px;
+      overflow: hidden;
+      background: linear-gradient(160deg, var(--blood-dim), var(--bg-deep), var(--gold-dim));
+      filter: grayscale(0.5);
+      transition: filter 0.4s ease;
+    }
+    .aparece-card-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .aparece-card:hover .aparece-card-cover { filter: grayscale(0); }
+    .aparece-card-info { flex: 1; min-width: 0; }
+    .aparece-card-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--blood-soft);
+      margin: 0 0 0.4rem;
+    }
+    .aparece-card-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--gold);
+      margin: 0 0 0.5rem;
+      line-height: 1.15;
+    }
+    .aparece-card-tag {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* =====================================================
+       SECCIÓN: También en este universo
+       ===================================================== */
+    .tambien {
+      padding-top: var(--rhythm);
+      padding-bottom: var(--rhythm);
+    }
+    .tambien-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      max-width: 56rem;
+      margin: 0 auto;
+    }
+    @media (max-width: 600px) {
+      .tambien-grid { grid-template-columns: 1fr; }
+    }
+    .tambien-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+    }
+    .tambien-card:hover {
+      border-color: var(--gold-line);
+      background: rgba(21, 17, 15, 0.4);
+      transform: translateY(-2px);
+    }
+    .tambien-portrait {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--bg-elevated), var(--bg-surface));
+      border: 1px solid var(--gold-line);
+      filter: grayscale(0.85);
+      transition: filter 0.4s ease;
+      position: relative;
+    }
+    .tambien-card:hover .tambien-portrait { filter: grayscale(0); }
+    .tambien-portrait img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .tambien-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--gold);
+      margin: 0;
+    }
+    .tambien-tag {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    /* =====================================================
+       FOOTER
+       ===================================================== */
+    footer {
+      padding: 4rem 2rem 3rem;
+      border-top: 1px solid var(--gold-line);
+      background: var(--bg-surface);
+      margin-top: var(--rhythm);
+    }
+    .footer-inner {
+      max-width: 70rem;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 3rem;
+    }
+    @media (max-width: 720px) {
+      .footer-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    }
+    .footer-col h4 {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.32em;
+      color: var(--gold);
+      margin: 0 0 1rem;
+    }
+    .footer-marca p {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      max-width: 22rem;
+      margin: 0;
+    }
+    .footer-col ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.5rem;
+    }
+    .footer-col a {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .footer-col a:hover { color: var(--gold); }
+    .footer-copy {
+      max-width: 70rem;
+      margin: 3rem auto 0;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(217, 162, 78, 0.1);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="mockup-home.html">
+        <img class="brand-seal" src="public/images/branding/sello_boke_noir.png" alt="Boke Noir" />
+        <span class="brand-text">
+          <span class="gold">BOKE</span><span class="light">NOIR</span>
+        </span>
+      </a>
+      <ul class="nav-links">
+        <li><a class="nav-link" href="mockup-home.html">Inicio</a></li>
+        <li><a class="nav-link" href="mockup-genero.html">Manifiesto</a></li>
+        <li><a class="nav-link" href="#">Novelas</a></li>
+        <li><a class="nav-link" aria-current="true" href="#">Personajes</a></li>
+        <li><a class="nav-link" href="#">Contacto</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ========== BREADCRUMB ========== -->
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="mockup-home.html">Inicio</a>
+    <span class="sep">·</span>
+    <a href="#">Personajes</a>
+    <span class="sep">·</span>
+    <span class="current">El Detective</span>
+  </nav>
+
+  <!-- ========== HERO POV — despacho del Detective ========== -->
+  <header class="hero-pov" aria-label="Despacho del Detective">
+    <img class="hero-pov-img" src="public/images/personajes/detective-despacho.jpg" alt="Despacho del Detective: diploma de la Academia de Policía con el nombre tapado por la lámpara, botella de Havana Club 7 años, pies sobre el escritorio, tablón de investigación al fondo." />
+    <div class="hero-pov-overlay"></div>
+
+    <div class="hero-pov-anonim">
+      Su nombre nunca aparece en las novelas. Decisión narrativa del autor: las dos primeras están escritas íntegramente en primera persona. La lámpara tapa el diploma a propósito.
+    </div>
+
+    <div class="hero-pov-content">
+      <p class="hero-pov-eyebrow">El elenco · Personaje 01</p>
+      <h1 class="hero-pov-title">El Detective</h1>
+      <p class="hero-pov-tag">El protagonista que no tiene nombre.</p>
+      <div class="hero-pov-novelas">
+        <span class="chip">Las Reglas de la Noche</span>
+        <span class="chip">La Sota de Corazones</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ========== QUIÉN ES ========== -->
+    <section class="biografia">
+      <div class="section-header">
+        <p class="eyebrow">Quién es</p>
+        <h2 class="display-title">
+          <span class="gold">Sargento.</span>
+          <span class="light">Detective.</span>
+          <span class="gold">Fantasma.</span>
+        </h2>
+        <div class="ornament-line"></div>
+      </div>
+
+      <div class="biografia-body">
+        <p>
+          <strong>Sargento retirado de la UOE</strong>. Ahora detective privado en
+          Marbella, distrito 9, en una agencia que de fuera parece normal y por
+          dentro casi nunca lo es. Su <em>licencia</em> y la formación que la
+          acredita están en el sistema del Ministerio del Interior; cómo
+          llegaron ahí no.
+        </p>
+        <p>
+          De día conduce un coche discreto. De noche, un <em>deportivo rojo</em>
+          que abre puertas en sitios donde la ostentación pesa más que las
+          credenciales. Bebe ron <strong>Havana Club de 7 años</strong> en la
+          calle, ron con hielo y limón en casa. No le gusta el café. Solo
+          infusiones.
+        </p>
+        <p>
+          Juega al ajedrez online con el alias <em>Capablanca</em> un par de
+          veces por semana. Pierde menos de las que cuenta. Sigue diciéndose a
+          sí mismo que tiene reglas — y empieza cada caso recordándose la
+          primera.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========== EXPEDIENTE ========== -->
+    <section class="expediente">
+      <div class="section-header">
+        <p class="eyebrow">Expediente</p>
+        <h2 class="display-title">
+          <span class="gold">Lo</span> <span class="light">poco que sabemos</span>
+        </h2>
+        <div class="ornament-line"></div>
+      </div>
+
+      <div class="expediente-chips">
+        <span class="expediente-chip">UOE — Infantería de Marina</span>
+        <span class="expediente-chip">Sargento</span>
+        <span class="expediente-chip">Marbella · distrito 9</span>
+        <span class="expediente-chip">Capablanca</span>
+        <span class="expediente-chip">Havana Club 7</span>
+        <span class="expediente-chip">Anonimato canónico</span>
+      </div>
+    </section>
+
+    <!-- ========== VOZ ========== -->
+    <section class="voz">
+      <div class="section-header">
+        <p class="eyebrow">Voz</p>
+        <h2 class="display-title">
+          <span class="gold">Cómo</span> <span class="light">habla</span>
+        </h2>
+        <div class="ornament-line"></div>
+      </div>
+
+      <blockquote class="voz-quote">
+        <p class="voz-quote-text">
+          He estado tanto tiempo jugando a ser otra persona que ya soy
+          incapaz de distinguir al hombre del personaje.
+        </p>
+        <p class="voz-quote-attr">
+          <span class="work">Las Reglas de la Noche</span> · capítulo 03
+        </p>
+      </blockquote>
+    </section>
+
+    <!-- ========== APARECE EN ========== -->
+    <section class="aparece">
+      <div class="section-header">
+        <p class="eyebrow">Dosier</p>
+        <h2 class="display-title">
+          <span class="gold">En</span> <span class="light">estos libros</span>
+        </h2>
+        <div class="ornament-line"></div>
+      </div>
+
+      <div class="aparece-grid">
+        <a class="aparece-card" href="#">
+          <div class="aparece-card-cover">
+            <img src="public/images/covers/noches-cover.jpg" alt="" onerror="this.remove()" />
+          </div>
+          <div class="aparece-card-info">
+            <p class="aparece-card-eyebrow">Novela 1 · 2021</p>
+            <h3 class="aparece-card-title">Las Reglas de la Noche</h3>
+            <p class="aparece-card-tag">Si quieres seguir vivo, tendrás que romper todas tus reglas.</p>
+          </div>
+        </a>
+
+        <a class="aparece-card" href="#">
+          <div class="aparece-card-cover">
+            <img src="public/images/covers/sota-cover.jpg" alt="" onerror="this.remove()" />
+          </div>
+          <div class="aparece-card-info">
+            <p class="aparece-card-eyebrow">Novela 2 · 2021</p>
+            <h3 class="aparece-card-title">La Sota de Corazones</h3>
+            <p class="aparece-card-tag">¿Por qué me pasan siempre estas cosas?</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ========== TAMBIÉN EN ESTE UNIVERSO ========== -->
+    <section class="tambien">
+      <div class="section-header">
+        <p class="eyebrow">Entorno</p>
+        <h2 class="display-title">
+          <span class="gold">También</span> <span class="light">en este universo</span>
+        </h2>
+        <div class="ornament-line"></div>
+      </div>
+
+      <div class="tambien-grid">
+        <a class="tambien-card" href="#">
+          <div class="tambien-portrait">
+            <img src="public/images/personajes/abigail-perez.jpg" alt="Abigaíl Pérez" onerror="this.remove()" />
+          </div>
+          <h3 class="tambien-name">Abigaíl Pérez</h3>
+          <p class="tambien-tag">La hacker que decidió cambiar de bando.</p>
+        </a>
+
+        <a class="tambien-card" href="#">
+          <div class="tambien-portrait">
+            <img src="public/images/personajes/ray-salazar.jpg" alt="Ray Salazar" onerror="this.remove()" />
+          </div>
+          <h3 class="tambien-name">Ray Salazar</h3>
+          <p class="tambien-tag">El heredero que vino del otro lado del Atlántico.</p>
+        </a>
+
+        <a class="tambien-card" href="#">
+          <div class="tambien-portrait">
+            <img src="public/images/personajes/natalia-clemente.jpg" alt="Natalia Clemente" onerror="this.remove()" />
+          </div>
+          <h3 class="tambien-name">Natalia Clemente</h3>
+          <p class="tambien-tag">Agente de la Policía Nacional.</p>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-col footer-marca">
+        <h4>Boke Noir</h4>
+        <p>
+          Una nueva forma de entender el crimen en la Costa del Sol. Un estilo
+          único. Un universo en expansión.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Navegación</h4>
+        <ul>
+          <li><a href="mockup-home.html">Inicio</a></li>
+          <li><a href="mockup-genero.html">Manifiesto</a></li>
+          <li><a href="#">Novelas</a></li>
+          <li><a href="#">Personajes</a></li>
+          <li><a href="#">Contacto</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Sígueme</h4>
+        <ul>
+          <li>
+            <a href="https://www.instagram.com/urielmonteroseijas/" target="_blank" rel="noopener">
+              Instagram · @urielmonteroseijas
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-copy">© Uriel Montero Seijas · Boke Noir</p>
+  </footer>
+</body>
+</html>

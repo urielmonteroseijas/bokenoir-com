@@ -1,0 +1,120 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col footer-marca">
+      <h4>Boke Noir</h4>
+      <p>
+        Una nueva forma de entender el crimen en la Costa del Sol. Un estilo
+        único. Un universo en expansión.
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Navegación</h4>
+      <ul>
+        <li><a href="/">Inicio</a></li>
+        <li><a href="/genero">Manifiesto</a></li>
+        <li><a href="/novelas">Novelas</a></li>
+        <li><a href="/personajes">Personajes</a></li>
+        <li><a href="/contacto">Contacto</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Sígueme</h4>
+      <ul>
+        <li>
+          <a
+            href="https://www.instagram.com/urielmonteroseijas/"
+            target="_blank"
+            rel="noopener"
+          >
+            Instagram · @urielmonteroseijas
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="footer-copy">© {year} Uriel Montero Seijas · Boke Noir</p>
+</footer>
+
+<style>
+  footer {
+    padding: 4rem 2rem 3rem;
+    border-top: 1px solid var(--gold-line);
+    background: var(--bg-surface);
+    margin-top: var(--rhythm);
+  }
+
+  .footer-inner {
+    max-width: 70rem;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 3rem;
+  }
+
+  @media (max-width: 720px) {
+    .footer-inner {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+
+  .footer-col h4 {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.32em;
+    color: var(--gold);
+    margin: 0 0 1rem;
+  }
+
+  .footer-marca p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+    max-width: 22rem;
+    margin: 0;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .footer-col a {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .footer-col a:hover {
+    color: var(--gold);
+  }
+
+  .footer-copy {
+    max-width: 70rem;
+    margin: 3rem auto 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(217, 162, 78, 0.1);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    text-align: center;
+  }
+</style>

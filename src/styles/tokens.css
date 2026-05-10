@@ -1,0 +1,221 @@
+/* ============================================================
+   bokenoir.com — Tokens canónicos
+   Paleta cálida + verde mediterráneo (canon 2026-05-09)
+   Validados contra los mockups en _archivo-mockups/
+   ============================================================ */
+
+:root {
+  /* Negros cálidos (no fríos) */
+  --bg-deep: #0a0807;
+  --bg-surface: #15110f;
+  --bg-elevated: #1d1814;
+
+  /* Ámbar — identidad / títulos / sello */
+  --gold: #d9a24e;
+  --gold-soft: #e6b96b;
+  --gold-dim: #8a6a3a;
+  --gold-line: rgba(217, 162, 78, 0.3);
+
+  /* Rojo-sangre seca — negación dramática / eyebrows */
+  --blood: #8b2238;
+  --blood-soft: #a83a4f;
+  --blood-dim: #5c1722;
+
+  /* Verde mediterráneo — términos vivos / interactividad / CTAs */
+  --green: #2a8567;
+  --green-soft: #4ba98a;
+  --green-dim: #155041;
+  --green-line: rgba(42, 133, 103, 0.3);
+
+  /* Texto cálido (no off-white frío) */
+  --text-main: #e8e0d6;
+  --text-muted: #9a8e7e;
+  --text-faint: #5c544a;
+
+  /* Tipografías canónicas */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+
+  /* Métrica editorial */
+  --max-content: 56rem;
+  --max-line: 38rem;
+  --rhythm: clamp(6rem, 14vh, 11rem);
+
+  /* Z-index reservados */
+  --z-vignette: 9998;
+  --z-grain: 9999;
+  --z-navbar: 100;
+}
+
+/* ============================================================
+   Reset mínimo
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* Cinturón responsive global: ninguna imagen rompe su container.
+   Las reglas con scope que necesitan `width: 100%; height: 100%`
+   (los nodos del orbital, los retratos, etc.) tienen más
+   especificidad y siguen mandando. */
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ============================================================
+   Capas atmosféricas globales (grano + vignette)
+   ============================================================ */
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  z-index: var(--z-grain);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' fill='%23fff'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-vignette);
+  background: radial-gradient(
+    ellipse 120% 80% at 50% 50%,
+    transparent 0%,
+    transparent 55%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
+}
+
+/* ============================================================
+   Patrones tipográficos compartidos
+   (usados por SectionHeader, eyebrows, displays)
+   ============================================================ */
+
+/**
+ * Eyebrow base — texto mono uppercase tracking 0.32em en sangre suave.
+ * Cuando vive dentro de `.section-header` o `.page-head` (cabeceras
+ * centradas de sección), se flanquea con dos rayas finas degradadas
+ * a cada lado del texto, alineadas a su línea media.
+ *
+ * Los eyebrows alineados a la izquierda (heroes POV/split) usan clases
+ * propias (`.hero-pov-eyebrow`, `.hero-split-eyebrow`, etc.) y no
+ * heredan este patrón.
+ */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  color: var(--blood-soft);
+  margin: 0 0 1.25rem;
+}
+
+.section-header .eyebrow,
+.page-head .eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.section-header .eyebrow::before,
+.section-header .eyebrow::after,
+.page-head .eyebrow::before,
+.page-head .eyebrow::after {
+  content: '';
+  width: 3rem;
+  height: 1px;
+  flex-shrink: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--blood-soft) 50%,
+    transparent 100%
+  );
+}
+
+.display-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  margin: 0 0 1.5rem;
+  font-variation-settings: 'opsz' 144, 'SOFT' 30;
+}
+.display-title .gold { color: var(--gold); }
+.display-title .light { color: var(--text-main); }
+
+.ornament-line {
+  width: 12rem;
+  height: 1px;
+  margin: 0 auto;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--gold) 50%,
+    transparent 100%
+  );
+}
+
+.section-header {
+  text-align: center;
+  max-width: var(--max-content);
+  margin: 0 auto 3.5rem;
+  padding: 0 2rem;
+}
+
+/* CTA secundaria (verde) — "Ver más", "Manifiesto completo", etc. */
+.section-cta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--green);
+  text-decoration: none;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--green-line);
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+.section-cta-link:hover {
+  color: var(--green-soft);
+  border-bottom-color: var(--green-soft);
+}
+.section-cta-link::after {
+  content: '→';
+  font-size: 1rem;
+  letter-spacing: 0;
+}

@@ -1,0 +1,70 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import NovelCard from '../../components/NovelCard.astro';
+
+const novels = (await getCollection('novels')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<Layout
+  title="Las novelas — Boke Noir"
+  description="Las novelas de la saga Boke Noir: Las Reglas de la Noche, La Sota de Corazones, La Pequeña Fenicia."
+>
+  <main>
+    <div class="page-head">
+      <p class="eyebrow">Biblioteca noir</p>
+      <h1 class="display-title">
+        <span class="gold">Las</span>
+        <span class="light">novelas</span>
+      </h1>
+      <div class="ornament-line"></div>
+      <p class="lead">
+        Tres libros, un mismo universo. Causa y efecto. Marbella de fondo
+        en todos. Los dos primeros publicados; el tercero, cocinándose.
+      </p>
+    </div>
+
+    <div class="grid">
+      {novels.map(novel => (
+        <NovelCard novel={novel} variant="grid" />
+      ))}
+    </div>
+  </main>
+</Layout>
+
+<style>
+  main {
+    padding: 7rem 2rem var(--rhythm);
+    max-width: 80rem;
+    margin: 0 auto;
+  }
+
+  .page-head {
+    text-align: center;
+    margin-bottom: var(--rhythm);
+  }
+
+  .lead {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    color: var(--text-muted);
+    line-height: 1.55;
+    max-width: 38rem;
+    margin: 2rem auto 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+    max-width: 52rem; /* tarjetas más pequeñas, mejor ratio cover/texto */
+    margin: 0 auto;
+  }
+
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr; gap: 3.5rem; max-width: 18rem; }
+  }
+</style>

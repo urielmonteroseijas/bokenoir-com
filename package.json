@@ -1,0 +1,22 @@
+{
+  "name": "bokenoir-com",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "bokenoir.com — Core editorial del universo Boke Noir",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "^5.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.7.0"
+  }
+}

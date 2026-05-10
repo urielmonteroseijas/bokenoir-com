@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boke Noir — El Género</title>
+  <meta name="description" content="Manifiesto del género Boke Noir: novela negra malaguita." />
+
+  <link rel="icon" type="image/png" href="public/images/branding/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+  />
+
+  <style>
+    /* ============================================================
+       TOKENS CANÓNICOS — propuesta de partida.
+       Paleta noir mediterráneo cálido, no noir frío.
+       Ajustables según validación visual.
+       ============================================================ */
+    :root {
+      /* Negro cálido (no #050505 frío) — desviado al rojo seco */
+      --bg-deep: #0a0807;
+      --bg-surface: #15110f;
+      --bg-elevated: #1d1814;
+
+      /* Ámbar más cálido que el #D4AF37 de MiniMax */
+      --gold: #d9a24e;
+      --gold-soft: #e6b96b;
+      --gold-dim: #8a6a3a;
+      --gold-line: rgba(217, 162, 78, 0.3);
+
+      /* Rojo-sangre seca — sustituye al cyan neón. Desaturado, no chillón */
+      --blood: #8b2238;
+      --blood-soft: #a83a4f;
+      --blood-dim: #5c1722;
+
+      /* Verde esmeralda mediterráneo — acento extra para términos vivos.
+         Tres candidatos. El activo es el segundo (intermedio).
+         Cambia el valor de --green para probar los otros. */
+      --green-billar: #1d6e54;       /* esmeralda billar, frío y profundo */
+      --green-medit: #2a8567;        /* esmeralda mediterráneo, intermedio (ACTIVO) */
+      --green-pino: #4a8b5f;         /* verde pino, cálido y vegetal */
+      --green: var(--green-medit);
+      --green-soft: #4ba98a;
+      --green-dim: #155041;
+      --green-line: rgba(42, 133, 103, 0.3);
+
+      /* Texto cálido (no off-white frío) */
+      --text-main: #e8e0d6;
+      --text-muted: #9a8e7e;
+      --text-faint: #5c544a;
+
+      /* Tipografía */
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+
+      /* Métrica editorial */
+      --max-content: 56rem;
+      --max-line: 38rem;
+      --rhythm: clamp(6rem, 14vh, 11rem);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 1rem;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    /* Grano SVG canónico — turbulence fractalNoise sobre toda la pantalla.
+       Reaprovechado de MiniMax: la única pieza atmosférica que sí estaba
+       alineada con el canon. */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+      z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' fill='%23fff'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    /* Vignette muy sutil para profundidad */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      background: radial-gradient(
+        ellipse 120% 80% at 50% 50%,
+        transparent 0%,
+        transparent 55%,
+        rgba(0, 0, 0, 0.45) 100%
+      );
+    }
+
+    /* ============================================================
+       NAVBAR — versión sobria, sin paginación ni dropdown todavía
+       ============================================================ */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      background: rgba(10, 8, 7, 0.7);
+      border-bottom: 1px solid var(--gold-line);
+    }
+
+    .navbar-inner {
+      max-width: 80rem;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-seal {
+      width: 2.75rem;
+      height: 2.75rem;
+      flex-shrink: 0;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(217, 162, 78, 0.35));
+      transition: filter 0.3s ease, transform 0.3s ease;
+    }
+    .brand:hover .brand-seal {
+      filter: drop-shadow(0 0 16px rgba(217, 162, 78, 0.55));
+      transform: rotate(-4deg);
+    }
+
+    .brand-text {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .brand-text .gold {
+      color: var(--gold);
+    }
+    .brand-text .light {
+      color: var(--text-main);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.25rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-link {
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.25s ease;
+      position: relative;
+      padding-bottom: 0.25rem;
+    }
+
+    .nav-link:hover,
+    .nav-link[aria-current='true'] {
+      color: var(--gold);
+    }
+
+    .nav-link[aria-current='true']::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--gold) 50%,
+        transparent 100%
+      );
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+    }
+
+    /* ============================================================
+       MAIN
+       ============================================================ */
+    main {
+      padding-top: 5rem;
+    }
+
+    /* SectionHeader reutilizable — patrón limpio importado de MiniMax */
+    .section-header {
+      text-align: center;
+      max-width: var(--max-content);
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.32em;
+      color: var(--gold);
+      margin: 0 0 1rem;
+    }
+
+    .display-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.5rem, 7vw, 5.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.015em;
+      margin: 0 0 1.5rem;
+      font-variation-settings: 'opsz' 144, 'SOFT' 30;
+    }
+
+    .display-title .gold {
+      color: var(--gold);
+    }
+    .display-title .light {
+      color: var(--text-main);
+    }
+    .display-title .blood {
+      color: var(--blood-soft);
+    }
+
+    .ornament-line {
+      width: 14rem;
+      height: 1px;
+      margin: 0 auto;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--gold) 50%,
+        transparent 100%
+      );
+    }
+
+    /* ============================================================
+       HERO — apertura del manifiesto
+       ============================================================ */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6rem 2rem 4rem;
+      position: relative;
+    }
+
+    .hero-content {
+      text-align: center;
+      max-width: var(--max-line);
+    }
+
+    .hero-tagline {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.4em;
+      color: var(--gold);
+      margin: 0 0 1.5rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(3.5rem, 12vw, 8rem);
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      margin: 0 0 1.5rem;
+      font-variation-settings: 'opsz' 144, 'SOFT' 50;
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-style: italic;
+      font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+      line-height: 1.45;
+      color: var(--text-muted);
+      margin: 0 0 2.5rem;
+    }
+
+    .hero-scroll-cue {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-faint);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      animation: float 2.4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(0.4rem);
+      }
+    }
+
+    /* ============================================================
+       MANIFIESTO — 6 secciones apiladas verticalmente (versión sobria)
+       ============================================================ */
+    .manifiesto {
+      padding: 0 2rem;
+    }
+
+    .manifiesto-section {
+      max-width: var(--max-content);
+      margin: 0 auto;
+      padding: var(--rhythm) 0;
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    .manifiesto-section + .manifiesto-section {
+      border-top: 1px solid rgba(217, 162, 78, 0.12);
+    }
+
+    .manifiesto-number {
+      position: absolute;
+      top: var(--rhythm);
+      left: -3rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 8rem;
+      line-height: 1;
+      color: rgba(217, 162, 78, 0.06);
+      pointer-events: none;
+      user-select: none;
+      font-variation-settings: 'opsz' 144;
+    }
+
+    @media (max-width: 900px) {
+      .manifiesto-number {
+        position: static;
+        font-size: 5rem;
+        text-align: center;
+        margin-bottom: -3rem;
+      }
+    }
+
+    .manifiesto-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.32em;
+      color: var(--gold);
+      margin: 0;
+    }
+
+    .manifiesto-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.25rem, 6vw, 4.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.015em;
+      margin: 0;
+      font-variation-settings: 'opsz' 144, 'SOFT' 40;
+    }
+
+    .manifiesto-subtitle {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1rem, 1.6vw, 1.25rem);
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .manifiesto-body {
+      font-family: var(--font-body);
+      font-size: 1.0625rem;
+      line-height: 1.7;
+      color: var(--text-main);
+      max-width: var(--max-line);
+      margin: 0;
+    }
+
+    .manifiesto-body em {
+      color: var(--green);
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .manifiesto-body strong {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .manifiesto-no {
+      display: block;
+      margin-top: 1.25rem;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 1.05rem;
+      color: var(--blood-soft);
+      max-width: var(--max-line);
+    }
+
+    /* ============================================================
+       DECLARACIONES — cierre tipográfico (4 frases del autor)
+       ============================================================ */
+    .declaraciones {
+      padding: var(--rhythm) 2rem;
+      max-width: 70rem;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .declaraciones-header {
+      text-align: center;
+      margin-bottom: calc(var(--rhythm) * 0.7);
+    }
+
+    .declaraciones-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: clamp(4rem, 9vh, 7rem);
+    }
+
+    .declaracion {
+      position: relative;
+      padding: 1rem 0;
+    }
+
+    .declaracion::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--gold-line) 50%,
+        transparent 100%
+      );
+      z-index: -1;
+    }
+
+    .declaracion:nth-child(odd) {
+      text-align: left;
+    }
+
+    .declaracion:nth-child(even) {
+      text-align: right;
+    }
+
+    .declaracion-numero {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(4rem, 10vw, 8rem);
+      line-height: 1;
+      color: rgba(217, 162, 78, 0.07);
+      position: absolute;
+      top: -2rem;
+      pointer-events: none;
+      user-select: none;
+      font-variation-settings: 'opsz' 144;
+    }
+
+    .declaracion:nth-child(odd) .declaracion-numero {
+      right: 0;
+    }
+
+    .declaracion:nth-child(even) .declaracion-numero {
+      left: 0;
+    }
+
+    .declaracion-texto {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.75rem, 4.5vw, 3.25rem);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin: 0 0 1rem;
+      font-variation-settings: 'opsz' 144, 'SOFT' 40;
+    }
+
+    .declaracion-texto .gold {
+      color: var(--gold);
+    }
+    .declaracion-texto .light {
+      color: var(--text-main);
+    }
+
+    .declaracion-subtexto {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Sello centrado entre dos líneas (cierre canónico, MiniMax §Manifiesto) */
+    .declaraciones-cierre {
+      margin-top: calc(var(--rhythm) * 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    .declaraciones-cierre .line {
+      width: 4rem;
+      height: 1px;
+      background: var(--gold);
+      opacity: 0.5;
+    }
+
+    .declaraciones-cierre .seal {
+      width: 3.5rem;
+      height: 3.5rem;
+      object-fit: contain;
+      opacity: 0.75;
+      filter: drop-shadow(0 0 12px rgba(217, 162, 78, 0.3));
+    }
+
+    /* ============================================================
+       FOOTER — sobrio
+       ============================================================ */
+    footer {
+      padding: 4rem 2rem 3rem;
+      border-top: 1px solid var(--gold-line);
+      background: var(--bg-surface);
+      margin-top: var(--rhythm);
+    }
+
+    .footer-inner {
+      max-width: 70rem;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 3rem;
+    }
+
+    @media (max-width: 720px) {
+      .footer-inner {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.32em;
+      color: var(--gold);
+      margin: 0 0 1rem;
+    }
+
+    .footer-marca p {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      max-width: 22rem;
+      margin: 0;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .footer-col a {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer-col a:hover {
+      color: var(--gold);
+    }
+
+    .footer-copy {
+      max-width: 70rem;
+      margin: 3rem auto 0;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(217, 162, 78, 0.1);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* ============================================================
+       Tokens de muestra — caja inferior para revisión visual
+       (eliminar antes de producción)
+       ============================================================ */
+    .palette-debug {
+      max-width: 70rem;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+      gap: 0.75rem;
+      border-top: 1px dashed var(--gold-line);
+      margin-top: 4rem;
+    }
+
+    .swatch {
+      padding: 1rem 0.75rem;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      line-height: 1.5;
+      border: 1px solid rgba(217, 162, 78, 0.15);
+    }
+    .swatch strong {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ===================== NAVBAR ===================== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="mockup-home.html">
+        <img class="brand-seal" src="public/images/branding/sello_boke_noir.png" alt="Boke Noir" />
+        <span class="brand-text">
+          <span class="gold">BOKE</span><span class="light">NOIR</span>
+        </span>
+      </a>
+      <ul class="nav-links">
+        <li><a class="nav-link" href="#">Inicio</a></li>
+        <li><a class="nav-link" aria-current="true" href="#">Manifiesto</a></li>
+        <li><a class="nav-link" href="#">Novelas</a></li>
+        <li><a class="nav-link" href="#">Personajes</a></li>
+        <li><a class="nav-link" href="#">Contacto</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ===================== HERO ===================== -->
+    <section class="hero">
+      <div class="hero-content">
+        <p class="hero-tagline">Novela negra malaguita</p>
+        <h1 class="hero-title">
+          <span style="color: var(--gold)">Boke</span>
+          <span style="color: var(--text-main)">Noir</span>
+        </h1>
+        <p class="hero-subtitle">
+          Una nueva forma de entender el crimen se ha asentado en la Costa del Sol.
+          Tres novelas unidas por el mismo universo. Causa y efecto. Un único destino.
+        </p>
+        <div class="hero-scroll-cue">
+          <span>Manifiesto</span>
+          <span>↓</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MANIFIESTO ===================== -->
+    <section class="manifiesto" aria-label="Manifiesto del género">
+      <!-- 01 -->
+      <article class="manifiesto-section">
+        <span class="manifiesto-number" aria-hidden="true">01</span>
+        <p class="manifiesto-eyebrow">El Escenario</p>
+        <h2 class="manifiesto-title">
+          <span style="color: var(--gold)">Sol y</span>
+          <span style="color: var(--text-main)">Sombra</span>
+        </h2>
+        <p class="manifiesto-subtitle">Crimen a 40 grados a la sombra</p>
+        <p class="manifiesto-body">
+          Es Málaga, es la Costa del Sol, es <em>lujo obsceno</em> y chiringuitos
+          de playa. La oscuridad no viene de la falta de luz, sino de la falta
+          de escrúpulos.
+          <span class="manifiesto-no">
+            No es Nordic Noir deprimente ni detectives con gabardina bajo la
+            lluvia de Seattle. Aquí no llueve, aquí se suda.
+          </span>
+        </p>
+      </article>
+
+      <!-- 02 -->
+      <article class="manifiesto-section">
+        <span class="manifiesto-number" aria-hidden="true">02</span>
+        <p class="manifiesto-eyebrow">El Tono</p>
+        <h2 class="manifiesto-title">
+          <span style="color: var(--gold)">La Risa</span>
+          <span style="color: var(--text-main)">Nerviosa</span>
+        </h2>
+        <p class="manifiesto-subtitle">Irreverencia cínica</p>
+        <p class="manifiesto-body">
+          El protagonista <em>le roba el reloj de oro al criminal después de
+          matarlo</em>. Es humor negro que nace de la tragedia, diálogos
+          afilados y situaciones absurdas dentro de un drama real.
+          <span class="manifiesto-no">
+            No es parodia ni comedia absurda. La gente muere, sangra y sufre
+            de verdad. No nos reímos del crimen, nos reímos con los criminales
+            para no llorar.
+          </span>
+        </p>
+      </article>
+
+      <!-- 03 -->
+      <article class="manifiesto-section">
+        <span class="manifiesto-number" aria-hidden="true">03</span>
+        <p class="manifiesto-eyebrow">Géneros Cruzados</p>
+        <h2 class="manifiesto-title">
+          <span style="color: var(--gold)">Tech</span>
+          <span style="color: var(--text-main)">Noir</span>
+        </h2>
+        <p class="manifiesto-subtitle">Un híbrido mutante</p>
+        <p class="manifiesto-body">
+          Estructura criminal clásica + ciencia ficción predictiva (IA, cripto,
+          biohacking) y la realidad social española. <em>Black Mirror comiendo
+          jamón.</em>
+          <span class="manifiesto-no">
+            No es novela policiaca de procedimiento ni ciencia ficción de naves
+            espaciales. La tecnología es herramienta del crimen, no su
+            protagonista.
+          </span>
+        </p>
+      </article>
+
+      <!-- 04 -->
+      <article class="manifiesto-section">
+        <span class="manifiesto-number" aria-hidden="true">04</span>
+        <p class="manifiesto-eyebrow">Los Personajes</p>
+        <h2 class="manifiesto-title">
+          <span style="color: var(--gold)">Super</span>
+          <span style="color: var(--text-main)">vivientes</span>
+        </h2>
+        <p class="manifiesto-subtitle">No hay héroes — solo supervivientes</p>
+        <p class="manifiesto-body">
+          Protagonistas amorales, vagos, hedonistas o rotos que hacen lo
+          correcto por las razones equivocadas (o viceversa). <em>Ray Salazar
+          te salvará la vida, pero te cobrará la gasolina del Ferrari.</em>
+          <span class="manifiesto-no">
+            No hay héroes de una pieza, policías intachables ni villanos de
+            opereta que explican su plan. Aquí no hay lecciones morales, solo
+            consecuencias.
+          </span>
+        </p>
+      </article>
+
+      <!-- 05 -->
+      <article class="manifiesto-section">
+        <span class="manifiesto-number" aria-hidden="true">05</span>
+        <p class="manifiesto-eyebrow">La Estructura</p>
+        <h2 class="manifiesto-title">
+          <span style="color: var(--gold)">Meta</span>
+          <span style="color: var(--text-main)">literatura</span>
+        </h2>
+        <p class="manifiesto-subtitle">Un ecosistema vivo</p>
+        <p class="manifiesto-body">
+          El autor es un personaje, los negocios ficticios tienen webs reales,
+          las tramas saltan del libro a internet. Es una experiencia inmersiva.
+          <span class="manifiesto-no">
+            No es una novela cerrada que empieza en la página 1 y acaba en la
+            300. <em>El Boke Noir no se lee; se habita.</em>
+          </span>
+        </p>
+      </article>
+    </section>
+
+    <!-- ===================== DECLARACIONES (cierre del autor) ===================== -->
+    <section class="declaraciones" aria-label="Declaraciones del autor">
+      <div class="declaraciones-header">
+        <p class="eyebrow">El autor declara</p>
+        <h2 class="display-title">
+          <span class="gold">Cuatro</span>
+          <span class="light">no creos</span>
+        </h2>
+        <div class="ornament-line"></div>
+      </div>
+
+      <ol class="declaraciones-list">
+        <li class="declaracion">
+          <span class="declaracion-numero" aria-hidden="true">01</span>
+          <h3 class="declaracion-texto">
+            <span class="gold">No</span>
+            <span class="light">creo en las reglas</span>
+          </h3>
+          <p class="declaracion-subtexto">me gusta romper hasta las mías</p>
+        </li>
+        <li class="declaracion">
+          <span class="declaracion-numero" aria-hidden="true">02</span>
+          <h3 class="declaracion-texto">
+            <span class="gold">No</span>
+            <span class="light">creo en héroes</span>
+          </h3>
+          <p class="declaracion-subtexto">
+            mis personajes son humanos y se equivocan como todos los demás
+          </p>
+        </li>
+        <li class="declaracion">
+          <span class="declaracion-numero" aria-hidden="true">03</span>
+          <h3 class="declaracion-texto">
+            <span class="gold">No</span>
+            <span class="light">creo en villanos arquetípicos</span>
+          </h3>
+          <p class="declaracion-subtexto">todos tenemos nuestros defectos</p>
+        </li>
+        <li class="declaracion">
+          <span class="declaracion-numero" aria-hidden="true">04</span>
+          <h3 class="declaracion-texto">
+            <span class="gold">No</span>
+            <span class="light">escribo para hacerme rico</span>
+          </h3>
+          <p class="declaracion-subtexto">
+            pero, si lo hago, cambiaré de opinión
+          </p>
+        </li>
+      </ol>
+
+      <div class="declaraciones-cierre">
+        <span class="line"></span>
+        <img class="seal" src="public/images/branding/sello_boke_noir.png" alt="Sello Boke Noir" />
+        <span class="line"></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-col footer-marca">
+        <h4>Boke Noir</h4>
+        <p>
+          Una nueva forma de entender el crimen en la Costa del Sol. Un estilo
+          único. Un universo en expansión.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Navegación</h4>
+        <ul>
+          <li><a href="#">Inicio</a></li>
+          <li><a href="#">Manifiesto</a></li>
+          <li><a href="#">Novelas</a></li>
+          <li><a href="#">Personajes</a></li>
+          <li><a href="#">Contacto</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Sígueme</h4>
+        <ul>
+          <li>
+            <a href="https://www.instagram.com/urielmonteroseijas/" target="_blank" rel="noopener">
+              Instagram · @urielmonteroseijas
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-copy">© Uriel Montero Seijas · Boke Noir</p>
+  </footer>
+
+  <!-- ===================== Paleta debug (eliminar en producción) ===================== -->
+  <section class="palette-debug" aria-label="Paleta de tokens (debug)">
+    <div class="swatch" style="background: var(--bg-deep); color: var(--text-main)">
+      <strong>--bg-deep</strong>#0a0807
+    </div>
+    <div class="swatch" style="background: var(--bg-surface); color: var(--text-main)">
+      <strong>--bg-surface</strong>#15110f
+    </div>
+    <div class="swatch" style="background: var(--gold); color: var(--bg-deep)">
+      <strong>--gold</strong>#d9a24e
+    </div>
+    <div class="swatch" style="background: var(--gold-soft); color: var(--bg-deep)">
+      <strong>--gold-soft</strong>#e6b96b
+    </div>
+    <div class="swatch" style="background: var(--blood); color: var(--text-main)">
+      <strong>--blood</strong>#8b2238
+    </div>
+    <div class="swatch" style="background: var(--blood-soft); color: var(--text-main)">
+      <strong>--blood-soft</strong>#a83a4f
+    </div>
+    <div class="swatch" style="background: var(--green-billar); color: var(--text-main)">
+      <strong>--green-billar</strong>#1d6e54 · frío
+    </div>
+    <div class="swatch" style="background: var(--green-medit); color: var(--text-main); outline: 2px solid var(--gold); outline-offset: 2px">
+      <strong>--green-medit</strong>#2a8567 · activo
+    </div>
+    <div class="swatch" style="background: var(--green-pino); color: var(--text-main)">
+      <strong>--green-pino</strong>#4a8b5f · cálido
+    </div>
+    <div class="swatch" style="background: var(--text-main); color: var(--bg-deep)">
+      <strong>--text-main</strong>#e8e0d6
+    </div>
+    <div class="swatch" style="background: var(--text-muted); color: var(--bg-deep)">
+      <strong>--text-muted</strong>#9a8e7e
+    </div>
+  </section>
+</body>
+</html>

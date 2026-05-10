@@ -1,0 +1,75 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import CharacterCard from '../../components/CharacterCard.astro';
+
+const characters = (await getCollection('characters')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<Layout
+  title="El elenco — Boke Noir"
+  description="Cuatro habitantes del universo Boke Noir: el Detective sin nombre, Abigaíl Pérez, Ray Salazar y Natalia Clemente."
+>
+  <main>
+    <div class="page-head">
+      <p class="eyebrow">El elenco</p>
+      <h1 class="display-title">
+        <span class="gold">Cuatro</span>
+        <span class="light">habitantes del universo</span>
+      </h1>
+      <div class="ornament-line"></div>
+      <p class="lead">
+        Tres caras y una silueta. El Detective no tiene rostro porque no
+        tiene nombre — las dos primeras novelas están escritas íntegramente
+        desde sus ojos. Los demás sí se dejan mirar.
+      </p>
+    </div>
+
+    <div class="grid">
+      {characters.map(character => (
+        <CharacterCard character={character} variant="grid" />
+      ))}
+    </div>
+  </main>
+</Layout>
+
+<style>
+  main {
+    padding: 7rem 2rem var(--rhythm);
+    max-width: 80rem;
+    margin: 0 auto;
+  }
+
+  .page-head {
+    text-align: center;
+    margin-bottom: var(--rhythm);
+  }
+
+  .lead {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    color: var(--text-muted);
+    line-height: 1.55;
+    max-width: 38rem;
+    margin: 2rem auto 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    max-width: 72rem;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const instagramUrl = 'https://www.instagram.com/urielmonteroseijas/';
+---
+
+<Layout
+  title="Contacto — Boke Noir"
+  description="Por ahora la conversación pasa por Instagram. Sígueme en @urielmonteroseijas."
+>
+  <main>
+    <div class="page-head">
+      <p class="eyebrow">Entra en la red</p>
+      <h1 class="display-title">
+        <span class="gold">Donde</span>
+        <span class="light">encontrarme</span>
+      </h1>
+      <div class="ornament-line"></div>
+    </div>
+
+    <div class="contacto-block">
+      <p class="contacto-text">
+        Por ahora la conversación pasa por <em>Instagram</em>. Si quieres
+        saber qué leo, qué escribo, qué leo mientras escribo, o cuándo sale
+        el siguiente libro, ese es el sitio.
+      </p>
+
+      <a class="contacto-cta" href={instagramUrl} target="_blank" rel="noopener">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" />
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+        </svg>
+        <span>Seguir · @urielmonteroseijas</span>
+      </a>
+
+      <p class="contacto-aside">
+        Cuando haya newsletter, formulario y mil maneras de localizarme, lo
+        avisaré por ahí. <em>Hasta entonces, Marbella, una infusión y
+        paciencia.</em>
+      </p>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  main {
+    padding: 7rem 2rem var(--rhythm);
+    max-width: 80rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: calc(100vh - 13rem);
+    justify-content: center;
+  }
+
+  .page-head {
+    text-align: center;
+    margin-bottom: clamp(3rem, 8vh, 6rem);
+  }
+
+  .contacto-block {
+    max-width: var(--max-line);
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .contacto-text {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.125rem, 2vw, 1.4rem);
+    line-height: 1.55;
+    color: var(--text-muted);
+    margin: 0 0 2.5rem;
+  }
+
+  .contacto-text em {
+    color: var(--green);
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .contacto-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1.1rem 2rem;
+    background: rgba(42, 133, 103, 0.08);
+    border: 1px solid var(--green);
+    border-radius: 4px;
+    color: var(--green-soft);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .contacto-cta:hover {
+    background: var(--green);
+    color: var(--bg-deep);
+    box-shadow: 0 0 24px rgba(42, 133, 103, 0.4);
+  }
+
+  .contacto-cta svg {
+    flex-shrink: 0;
+  }
+
+  .contacto-aside {
+    margin: 3.5rem 0 0;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    color: var(--text-faint);
+    line-height: 1.55;
+    font-style: normal;
+  }
+
+  .contacto-aside em {
+    color: var(--text-muted);
+    font-style: italic;
+  }
+</style>
