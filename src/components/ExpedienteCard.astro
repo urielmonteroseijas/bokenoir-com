@@ -1,0 +1,123 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  expediente: CollectionEntry<'expedientes'>;
+}
+
+const { expediente } = Astro.props;
+const { title, caseCode, format, status, clasificacion, summary } = expediente.data;
+const href = `/expedientes/${expediente.id}`;
+
+const formatLabels: Record<string, string> = {
+  diario: 'Diario',
+  dossier: 'Dossier',
+};
+const statusLabels: Record<string, string> = {
+  abierto: 'Abierto',
+  'en-curso': 'En curso',
+  cerrado: 'Cerrado',
+};
+---
+
+<a class="exp-card" href={href}>
+  <div class="exp-head">
+    <span class="exp-code">{caseCode}</span>
+    <span class="exp-format">{formatLabels[format] ?? format}</span>
+  </div>
+  <h3 class="exp-title">{title}</h3>
+  <p class="exp-summary">{summary}</p>
+  <div class="exp-foot">
+    <span class="exp-class">{clasificacion}</span>
+    <span class={`exp-status status-${status}`}>{statusLabels[status] ?? status}</span>
+  </div>
+</a>
+
+<style>
+  .exp-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.5rem 1.5rem 1.35rem;
+    border: 1px solid var(--gold-line);
+    border-left: 3px solid var(--blood);
+    border-radius: 4px;
+    background: linear-gradient(180deg, rgba(21, 17, 15, 0.7), rgba(10, 8, 7, 0.5));
+    text-decoration: none;
+    color: inherit;
+    min-height: 12rem;
+    transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .exp-card:hover {
+    border-color: var(--gold);
+    border-left-color: var(--gold);
+    transform: translateY(-3px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  }
+
+  .exp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .exp-code { color: var(--blood-soft); }
+  .exp-format {
+    color: var(--gold);
+    border: 1px solid var(--gold-line);
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+  }
+
+  .exp-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.3rem;
+    line-height: 1.15;
+    color: var(--gold);
+    margin: 0;
+    letter-spacing: -0.005em;
+  }
+
+  .exp-summary {
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    margin: 0;
+    flex-grow: 1;
+  }
+
+  .exp-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .exp-class { color: var(--text-faint); }
+  .exp-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-muted);
+  }
+  .exp-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .exp-status.status-abierto { color: var(--green-soft); }
+  .exp-status.status-en-curso { color: var(--gold); }
+  .exp-status.status-cerrado { color: var(--text-faint); }
+</style>

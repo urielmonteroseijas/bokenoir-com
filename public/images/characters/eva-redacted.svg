@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sin fotografía confirmada">
+  <defs>
+    <radialGradient id="bn-redact-bg" cx="50%" cy="36%" r="75%">
+      <stop offset="0%" stop-color="#1d1814"/>
+      <stop offset="100%" stop-color="#0a0807"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#bn-redact-bg)"/>
+  <g fill="#26201b">
+    <circle cx="200" cy="196" r="80"/>
+    <path d="M64 500 C64 378 128 316 200 316 C272 316 336 378 336 500 Z"/>
+  </g>
+  <rect x="128" y="178" width="144" height="32" fill="#5c1722"/>
+  <rect x="10" y="10" width="380" height="480" fill="none" stroke="#d9a24e" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="200" y="436" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" letter-spacing="3" fill="#9a8e7e">SIN FOTOGRAFÍA</text>
+  <text x="200" y="458" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="4" fill="#5c544a">CONFIRMADA</text>
+  <text x="26" y="36" font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="3" fill="#a83a4f">RESERVADO</text>
+</svg>

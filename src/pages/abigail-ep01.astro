@@ -1,0 +1,154 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ComicPanel from '../components/ComicPanel.astro';
+
+const base = '/images/series/abigail/ep01';
+
+// Tira del piloto. Posiciones de bocadillo aproximadas; se afinan por viñeta.
+const escenas = [
+  { n: 1, img: `${base}/01.png`, caption: 'Sábado · 02:14', bubbles: [] },
+  {
+    n: 2,
+    img: `${base}/02.png`,
+    bubbles: [{ text: 'Esa.', top: '8%', right: '6%', maxWidth: '22%', tailX: '50%' }],
+  },
+  {
+    n: 3,
+    img: `${base}/03.png`,
+    bubbles: [
+      { text: '¿Sola una noche así? Debería ser ilegal.', top: '6%', right: '5%', maxWidth: '40%', tailX: '35%' },
+      { text: 'Denúnciame.', top: '64%', left: '6%', maxWidth: '24%', tailX: '55%' },
+    ],
+  },
+  {
+    n: 4,
+    img: `${base}/04.png`,
+    bubbles: [{ text: 'Te va a gustar este sitio cuando se vacíe.', top: '6%', right: '5%', maxWidth: '42%', tailX: '40%' }],
+  },
+  {
+    n: 5,
+    img: `${base}/05.png`,
+    bubbles: [{ text: 'La próxima la invito yo. Insisto.', top: '6%', left: '5%', maxWidth: '40%', tailX: '55%' }],
+  },
+  {
+    n: 6,
+    img: `${base}/06.png`,
+    bubbles: [{ text: 'Tranquila. Yo cuido de ti.', top: '7%', right: '6%', maxWidth: '36%', tailX: '40%' }],
+  },
+  {
+    n: 7,
+    img: `${base}/07.png`,
+    bubbles: [{ text: 'Esta noche no la olvidas.', top: '7%', left: '6%', maxWidth: '36%', tailX: '45%' }],
+  },
+  {
+    n: 8,
+    img: `${base}/08.png`,
+    bubbles: [{ text: 'Yo tampoco.', top: '7%', right: '6%', maxWidth: '28%', tailX: '45%' }],
+  },
+  {
+    n: 9,
+    img: `${base}/09.png`,
+    bubbles: [{ text: '¿Comisario Maldonado? Soy Abigaíl. Tengo a su violador químico. Dormidito en su propio coche.', top: '5%', left: '5%', maxWidth: '48%', tailX: '55%' }],
+  },
+  {
+    n: 10,
+    img: `${base}/10.png`,
+    caption: 'Unos minutos antes.',
+    bubbles: [{ text: '¿Tu problema? Que crees que la lista soy yo por las gafas.', top: '6%', left: '5%', maxWidth: '46%', tailX: '55%' }],
+  },
+];
+---
+
+<Layout
+  title="Abigaíl, Detective & Hacker · EP01 — Cortesía de la casa"
+  description="Episodio piloto de la webserie en viñetas. Un depredador elige a la presa equivocada en una discoteca de Marbella."
+>
+  <main class="ep">
+    <header class="ep-head">
+      <p class="ep-eyebrow">Abigaíl Pérez, Detective &amp; Hacker · EP01</p>
+      <h1 class="ep-title">Cortesía de la casa</h1>
+      <p class="ep-logline">Un depredador elige a la presa equivocada en una discoteca de Marbella.</p>
+    </header>
+
+    <div class="ep-strip">
+      {escenas.map(e => (
+        <section class="ep-scene">
+          <span class="ep-num" aria-hidden="true">{String(e.n).padStart(2, '0')}</span>
+          {e.caption && <p class="ep-caption">{e.caption}</p>}
+          <ComicPanel image={e.img} alt={`Viñeta ${e.n} — EP01`} bubbles={e.bubbles} />
+        </section>
+      ))}
+    </div>
+
+    <footer class="ep-foot">
+      <a href="/abigail" class="ep-back">← Volver a la serie</a>
+    </footer>
+  </main>
+</Layout>
+
+<style>
+  .ep {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 7rem 1.5rem var(--rhythm);
+  }
+  .ep-head { text-align: center; margin-bottom: 3.5rem; }
+  .ep-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+    margin: 0 0 1rem;
+  }
+  .ep-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.4rem, 7vw, 4rem);
+    color: var(--gold);
+    margin: 0 0 1rem;
+    font-variation-settings: 'opsz' 144, 'SOFT' 50;
+  }
+  .ep-logline {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1rem, 1.8vw, 1.25rem);
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .ep-strip { display: grid; gap: 2.5rem; }
+  .ep-scene { position: relative; }
+  .ep-num {
+    position: absolute;
+    top: -1.6rem;
+    left: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.6rem;
+    color: rgba(217, 162, 78, 0.25);
+    line-height: 1;
+  }
+  .ep-caption {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+    margin: 0 0 0.6rem;
+  }
+
+  .ep-foot { text-align: center; margin-top: 3.5rem; }
+  .ep-back {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--green);
+    text-decoration: none;
+    border-bottom: 1px solid var(--green-line);
+    padding-bottom: 0.25rem;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .ep-back:hover { color: var(--green-soft); border-bottom-color: var(--green-soft); }
+</style>

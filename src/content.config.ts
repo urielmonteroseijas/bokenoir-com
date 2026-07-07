@@ -5,77 +5,137 @@ import { glob } from 'astro/loaders';
  * Convención: directorios y nombres de colección en inglés;
  * URLs públicas en español (las define src/pages/).
  *
- * Cada ficha es un .md en src/content/characters/<slug>.md
- *
- * Detective tiene tratamiento POV (silhouette + imagen apaisada para la
- * cabecera de la ficha individual). Los demás llevan retrato vertical.
+ *   characters  → /fichas        (dossiers de seguimiento, registro CNI)
+ *   novels      → /filtraciones  (las novelas como documentos filtrados)
+ *   expedientes → /expedientes   (archivo interno: diario del Detective + dossiers)
+ *   orbitales   → /<slug>        (canales públicos de personaje: Contramarea, Abigaíl)
  */
 const characters = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/characters' }),
   schema: z.object({
-    /** Nombre canónico (e.g. "El Detective", "Abigaíl Pérez") */
     name: z.string(),
-    /** Etiqueta de eyebrow ("El elenco · Personaje 01") */
     eyebrow: z.string(),
-    /** Tag italic de una línea */
     tag: z.string(),
-    /** Ruta a /public/images/characters/<archivo>.jpg, o null si silueta */
     portrait: z.string().nullable(),
-    /**
-     * "image" para retrato normal (Abigaíl, Ray, Natalia)
-     * "silhouette" para el Detective (rey de ajedrez SVG en grid + pieza POV apaisada en ficha individual)
-     */
     portraitMode: z.enum(['image', 'silhouette']),
-    /** object-position personalizado para el retrato (opcional) */
     portraitPosition: z.string().optional(),
-    /** Para el Detective: imagen apaisada POV usada en la cabecera de la ficha individual */
     povImage: z.string().optional(),
-    /** Slugs de las novelas en las que aparece (referenciados en /novelas/<slug>) */
     novels: z.array(z.string()),
-    /** Datos clave (chips horizontales) */
     chips: z.array(z.string()),
-    /** Cita canónica para la sección "Voz" */
     voice: z.object({
       quote: z.string(),
       work: z.string(),
       chapter: z.string().optional(),
     }),
-    /** URL del orbital del personaje (e.g. https://abigail.bio) o null */
     orbital: z.string().url().nullable(),
-    /** Texto del CTA "Saber más" */
     orbitalLabel: z.string().optional(),
-    /** Posición en el orden de presentación del elenco */
+    instagram: z.string().url().nullable().optional(),
+    youtube: z.string().url().nullable().optional(),
     order: z.number(),
-    /** Nota interna (no se publica en la web) — recordatorios canónicos */
     spoilerNote: z.string().optional(),
+
+    // --- Registro de ficha de seguimiento (estilo CNI) — aditivo, opcional ---
+    alias: z.string().optional(),
+    estado: z
+      .enum(['activo', 'fallecido', 'en-busqueda', 'ilocalizable', 'desconocido'])
+      .optional(),
+    clasificacion: z.string().optional(),
+    ultimaPosicion: z.string().optional(),
+    fiabilidad: z.string().optional(),
+    /** Ruta interna al canal propio del personaje (diario, periódico, serie) */
+    canal: z.string().optional(),
+    /** Texto del CTA al canal (e.g. "Entra en Contramarea") */
+    canalLabel: z.string().optional(),
   }),
 });
 
 /**
- * Novelas de la saga Boke Noir.
- * Cada ficha es un .md en src/content/novels/<slug>.md
+ * Las novelas de la saga Boke Noir, presentadas como FILTRACIONES.
  */
 const novels = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/novels' }),
   schema: z.object({
     title: z.string(),
-    /** Subtítulo opcional (e.g. "El Pacto. La Traición. El Retorno." en LPF) */
     subtitle: z.string().optional(),
     year: z.number(),
     status: z.enum(['publicada', 'proximamente']),
-    /** Frase gancho (blockquote ámbar de la ficha) */
     tagline: z.string(),
-    /** Ruta a /public/images/covers/<archivo>.jpg */
     cover: z.string(),
-    /** URL externa de Amazon. null mientras esté pendiente. */
+    /** URL externa de Amazon. Solo en el colofón "fuera de ficción". */
     amazonUrl: z.string().url().nullable(),
-    /** Slugs de los personajes protagonistas */
+    youtubeTeaser: z.string().url().nullable().optional(),
     protagonists: z.array(z.string()),
-    /** Posición en el catálogo */
     order: z.number(),
-    /** Nota interna sobre el estado de la sinopsis (no se publica) */
     spoilerNote: z.string().optional(),
+    caseCode: z.string().optional(),
+    clasificacion: z.string().optional(),
   }),
 });
 
-export const collections = { characters, novels };
+/**
+ * EXPEDIENTES — archivo interno/confidencial, en dos formatos:
+ *   `diario`  — el diario del Detective (Las Reglas + La Sota, 1ª persona).
+ *   `dossier` — material condensado y frío (La Pequeña Fenicia y resúmenes).
+ * Una misma filtración puede tener varios formatos.
+ */
+const expedientes = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/expedientes' }),
+  schema: z.object({
+    title: z.string(),
+    caseCode: z.string(),
+    format: z.enum(['diario', 'dossier']),
+    status: z.enum(['abierto', 'en-curso', 'cerrado']),
+    clasificacion: z.string(),
+    summary: z.string(),
+    eyebrow: z.string().optional(),
+    cover: z.string().nullable().optional(),
+    relatedFiltracion: z.string().optional(),
+    relatedFichas: z.array(z.string()).default([]),
+    order: z.number(),
+    year: z.number().optional(),
+    decade: z.string().optional(),
+    youtube: z.string().url().nullable().optional(),
+  }),
+});
+
+/**
+ * ORBITALES — canales públicos de personaje (rutas internas por ahora,
+ * graduables a subdominio). `medio` = periódico/podcast (Contramarea);
+ * `serie` = webserie en viñetas (Abigaíl Pérez, Detective & Hacker).
+ */
+const orbitales = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/orbitales' }),
+  schema: z.object({
+    title: z.string(),
+    kind: z.enum(['medio', 'serie']),
+    eyebrow: z.string(),
+    tagline: z.string(),
+    status: z.enum(['en-curso', 'en-preparacion', 'cerrado']),
+    /** Handle social simulado, e.g. "@contramarea" */
+    handle: z.string().optional(),
+    /** Slug de la ficha del personaje detrás del orbital */
+    fichaSlug: z.string().optional(),
+    /** Etiqueta de formato visual (e.g. "Cómic noir") */
+    formato: z.string().optional(),
+    /** Entregas / episodios */
+    entregas: z
+      .array(
+        z.object({
+          code: z.string(),
+          title: z.string(),
+          teaser: z.string(),
+          status: z.string().optional(),
+        }),
+      )
+      .default([]),
+    /** Kit de RRSS simulado */
+    posts: z
+      .array(z.object({ text: z.string(), meta: z.string().optional() }))
+      .default([]),
+    /** Rutas de imágenes de avance (viñetas de la serie) */
+    galeria: z.array(z.string()).default([]),
+    order: z.number(),
+  }),
+});
+
+export const collections = { characters, novels, expedientes, orbitales };

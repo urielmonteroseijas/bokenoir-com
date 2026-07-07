@@ -1,0 +1,499 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+const expedientes = (await getCollection('expedientes')).sort(
+  (a, b) => (a.data.year ?? 9999) - (b.data.year ?? 9999),
+);
+---
+
+<Layout
+  title="Cronología de Expedientes — Boke Noir"
+  description="Línea de tiempo del universo Boke Noir: hechos históricos, diarios de investigación y dossiers clasificados ordenados cronológicamente."
+>
+  <main>
+    <div class="page-head">
+      <p class="eyebrow">Cronología de hechos</p>
+      <h1 class="display-title">
+        <span class="gold">Los</span>
+        <span class="light">expedientes</span>
+      </h1>
+      <div class="ornament-line"></div>
+      <p class="lead">
+        Registro cronológico de los sucesos fundamentales del universo Boke Noir. 
+        Desde los primeros movimientos de capital en los años sesenta hasta las vigilancias y diarios del presente.
+      </p>
+    </div>
+
+    {expedientes.length > 0 ? (
+      <div class="timeline-container">
+        <div class="timeline-line"></div>
+
+        {expedientes.map((e, index) => {
+          const isLeft = index % 2 === 0;
+          const statusLabel = e.data.status === 'abierto' ? 'Abierto' : e.data.status === 'en-curso' ? 'En curso' : 'Cerrado';
+          const formatLabel = e.data.format === 'diario' ? 'Diario' : 'Dossier';
+          
+          return (
+            <div class={`timeline-item ${isLeft ? 'item-left' : 'item-right'}`}>
+              <div class="timeline-time font-mono">
+                <span class="decade">{e.data.decade ?? 'Registro'}</span>
+                {e.data.year && <span class="year">{e.data.year}</span>}
+              </div>
+
+              <div class="timeline-node">
+                <span class="node-dot"></span>
+                <span class="node-ring"></span>
+              </div>
+
+              <div class="timeline-card-wrapper">
+                <article class={`timeline-card ${e.data.cover ? 'has-cover' : ''}`}>
+                  {e.data.cover && (
+                    <div class="card-visual">
+                      <img src={e.data.cover} alt={`Ilustración para ${e.data.title}`} />
+                      <div class="visual-overlay"></div>
+                    </div>
+                  )}
+
+                  <div class="card-details">
+                    <header class="card-header">
+                      <span class="card-code font-mono">{e.data.caseCode}</span>
+                      <span class="card-format font-mono" data-format={e.data.format}>{formatLabel}</span>
+                      <span class="card-class font-mono">{e.data.clasificacion}</span>
+                    </header>
+
+                    <h2 class="card-title font-display">
+                      <a href={`/expedientes/${e.id}`}>{e.data.title}</a>
+                    </h2>
+
+                    <p class="card-summary">{e.data.summary}</p>
+
+                    <footer class="card-footer">
+                      <span class={`status status-${e.data.status}`}>
+                        <span class="led"></span>{statusLabel}
+                      </span>
+                      
+                      <div class="card-actions">
+                        <a href={`/expedientes/${e.id}`} class="btn-open font-mono">
+                          EXPEDIENTE →
+                        </a>
+                        
+                        {e.data.youtube ? (
+                          <a href={e.data.youtube} target="_blank" rel="noopener" class="btn-media font-mono">
+                            <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M8 5V19L19 12L8 5Z"/>
+                            </svg>
+                            AUDIOVISUAL
+                          </a>
+                        ) : (
+                          <span class="btn-media font-mono media-locked" title="Vídeo de reconstrucción en preparación">
+                            <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                            AUDIOVISUAL
+                          </span>
+                        )}
+                      </div>
+                    </footer>
+                  </div>
+                </article>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    ) : (
+      <p class="empty">No hay expedientes disponibles por ahora.</p>
+    )}
+  </main>
+</Layout>
+
+<style>
+  main {
+    padding: 7rem 2rem var(--rhythm);
+    max-width: 80rem;
+    margin: 0 auto;
+  }
+
+  .page-head {
+    text-align: center;
+    margin-bottom: var(--rhythm);
+  }
+
+  .lead {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    color: var(--text-muted);
+    line-height: 1.55;
+    max-width: 40rem;
+    margin: 2rem auto 0;
+  }
+
+  .empty {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    color: var(--text-faint);
+  }
+
+  /* =====================================================
+     TIMELINE STRUCTURE
+     ===================================================== */
+  .timeline-container {
+    position: relative;
+    max-width: 68rem;
+    margin: 4rem auto 0;
+    padding: 2rem 0;
+  }
+
+  /* Central vertical line */
+  .timeline-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: linear-gradient(180deg, 
+      transparent 0%, 
+      var(--gold-line) 10%, 
+      var(--gold-line) 90%, 
+      transparent 100%
+    );
+    transform: translateX(-50%);
+  }
+
+  /* Timeline item container */
+  .timeline-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin-bottom: 5rem;
+    align-items: center;
+  }
+
+  /* Sorting left/right */
+  .item-left {
+    text-align: right;
+  }
+  .item-left .timeline-card-wrapper {
+    grid-column: 1;
+  }
+  .item-left .timeline-time {
+    grid-column: 2;
+    text-align: left;
+    padding-left: 2.5rem;
+  }
+
+  .item-right {
+    text-align: left;
+  }
+  .item-right .timeline-card-wrapper {
+    grid-column: 2;
+  }
+  .item-right .timeline-time {
+    grid-column: 1;
+    text-align: right;
+    padding-right: 2.5rem;
+  }
+
+  /* Time labels */
+  .timeline-time {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: var(--text-faint);
+  }
+  .timeline-time .decade {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+    font-weight: 500;
+  }
+  .timeline-time .year {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1.1;
+    margin-top: 0.25rem;
+    font-variation-settings: 'opsz' 144, 'SOFT' 50;
+  }
+
+  /* Pulsing Node */
+  .timeline-node {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 1rem;
+    height: 1rem;
+    z-index: 5;
+  }
+  .node-dot {
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    border: 2px solid var(--bg-deep);
+    border-radius: 50%;
+  }
+  .node-ring {
+    position: absolute;
+    inset: -4px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    opacity: 0.5;
+    animation: ring-pulse 2.5s infinite ease-out;
+  }
+  @keyframes ring-pulse {
+    0% { transform: scale(0.8); opacity: 0.8; }
+    50% { opacity: 0.3; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+
+  /* Timeline Card styling */
+  .timeline-card-wrapper {
+    width: 100%;
+  }
+  .timeline-card {
+    background: linear-gradient(180deg, rgba(21, 17, 15, 0.75) 0%, rgba(10, 8, 7, 0.6) 100%);
+    border: 1px solid var(--gold-line);
+    border-radius: 4px;
+    padding: 2rem;
+    text-align: left;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  .timeline-card:hover {
+    border-color: var(--green-line);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(42, 133, 103, 0.15);
+  }
+  
+  .timeline-card.has-cover {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  
+  .card-visual {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-right: 1px solid var(--gold-line);
+    background: #000;
+  }
+  
+  .card-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.2) brightness(0.7) sepia(0.15);
+    transition: filter 0.4s ease, transform 0.4s ease;
+  }
+  
+  .timeline-card:hover .card-visual img {
+    filter: grayscale(0.3) contrast(1.1) brightness(0.85) sepia(0.05);
+    transform: scale(1.03);
+  }
+  
+  .visual-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 70%, rgba(10, 8, 7, 0.95) 100%);
+    pointer-events: none;
+  }
+  
+  .timeline-card.has-cover .card-details {
+    padding: 2rem;
+  }
+
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 1rem;
+  }
+  .card-code {
+    color: var(--blood-soft);
+    font-weight: 500;
+  }
+  .card-format {
+    border: 1px solid var(--gold-line);
+    padding: 0.1rem 0.5rem;
+    border-radius: 2px;
+  }
+  .card-format[data-format="diario"] { color: var(--gold-soft); }
+  .card-format[data-format="dossier"] { color: var(--green-soft); border-color: var(--green-line); }
+
+  .card-title {
+    font-size: 1.35rem;
+    line-height: 1.2;
+    margin: 0 0 0.85rem;
+  }
+  .card-title a {
+    color: var(--gold);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .card-title a:hover {
+    color: var(--gold-soft);
+  }
+
+  .card-summary {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    margin: 0 0 1.5rem;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(217, 162, 78, 0.1);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .status .led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .status-abierto { color: var(--green-soft); }
+  .status-abierto .led { box-shadow: 0 0 6px var(--green); }
+  .status-en-curso { color: var(--gold); }
+  .status-en-curso .led { box-shadow: 0 0 6px var(--gold); }
+  .status-cerrado { color: var(--text-faint); }
+
+  .card-actions {
+    display: flex;
+    gap: 0.85rem;
+    align-items: center;
+  }
+  
+  .btn-open {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+    text-decoration: none;
+    border: 1px solid var(--green-line);
+    padding: 0.4rem 0.85rem;
+    border-radius: 2px;
+    background: rgba(42, 133, 103, 0.04);
+    transition: all 0.25s ease;
+  }
+  .btn-open:hover {
+    color: var(--bg-deep);
+    background: var(--green-soft);
+    border-color: var(--green-soft);
+    box-shadow: 0 0 12px rgba(75, 169, 138, 0.3);
+  }
+  
+  .btn-media {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    text-decoration: none;
+    border: 1px solid var(--gold-line);
+    padding: 0.4rem 0.85rem;
+    border-radius: 2px;
+    background: rgba(217, 162, 78, 0.04);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.25s ease;
+  }
+  .btn-media:hover {
+    color: var(--bg-deep);
+    background: var(--gold-soft);
+    border-color: var(--gold-soft);
+    box-shadow: 0 0 12px rgba(230, 185, 107, 0.3);
+  }
+  
+  .btn-media.media-locked {
+    color: var(--text-faint);
+    border-color: rgba(217, 162, 78, 0.1);
+    background: transparent;
+    cursor: not-allowed;
+  }
+  
+  .play-icon, .lock-icon {
+    width: 0.8rem;
+    height: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  /* =====================================================
+     RESPONSIVE STAGGERING
+     ===================================================== */
+  @media (max-width: 768px) {
+    .timeline-line {
+      left: 1.5rem;
+      transform: none;
+    }
+    .timeline-item {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+      padding-left: 3.5rem;
+    }
+    .item-left, .item-right {
+      text-align: left;
+    }
+    .item-left .timeline-card-wrapper, .item-right .timeline-card-wrapper {
+      grid-column: 1;
+    }
+    .item-left .timeline-time, .item-right .timeline-time {
+      grid-column: 1;
+      text-align: left;
+      padding: 0;
+      margin-bottom: 0.5rem;
+    }
+    .timeline-node {
+      left: 1.5rem;
+      top: 1rem;
+      transform: translateX(-50%);
+    }
+    .timeline-time .year {
+      font-size: 1.75rem;
+    }
+    
+    .timeline-card.has-cover {
+      grid-template-columns: 1fr;
+    }
+    .card-visual {
+      height: 12rem;
+      border-right: none;
+      border-bottom: 1px solid var(--gold-line);
+    }
+    .visual-overlay {
+      background: linear-gradient(180deg, transparent 60%, rgba(10, 8, 7, 0.95) 100%);
+    }
+  }
+</style>

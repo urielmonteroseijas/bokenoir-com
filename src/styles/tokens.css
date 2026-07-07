@@ -219,3 +219,79 @@ body::after {
   font-size: 1rem;
   letter-spacing: 0;
 }
+
+/* ============================================================
+   Efecto de texto censurado revelable (Redacted Text)
+   ============================================================ */
+.redacted {
+  background-color: var(--text-faint);
+  color: transparent;
+  position: relative;
+  display: inline;
+  padding: 0 0.15em;
+  border-radius: 1px;
+  cursor: help;
+  user-select: none;
+  transition: color 0.35s ease, background-color 0.35s ease;
+}
+
+.redacted::selection {
+  background: transparent;
+}
+
+/* Revelación al pasar el cursor o hacer click */
+.redacted:hover,
+.redacted:focus {
+  background-color: rgba(42, 133, 103, 0.1);
+  color: var(--green-soft);
+  user-select: text;
+}
+
+/* ============================================================
+   Barra de desplazamiento personalizada (Custom Scrollbar)
+   ============================================================ */
+
+/* Estilos estándar para Firefox y navegadores modernos */
+html, * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-dim) var(--bg-deep);
+}
+
+/* Estilos Webkit (Chrome, Edge, Safari) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-deep);
+  border-left: 1px solid rgba(217, 162, 78, 0.05);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gold-dim);
+  border: 2.5px solid var(--bg-deep);
+  border-radius: 5px;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+  transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold);
+}
+
+/* Scrollbar específico para ventanas emergentes / dialogs para mantener consistencia */
+dialog ::-webkit-scrollbar-track {
+  background: var(--bg-surface);
+}
+
+dialog ::-webkit-scrollbar-thumb {
+  background: var(--gold-dim);
+  border: 2.5px solid var(--bg-surface);
+}
+
+dialog ::-webkit-scrollbar-thumb:hover {
+  background: var(--gold);
+}
+
+

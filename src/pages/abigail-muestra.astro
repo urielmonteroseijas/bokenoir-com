@@ -1,0 +1,92 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ComicPanel from '../components/ComicPanel.astro';
+
+// Muestra del formato "viñeta + bocadillos". Sin etiquetas de nombre:
+// el rabillo apunta a cada personaje.
+const panelDialogo = [
+  {
+    text: 'Está todo en el servidor. Dame diez minutos y una excusa.',
+    top: '8%',
+    left: '4%',
+    maxWidth: '40%',
+    tailX: '74%',
+  },
+  {
+    text: 'Tienes cinco. La excusa la pongo yo.',
+    top: '10%',
+    right: '4%',
+    maxWidth: '34%',
+    tailX: '28%',
+  },
+];
+
+const panelEjemplo = [
+  {
+    text: 'Relájate, jefe. Ya estaba dentro antes de que terminaras la frase.',
+    top: '5%',
+    left: '40%',
+    maxWidth: '44%',
+    tailX: '42%',
+  },
+];
+---
+
+<Layout title="Muestra de diálogo — Abigaíl, Detective & Hacker">
+  <main class="muestra">
+    <p class="muestra-eyebrow">Muestra de formato · viñeta + diálogo</p>
+
+    <h2 class="muestra-h">Diálogo cruzado</h2>
+    <ComicPanel
+      image="/images/series/abigail/02-oficina.png"
+      alt="Abigaíl y el Detective en el despacho de la agencia"
+      bubbles={panelDialogo}
+    />
+
+    <h2 class="muestra-h">Con tu personaje · <span class="mono">@abigail_perez</span></h2>
+    <ComicPanel
+      image="/images/series/abigail/04-ejemplo.png"
+      alt="Abigaíl en su mesa, girándose con media sonrisa"
+      bubbles={panelEjemplo}
+    />
+
+    <p class="muestra-note">
+      El dibujo se genera limpio; los bocadillos son HTML encima — editables y
+      traducibles. El rabillo apunta a cada personaje, así que no hace falta el
+      nombre.
+    </p>
+  </main>
+</Layout>
+
+<style>
+  .muestra {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 7rem 2rem var(--rhythm);
+  }
+  .muestra-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+    margin: 0 0 1.25rem;
+  }
+  .muestra-h {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: var(--gold);
+    margin: 2.5rem 0 1rem;
+  }
+  .muestra-h:first-of-type { margin-top: 0; }
+  .muestra-h .mono { font-family: var(--font-mono); font-size: 0.9rem; color: var(--green-soft); }
+  .muestra-note {
+    margin: 1.5rem 0 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+</style>

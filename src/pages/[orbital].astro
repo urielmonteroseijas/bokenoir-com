@@ -1,0 +1,393 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+export const getStaticPaths = (async () => {
+  const orbitales = await getCollection('orbitales');
+  return orbitales.map(o => ({
+    params: { orbital: o.id },
+    props: { orbital: o },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  orbital: CollectionEntry<'orbitales'>;
+}
+
+const { orbital } = Astro.props;
+const { Content } = await render(orbital);
+const data = orbital.data;
+
+const allCharacters = await getCollection('characters');
+const ficha = data.fichaSlug
+  ? allCharacters.find(c => c.id === data.fichaSlug)
+  : undefined;
+
+const instagramUrl = 'https://www.instagram.com/urielmonteroseijas/';
+const isMedio = data.kind === 'medio';
+const statusLabels: Record<string, string> = {
+  'en-curso': isMedio ? 'En emisión' : 'En curso',
+  'en-preparacion': 'En preparación',
+  cerrado: 'Cerrado',
+};
+---
+
+<Layout title={`${data.title} — Boke Noir`} description={data.tagline}>
+  <!-- BREADCRUMB -->
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Inicio</a>
+    <span class="sep">·</span>
+    <span class="current">{data.title}</span>
+  </nav>
+
+  <!-- BANDA -->
+  <div class="orb-band" role="note">
+    {data.handle && <span class="band-handle">{data.handle}</span>}
+    {data.formato && <span class="band-formato">{data.formato}</span>}
+    <span class={`band-status status-${data.status}`}>{statusLabels[data.status] ?? data.status}</span>
+  </div>
+
+  <header class="orb-hero">
+    <p class="orb-eyebrow">{data.eyebrow}</p>
+    <h1 class="orb-title">{data.title}</h1>
+    {data.handle && <p class="orb-handle">{data.handle}</p>}
+    <p class="orb-tagline">{data.tagline}</p>
+  </header>
+
+  <main class="orb-main">
+    <section class="orb-premise">
+      <Content />
+    </section>
+
+    {data.galeria.length > 0 && (
+      <section class="orb-galeria">
+        <div class="section-header">
+          <p class="eyebrow">Avance</p>
+          <h2 class="display-title">
+            <span class="gold">Primeras</span> <span class="light">viñetas</span>
+          </h2>
+          <div class="ornament-line"></div>
+        </div>
+        <div class="galeria-grid">
+          {data.galeria.map((src, i) => (
+            <img class="galeria-img" src={src} alt={`Viñeta ${i + 1} de ${data.title}`} loading="lazy" />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {data.entregas.length > 0 && (
+      <section class="orb-entregas">
+        <div class="section-header">
+          <p class="eyebrow">{isMedio ? 'Entregas' : 'Episodios'}</p>
+          <h2 class="display-title">
+            <span class="gold">Lo</span> <span class="light">{isMedio ? 'emitido' : 'que viene'}</span>
+          </h2>
+          <div class="ornament-line"></div>
+        </div>
+        <ol class="entregas-list">
+          {data.entregas.map(ent => (
+            <li class="entrega">
+              <span class="entrega-code">{ent.code}</span>
+              <div class="entrega-body">
+                <h3 class="entrega-title">{ent.title}</h3>
+                <p class="entrega-teaser">{ent.teaser}</p>
+              </div>
+              {ent.status && <span class="entrega-status">{ent.status}</span>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {isMedio && data.posts.length > 0 && (
+      <section class="orb-posts">
+        <div class="section-header">
+          <p class="eyebrow">En sus redes</p>
+          <h2 class="display-title">
+            <span class="gold">Lo</span> <span class="light">que publica</span>
+          </h2>
+          <div class="ornament-line"></div>
+        </div>
+        <div class="posts-grid">
+          {data.posts.map(post => (
+            <article class="post">
+              <header class="post-head">
+                <span class="post-avatar" aria-hidden="true"></span>
+                <div class="post-id">
+                  <span class="post-handle">{data.handle ?? data.title}</span>
+                  {post.meta && <span class="post-meta">{post.meta}</span>}
+                </div>
+              </header>
+              <p class="post-text">{post.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="orb-cierre">
+      {ficha && (
+        <a class="orb-firma" href={`/fichas/${ficha.id}`}>
+          {isMedio ? 'Detrás del programa' : 'Protagoniza'} · {ficha.data.name} →
+        </a>
+      )}
+      <a class="orb-cue" href={instagramUrl} target="_blank" rel="noopener">
+        Síguele la pista · Instagram
+      </a>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .breadcrumb {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 6rem 2rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+  .breadcrumb a { color: var(--text-muted); text-decoration: none; transition: color 0.2s ease; }
+  .breadcrumb a:hover { color: var(--gold); }
+  .breadcrumb .sep { margin: 0 0.85rem; }
+  .breadcrumb .current { color: var(--gold); }
+
+  .orb-band {
+    max-width: 80rem;
+    margin: 0.25rem auto 0;
+    padding: 0.6rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    border-top: 1px solid var(--green-line);
+    border-bottom: 1px solid var(--green-line);
+    background: rgba(42, 133, 103, 0.06);
+  }
+  .orb-band .band-handle { color: var(--green-soft); font-weight: 500; }
+  .orb-band .band-formato {
+    color: var(--gold);
+    border: 1px solid var(--gold-line);
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+  }
+  .orb-band .band-status { margin-left: auto; display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text-muted); }
+  .orb-band .band-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .orb-band .band-status.status-en-curso { color: var(--green-soft); }
+  .orb-band .band-status.status-en-preparacion { color: var(--gold); }
+  @media (max-width: 640px) { .orb-band .band-status { margin-left: 0; } }
+
+  .orb-hero {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: clamp(3rem, 8vh, 6rem) 2rem 0;
+    text-align: center;
+  }
+  .orb-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.32em;
+    color: var(--blood-soft);
+    margin: 0 0 1.25rem;
+  }
+  .orb-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.6rem, 8vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--gold);
+    margin: 0 0 1rem;
+    font-variation-settings: 'opsz' 144, 'SOFT' 50;
+  }
+  .orb-handle {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    color: var(--green-soft);
+    margin: 0 0 1.5rem;
+  }
+  .orb-tagline {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+    line-height: 1.45;
+    color: var(--text-muted);
+    max-width: 36rem;
+    margin: 0 auto;
+  }
+
+  .orb-main { --section-pad: clamp(5rem, 12vh, 9rem); }
+  .orb-main section { padding-inline: 2rem; }
+
+  .orb-premise {
+    max-width: var(--max-line);
+    margin: 0 auto;
+    padding-top: clamp(3rem, 7vh, 5rem);
+    padding-bottom: var(--section-pad);
+    font-family: var(--font-body);
+    font-size: 1.125rem;
+    line-height: 1.75;
+    color: var(--text-main);
+  }
+  .orb-premise :global(p) { margin: 0 0 1.5rem; }
+  .orb-premise :global(p:last-child) { margin-bottom: 0; }
+  .orb-premise :global(em) { color: var(--green); font-style: italic; font-weight: 500; }
+  .orb-premise :global(strong) { color: var(--gold); font-weight: 600; }
+  .orb-premise :global(blockquote) {
+    margin: 2rem 0 0;
+    padding: 0.9rem 1.25rem;
+    border-left: 2px solid var(--gold);
+    background: rgba(217, 162, 78, 0.05);
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--gold-soft);
+  }
+  .orb-premise :global(blockquote p) { margin: 0; }
+
+  .orb-galeria { padding-bottom: var(--section-pad); }
+  .galeria-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    max-width: 60rem;
+    margin: 0 auto;
+  }
+  .galeria-img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid var(--gold-line);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+  .galeria-img:hover { transform: translateY(-3px); border-color: var(--gold); }
+
+  .orb-entregas, .orb-posts { padding-bottom: var(--section-pad); }
+  .entregas-list {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 48rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .entrega {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: 1.4rem 1.5rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 4px;
+    background: rgba(21, 17, 15, 0.5);
+    transition: border-color 0.3s ease, transform 0.3s ease;
+  }
+  .entrega:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .entrega-code {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    color: var(--blood-soft);
+    padding-top: 0.15rem;
+  }
+  .entrega-body { flex: 1; min-width: 0; }
+  .entrega-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--gold);
+    margin: 0 0 0.4rem;
+    line-height: 1.2;
+  }
+  .entrega-teaser {
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    margin: 0;
+  }
+  .entrega-status {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    border: 1px solid var(--gold-line);
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+  }
+
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    max-width: 56rem;
+    margin: 0 auto;
+  }
+  .post {
+    padding: 1.4rem 1.5rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(21, 17, 15, 0.8), rgba(10, 8, 7, 0.6));
+  }
+  .post-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem; }
+  .post-avatar {
+    width: 2rem; height: 2rem; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle at 50% 35%, var(--blood) 0%, var(--bg-elevated) 75%);
+    border: 1px solid var(--gold-line);
+  }
+  .post-id { display: flex; flex-direction: column; line-height: 1.2; }
+  .post-handle { font-family: var(--font-mono); font-size: 0.78rem; color: var(--green-soft); }
+  .post-meta { font-family: var(--font-mono); font-size: 0.6rem; color: var(--text-faint); }
+  .post-text { font-family: var(--font-body); font-size: 0.95rem; line-height: 1.55; color: var(--text-main); margin: 0; }
+
+  .orb-cierre {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 0 2rem var(--section-pad);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    text-align: center;
+  }
+  .orb-firma {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold-line);
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .orb-firma:hover { color: var(--gold-soft); border-bottom-color: var(--gold-soft); }
+  .orb-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--green);
+    text-decoration: none;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--green-line);
+    transition: color 0.25s ease, border-color 0.25s ease;
+  }
+  .orb-cue:hover { color: var(--green-soft); border-bottom-color: var(--green-soft); }
+  .orb-cue::after { content: '↗'; }
+</style>

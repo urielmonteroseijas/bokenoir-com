@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boke Noir — Archivo</title>
+  <meta name="description" content="Archivo Boke Noir — material recuperado sobre los hechos ocurridos en la Costa del Sol entre 1962 y 2026." />
+
+  <link rel="icon" type="image/png" href="public/images/branding/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800;9..144,900&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+  />
+
+  <style>
+    /* ==================================================
+       TOKENS — paleta cálida + verde esmeralda atmosférico
+       ================================================== */
+    :root {
+      --bg-deep: #0a0807;
+      --bg-surface: #15110f;
+      --bg-elevated: #1d1814;
+
+      --gold: #d9a24e;
+      --gold-soft: #e6b96b;
+      --gold-dim: #8a6a3a;
+      --gold-line: rgba(217, 162, 78, 0.3);
+
+      --blood: #8b2238;
+      --blood-soft: #a83a4f;
+      --blood-stamp: #c0394f;
+
+      --green: #2a8567;
+      --green-soft: #4ba98a;
+      --green-line: rgba(42, 133, 103, 0.3);
+
+      --text-main: #e8e0d6;
+      --text-muted: #9a8e7e;
+      --text-faint: #5c544a;
+
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    img { max-width: 100%; display: block; }
+
+    /* Grano + vignette globales (canon) */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+      z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' fill='%23fff'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      background: radial-gradient(ellipse 120% 80% at 50% 50%, transparent 0%, transparent 55%, rgba(0,0,0,0.45) 100%);
+    }
+
+    /* ==================================================
+       NAVBAR — sutil sobre el hero
+       ================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px) saturate(140%);
+      background: rgba(10, 8, 7, 0.55);
+      border-bottom: 1px solid var(--gold-line);
+    }
+    .navbar-inner {
+      max-width: 100%;
+      padding: 1rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-seal {
+      width: 2.25rem;
+      height: 2.25rem;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(217, 162, 78, 0.35));
+    }
+    .brand-text {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .brand-text .gold { color: var(--gold); }
+    .brand-text .light { color: var(--text-main); }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-link {
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.25s ease;
+    }
+    .nav-link:hover { color: var(--gold); }
+
+    @media (max-width: 800px) {
+      .nav-links { display: none; }
+    }
+
+    /* ==================================================
+       HERO ARCHIVO — split editorial
+       ================================================== */
+    .archivo-hero {
+      width: 100%;
+      height: 100vh;
+      min-height: 640px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+    }
+
+    /* Lado izquierdo: texto */
+    .archivo-left {
+      position: relative;
+      padding: 6rem 4rem 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-deep);
+    }
+
+    .archivo-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .archivo-titleblock {
+      margin-top: auto;
+    }
+
+    .archivo-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(4rem, 9vw, 7.5rem);
+      line-height: 0.92;
+      letter-spacing: -0.015em;
+      margin: 0 0 2.5rem;
+      font-variation-settings: 'opsz' 144;
+    }
+    .archivo-title .gold {
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+    .archivo-title .light {
+      color: var(--text-main);
+      letter-spacing: 0.04em;
+    }
+
+    .archivo-tagline {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.2rem, 1.9vw, 1.5rem);
+      line-height: 1.45;
+      color: var(--text-main);
+      margin: 0 0 2.5rem;
+      max-width: 30rem;
+    }
+    .archivo-tagline em {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .archivo-ctas {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 4rem;
+    }
+
+    .cta-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 1rem 1.75rem;
+      background: linear-gradient(180deg, var(--gold-soft) 0%, var(--gold) 100%);
+      color: var(--bg-deep);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      box-shadow: 0 6px 24px rgba(217, 162, 78, 0.25);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .cta-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 32px rgba(217, 162, 78, 0.4);
+    }
+
+    .cta-secondary {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      text-decoration: none;
+      padding-bottom: 0.2rem;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.25s ease, color 0.25s ease;
+    }
+    .cta-secondary:hover {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    .archivo-subnav {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: lowercase;
+      color: var(--text-faint);
+      margin: 0;
+    }
+    .archivo-subnav a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .archivo-subnav a:hover { color: var(--gold); }
+
+    /* Lado derecho: foto con sellos */
+    .archivo-right {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--bg-elevated), var(--bg-surface));
+    }
+
+    .archivo-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: contrast(1.02) saturate(0.95);
+    }
+
+    /* Atmósfera verde esmeralda sutil emanando de bordes inferior/izquierdo */
+    .archivo-photo-veil {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 5% 95%, rgba(42, 133, 103, 0.28) 0%, transparent 45%),
+        radial-gradient(ellipse at 95% 100%, rgba(42, 133, 103, 0.15) 0%, transparent 40%),
+        linear-gradient(180deg, transparent 60%, rgba(10, 8, 7, 0.4) 100%);
+      mix-blend-mode: multiply;
+    }
+
+    /* Sello rojo "DOC. 0001 · NO DIFUNDIR" */
+    .archivo-stamp {
+      position: absolute;
+      top: 2.5rem;
+      right: 2.5rem;
+      padding: 0.6rem 1.1rem;
+      border: 2px solid var(--blood-stamp);
+      color: var(--blood-stamp);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      transform: rotate(-2.5deg);
+      background: rgba(255, 255, 255, 0.04);
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Marca de tiempo "Puerto Banús · 14:10" */
+    .archivo-timestamp {
+      position: absolute;
+      bottom: 2rem;
+      right: 2.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+
+    @media (max-width: 900px) {
+      .archivo-hero {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .archivo-right {
+        height: 50vh;
+        min-height: 360px;
+      }
+      .archivo-left {
+        padding: 6rem 2rem 3rem;
+      }
+    }
+
+    /* ==================================================
+       CURATORIAL — "Sobre este archivo"
+       ================================================== */
+    .curatorial {
+      padding: clamp(6rem, 14vh, 11rem) 2rem;
+      background: var(--bg-deep);
+      border-top: 1px solid var(--gold-line);
+      position: relative;
+    }
+    .curatorial::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 4rem;
+      height: 4rem;
+      border-radius: 50%;
+      background: var(--bg-deep);
+      border: 1px solid var(--gold-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(217, 162, 78, 0.4), transparent 60%);
+    }
+
+    .curatorial-inner {
+      max-width: 42rem;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .curatorial-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--blood-soft);
+      margin: 0 0 1.25rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .curatorial-eyebrow::before,
+    .curatorial-eyebrow::after {
+      content: '';
+      width: 2.5rem;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--blood-soft), transparent);
+    }
+
+    .curatorial-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      margin: 0 0 3rem;
+      color: var(--text-main);
+    }
+    .curatorial-title .gold { color: var(--gold); }
+
+    .curatorial-body p {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 1.15rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      margin: 0 0 1.5rem;
+      text-align: left;
+    }
+    .curatorial-body p:last-of-type {
+      margin-bottom: 2.5rem;
+    }
+
+    .curatorial-sign {
+      font-family: var(--font-mono) !important;
+      font-style: normal !important;
+      font-size: 0.78rem !important;
+      letter-spacing: 0.28em !important;
+      text-transform: uppercase !important;
+      color: var(--gold) !important;
+      text-align: center !important;
+      margin: 0 !important;
+    }
+
+    /* ==================================================
+       FOOTER simple
+       ================================================== */
+    footer {
+      padding: 3rem 2rem 2rem;
+      border-top: 1px solid rgba(217, 162, 78, 0.1);
+      background: var(--bg-surface);
+      text-align: center;
+    }
+    .footer-copy {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="#">
+        <img class="brand-seal" src="public/images/branding/sello_boke_noir.png" alt="Boke Noir" />
+        <span class="brand-text">
+          <span class="gold">BOKE</span><span class="light">NOIR</span>
+        </span>
+      </a>
+      <ul class="nav-links">
+        <li><a class="nav-link" href="#">Filtraciones</a></li>
+        <li><a class="nav-link" href="#">Expedientes</a></li>
+        <li><a class="nav-link" href="#">Fichas</a></li>
+        <li><a class="nav-link" href="#">Lector</a></li>
+        <li><a class="nav-link" href="#">Editor</a></li>
+        <li><a class="nav-link" href="#">Contacto</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO ARCHIVO -->
+  <section class="archivo-hero">
+    <!-- Lado izquierdo: texto -->
+    <div class="archivo-left">
+      <p class="archivo-eyebrow">ARCHIVO BN · 1962—2026</p>
+
+      <div class="archivo-titleblock">
+        <h1 class="archivo-title">
+          <span class="gold">B&nbsp;O&nbsp;K&nbsp;E</span><br />
+          <span class="light">N&nbsp;O&nbsp;I&nbsp;R</span>
+        </h1>
+
+        <p class="archivo-tagline">
+          El sol brilla para todos.<br />
+          <em>Las sombras se pagan aparte.</em>
+        </p>
+
+        <div class="archivo-ctas">
+          <a class="cta-primary" href="#">Abrir el expediente</a>
+          <a class="cta-secondary" href="#">Las filtraciones →</a>
+        </div>
+      </div>
+
+      <p class="archivo-subnav">
+        <a href="#">filtraciones</a> ·
+        <a href="#">expedientes</a> ·
+        <a href="#">fichas</a> ·
+        <a href="#">lector</a> ·
+        <a href="#">la fuente</a> ·
+        <a href="#">editor</a>
+      </p>
+    </div>
+
+    <!-- Lado derecho: foto -->
+    <div class="archivo-right">
+      <img
+        class="archivo-photo"
+        src="public/images/archivo/hero-puerto-banus.jpg"
+        alt="Mujer de espaldas frente al puerto deportivo de Puerto Banús, palmeras con sombras dramáticas"
+        onerror="this.style.opacity='0'"
+      />
+      <div class="archivo-photo-veil"></div>
+      <div class="archivo-stamp">DOC. 0001 · NO DIFUNDIR</div>
+      <div class="archivo-timestamp">Puerto Banús · 14:10</div>
+    </div>
+  </section>
+
+  <!-- CURATORIAL — "Sobre este archivo" -->
+  <section class="curatorial">
+    <div class="curatorial-inner">
+      <p class="curatorial-eyebrow">Sobre este archivo</p>
+      <h2 class="curatorial-title">
+        <span class="gold">Material recuperado.</span><br />
+        Lector autorizado.
+      </h2>
+
+      <div class="curatorial-body">
+        <p>
+          Este archivo recoge material recuperado sobre los hechos ocurridos
+          en la Costa del Sol entre 1962 y 2026.
+        </p>
+        <p>
+          Las piezas provienen de fuentes diversas: diarios personales no
+          autorizados para su publicación, expedientes administrativos
+          clasificados, fichas de inteligencia desclasificadas, testimonios
+          de terceros. Todas han sido organizadas, editadas y publicadas
+          bajo mi responsabilidad.
+        </p>
+        <p>
+          La autenticidad de cada documento está sujeta a las limitaciones
+          habituales del género documental. El lector decide.
+        </p>
+        <p class="curatorial-sign">— El Editor</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="footer-copy">© Uriel Montero Seijas · Archivo Boke Noir</p>
+  </footer>
+</body>
+</html>

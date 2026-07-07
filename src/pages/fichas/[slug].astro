@@ -21,31 +21,57 @@ const { Content } = await render(character);
 
 const data = character.data;
 
-// Novelas en las que aparece
+// Filtraciones en las que aparece
 const allNovels = await getCollection('novels');
 const novelsAppearingIn = data.novels
   .map(slug => allNovels.find(n => n.id === slug))
   .filter((n): n is CollectionEntry<'novels'> => n !== undefined)
   .sort((a, b) => a.data.order - b.data.order);
 
-// Otros personajes (sección "Entorno")
+// Otras fichas (sección "Entorno")
 const otherCharacters = (await getCollection('characters'))
   .filter(c => c.id !== character.id)
   .sort((a, b) => a.data.order - b.data.order);
 
 const isSilhouette = data.portraitMode === 'silhouette';
 const description = `${data.name} — ${data.tag}`;
+
+const estadoLabels: Record<string, string> = {
+  activo: 'En activo',
+  fallecido: 'Fallecido',
+  'en-busqueda': 'En búsqueda',
+  ilocalizable: 'Ilocalizable',
+  desconocido: 'Desconocido',
+};
+const hasRegistro =
+  !!data.clasificacion || !!data.estado || !!data.ultimaPosicion || !!data.alias;
 ---
 
-<Layout title={`${data.name} — Boke Noir`} description={description}>
+<Layout title={`${data.name} — Ficha · Boke Noir`} description={description}>
   <!-- BREADCRUMB -->
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="/">Inicio</a>
     <span class="sep">·</span>
-    <a href="/personajes">Personajes</a>
+    <a href="/fichas">Fichas</a>
     <span class="sep">·</span>
     <span class="current">{data.name}</span>
   </nav>
+
+  <!-- BANDA DE REGISTRO DE SEGUIMIENTO -->
+  {hasRegistro && (
+    <div class="registro-band" role="note">
+      {data.clasificacion && <span class="band-class">{data.clasificacion}</span>}
+      {data.estado && (
+        <span class="band-estado" data-estado={data.estado}>
+          <span class="led"></span>{estadoLabels[data.estado] ?? data.estado}
+        </span>
+      )}
+      {data.ultimaPosicion && (
+        <span class="band-pos">Última posición · {data.ultimaPosicion}</span>
+      )}
+      {data.alias && <span class="band-alias">Alias · {data.alias}</span>}
+    </div>
+  )}
 
   {isSilhouette ? (
     <!-- =========== HERO POV (Detective) =========== -->
@@ -59,6 +85,8 @@ const description = `${data.name} — ${data.tag}`;
       )}
       <div class="hero-pov-overlay"></div>
 
+      <div class="classified-stamp">{data.clasificacion ?? 'RESERVADO'}</div>
+
       <aside class="hero-pov-anonim">
         Su nombre nunca aparece en las novelas. Decisión narrativa del autor:
         las dos primeras están escritas íntegramente en primera persona. La
@@ -71,14 +99,22 @@ const description = `${data.name} — ${data.tag}`;
         <p class="hero-pov-tag">{data.tag}</p>
         <div class="hero-chips">
           {novelsAppearingIn.map(n => (
-            <a class="chip" href={`/novelas/${n.id}`}>{n.data.title}</a>
+            <a class="chip" href={`/filtraciones/${n.id}`}>{n.data.title}</a>
           ))}
         </div>
+
+        {data.canal && (
+          <a class="hero-programa-cta" href={data.canal}>
+            {data.canalLabel ?? 'Accede a su canal'}
+          </a>
+        )}
       </div>
     </header>
   ) : (
-    <!-- =========== HERO SPLIT (Abigaíl, Ray, Natalia) =========== -->
+    <!-- =========== HERO SPLIT (Abigaíl, Ray, Natalia, Eva) =========== -->
     <header class="hero-split">
+      <div class="classified-stamp">{data.clasificacion ?? 'SECRETO'}</div>
+
       <div class="hero-split-portrait">
         {data.portrait && (
           <img
@@ -96,7 +132,7 @@ const description = `${data.name} — ${data.tag}`;
 
         <div class="hero-chips">
           {novelsAppearingIn.map(n => (
-            <a class="chip" href={`/novelas/${n.id}`}>{n.data.title}</a>
+            <a class="chip" href={`/filtraciones/${n.id}`}>{n.data.title}</a>
           ))}
         </div>
 
@@ -108,6 +144,23 @@ const description = `${data.name} — ${data.tag}`;
             rel="noopener"
           >
             {data.orbitalLabel ?? 'Visita su orbital'}
+          </a>
+        )}
+
+        {data.instagram && (
+          <a
+            class="hero-instagram-cta"
+            href={data.instagram}
+            target="_blank"
+            rel="noopener"
+          >
+            Interceptar Instagram
+          </a>
+        )}
+
+        {data.canal && (
+          <a class="hero-programa-cta" href={data.canal}>
+            {data.canalLabel ?? 'Accede a su canal'}
           </a>
         )}
       </div>
@@ -166,26 +219,26 @@ const description = `${data.name} — ${data.tag}`;
       </blockquote>
     </section>
 
-    <!-- DOSIER — novelas en las que aparece -->
+    <!-- FILTRACIONES — dónde aparece -->
     {novelsAppearingIn.length > 0 && (
       <section class="aparece">
         <div class="section-header">
-          <p class="eyebrow">Dosier</p>
+          <p class="eyebrow">Filtraciones</p>
           <h2 class="display-title">
-            <span class="gold">En</span> <span class="light">estos libros</span>
+            <span class="gold">Dónde</span> <span class="light">aparece</span>
           </h2>
           <div class="ornament-line"></div>
         </div>
 
         <div class="aparece-grid">
           {novelsAppearingIn.map(novel => (
-            <a class="aparece-card" href={`/novelas/${novel.id}`}>
+            <a class="aparece-card" href={`/filtraciones/${novel.id}`}>
               <div class="aparece-cover">
                 <img src={novel.data.cover} alt="" />
               </div>
               <div class="aparece-info">
                 <p class="aparece-eyebrow">
-                  Novela {novel.data.order} · {novel.data.year}
+                  Filtración {novel.data.order} · {novel.data.year}
                 </p>
                 <h3 class="aparece-title">{novel.data.title}</h3>
                 <p class="aparece-tag">{novel.data.tagline}</p>
@@ -196,7 +249,7 @@ const description = `${data.name} — ${data.tag}`;
       </section>
     )}
 
-    <!-- ENTORNO — otros personajes -->
+    <!-- ENTORNO — otras fichas -->
     {otherCharacters.length > 0 && (
       <section class="tambien">
         <div class="section-header">
@@ -240,6 +293,48 @@ const description = `${data.name} — ${data.tag}`;
   .breadcrumb a:hover { color: var(--gold); }
   .breadcrumb .sep { margin: 0 0.85rem; color: var(--text-faint); }
   .breadcrumb .current { color: var(--gold); }
+
+  /* =====================================================
+     BANDA DE REGISTRO — estilo CNI
+     ===================================================== */
+  .registro-band {
+    max-width: 80rem;
+    margin: 0.25rem auto 0;
+    padding: 0.6rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    border-top: 1px solid var(--gold-line);
+    border-bottom: 1px solid var(--gold-line);
+    background: rgba(21, 17, 15, 0.5);
+  }
+  .registro-band .band-class {
+    color: var(--gold);
+    border: 1px solid var(--gold-line);
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+  }
+  .registro-band .band-estado {
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    border: 1px solid currentColor;
+  }
+  .registro-band .band-estado[data-estado='activo'] { color: var(--green-soft); }
+  .registro-band .band-estado[data-estado='fallecido'] { color: var(--blood-soft); }
+  .registro-band .band-estado[data-estado='en-busqueda'] { color: var(--gold); }
+  .registro-band .band-estado[data-estado='ilocalizable'] { color: var(--text-muted); }
+  .registro-band .band-estado[data-estado='desconocido'] { color: var(--text-faint); }
+  .registro-band .band-pos { color: var(--text-muted); }
+  .registro-band .band-alias { color: var(--text-muted); margin-left: auto; }
+  @media (max-width: 640px) {
+    .registro-band .band-alias { margin-left: 0; }
+  }
 
   /* =====================================================
      HERO POV (silhouette characters — el Detective)
@@ -340,10 +435,7 @@ const description = `${data.name} — ${data.tag}`;
   }
 
   /* =====================================================
-     HERO SPLIT (image characters — Abigaíl, Ray, Natalia)
-     El hero rellena el viewport disponible bajo navbar+breadcrumb
-     y centra su contenido verticalmente — así la foto y la ficha
-     quedan en el medio de la pantalla, no pegadas a un extremo.
+     HERO SPLIT (image characters — Abigaíl, Ray, Natalia, Eva)
      ===================================================== */
   .hero-split {
     position: relative;
@@ -355,7 +447,7 @@ const description = `${data.name} — ${data.tag}`;
     grid-template-columns: minmax(280px, 1fr) 1.2fr;
     gap: 3.5rem;
     align-items: center;
-    min-height: calc(100vh - 13rem); /* viewport - navbar (5rem) - breadcrumb (8rem) */
+    min-height: calc(100vh - 16rem);
   }
   .hero-split-portrait {
     position: relative;
@@ -375,7 +467,11 @@ const description = `${data.name} — ${data.tag}`;
     height: 100%;
     object-fit: cover;
     object-position: center 30%;
-    filter: contrast(1.05) saturate(0.92);
+    filter: grayscale(1) contrast(1.3) brightness(0.9) sepia(0.15);
+    transition: filter 0.5s ease;
+  }
+  .hero-split-portrait:hover img {
+    filter: grayscale(0) contrast(1.05) brightness(1) sepia(0);
   }
   .hero-split-portrait::after {
     content: '';
@@ -444,6 +540,56 @@ const description = `${data.name} — ${data.tag}`;
     font-size: 0.95rem;
     letter-spacing: 0;
   }
+  .hero-instagram-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+    text-decoration: none;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--green-line);
+    width: fit-content;
+    transition: color 0.25s ease, border-color 0.25s ease;
+  }
+  .hero-instagram-cta:hover {
+    color: var(--green);
+    border-bottom-color: var(--green);
+  }
+  .hero-instagram-cta::after {
+    content: '↗';
+    font-size: 0.95rem;
+    letter-spacing: 0;
+  }
+  .hero-programa-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--gold-line);
+    width: fit-content;
+    transition: color 0.25s ease, border-color 0.25s ease;
+  }
+  .hero-programa-cta:hover {
+    color: var(--gold-soft);
+    border-bottom-color: var(--gold-soft);
+  }
+  .hero-programa-cta::after {
+    content: '→';
+    font-size: 0.95rem;
+    letter-spacing: 0;
+  }
   @media (max-width: 760px) {
     .hero-split {
       grid-template-columns: 1fr;
@@ -484,20 +630,15 @@ const description = `${data.name} — ${data.tag}`;
   }
 
   /* =====================================================
-     SECCIONES (Quién es / Expediente / Voz / Dosier / Entorno)
+     SECCIONES (Quién es / Expediente / Voz / Filtraciones / Entorno)
      ===================================================== */
-  /* OJO: padding-inline (no shorthand) para no machacar el
-     padding-top/-bottom que cada sección define abajo. */
   main section { padding-inline: 2rem; }
 
-  /* Spacing entre secciones de la ficha individual.
-     Suelo razonable (7rem = 112px) para que respiren sin exagerar.
-     Entre secciones consecutivas: 2 × --section-pad ≈ 224–384px. */
   main {
     --section-pad: clamp(7rem, 16vh, 12rem);
   }
 
-  /* QUIÉN ES — primera sección, respiro tras hero + amplio cierre */
+  /* QUIÉN ES */
   .biografia {
     padding-top: calc(var(--section-pad) * 0.5);
     padding-bottom: var(--section-pad);
@@ -600,7 +741,7 @@ const description = `${data.name} — ${data.tag}`;
   }
   .voz-quote-attr .work { color: var(--gold); }
 
-  /* DOSIER */
+  /* FILTRACIONES (dónde aparece) */
   .aparece {
     padding-top: var(--section-pad);
     padding-bottom: var(--section-pad);
@@ -683,5 +824,78 @@ const description = `${data.name} — ${data.tag}`;
   }
   @media (max-width: 600px) {
     .tambien-grid { grid-template-columns: 1fr; }
+  }
+
+  /* =====================================================
+     Sello de Clasificación Dossier
+     ===================================================== */
+  .classified-stamp {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: clamp(1.15rem, 4.5vw, 2.2rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    color: rgba(139, 34, 56, 0.18);
+    border: 2px dashed rgba(139, 34, 56, 0.28);
+    padding: 0.35rem 1rem;
+    border-radius: 4px;
+    pointer-events: none;
+    user-select: none;
+    z-index: 10;
+    animation: stamp-slam 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  .hero-split .classified-stamp {
+    top: 2rem;
+    right: 3rem;
+  }
+
+  .hero-pov .classified-stamp {
+    top: 2.2rem;
+    left: 2rem;
+  }
+
+  @keyframes stamp-slam {
+    0% {
+      opacity: 0;
+      transform: scale(2.2) rotate(-22deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(-8deg);
+    }
+  }
+
+  /* =====================================================
+     LEDs Pulsantes de Estado (CNI Monitor)
+     ===================================================== */
+  .band-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    display: inline-block;
+  }
+
+  .band-estado[data-estado='activo'] .led,
+  .band-estado[data-estado='en-busqueda'] .led {
+    animation: led-pulse 1.8s infinite ease-in-out;
+  }
+
+  @keyframes led-pulse {
+    0%, 100% {
+      opacity: 0.45;
+      box-shadow: 0 0 0 0 currentColor;
+    }
+    50% {
+      opacity: 1;
+      box-shadow: 0 0 5px 1px currentColor;
+    }
   }
 </style>

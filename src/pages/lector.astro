@@ -1,0 +1,227 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ShowReader from '../components/ShowReader.astro';
+import { showreaderBooks } from '../data/showreaderData';
+
+const description = "Entra en el Lector Interactivo (Show Reader) del Universo Boke Noir. Lee gratis los primeros capítulos de las novelas de la Costa del Sol.";
+---
+
+<Layout title="Lector Interactivo (Show Reader) — Boke Noir" description={description}>
+  
+  <header class="lector-hero">
+    <p class="eyebrow">Formato Show Reader</p>
+    <h1 class="display-title">
+      <span class="gold">Lector</span> <span class="light">Interactivo</span>
+    </h1>
+    <div class="ornament-line"></div>
+    <p class="lector-subtitle max-line">
+      Una experiencia de lectura ilustrada y adaptada al formato digital. Explora los primeros capítulos y sumérgete en el noir malaguita slide-a-slide.
+    </p>
+  </header>
+
+  <main class="lector-main">
+    <div class="books-grid">
+      {showreaderBooks.map(book => {
+        const isUpcoming = book.bookId === 'la-pequena-fenicia';
+        const label = isUpcoming ? 'Borrador Secreto' : 'Muestra Disponible';
+        const statusClass = isUpcoming ? 'status-upcoming' : 'status-available';
+        
+        return (
+          <article class="book-card-landing">
+            <div class="book-card-cover-wrap">
+              <img src={book.cover} alt={`Portada de ${book.title}`} class="book-card-cover" />
+              <span class={`book-card-badge ${statusClass}`}>{label}</span>
+            </div>
+            
+            <div class="book-card-details-landing">
+              <h2 class="book-card-title-landing font-display">{book.title}</h2>
+              <p class="book-card-desc-landing">{book.description}</p>
+              
+              <button 
+                class={`btn-launch-reader ${isUpcoming ? 'btn-launch-secret' : 'btn-launch-standard'}`}
+                onclick={`window.dispatchEvent(new CustomEvent('open-showreader-${book.bookId}'))`}
+              >
+                {isUpcoming ? 'Inspeccionar Borrador' : 'Abrir en Lector'}
+              </button>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </main>
+
+  <!-- Renderizar los modales del Show Reader para cada libro -->
+  {showreaderBooks.map(book => (
+    <ShowReader bookId={book.bookId} />
+  ))}
+
+</Layout>
+
+<style>
+  /* Hero */
+  .lector-hero {
+    text-align: center;
+    padding: 8rem 2rem 3rem;
+    max-width: 56rem;
+    margin: 0 auto;
+  }
+  
+  .lector-subtitle {
+    font-family: var(--font-body);
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: var(--text-muted);
+    margin: 2rem auto 0;
+  }
+  
+  .max-line {
+    max-width: var(--max-line);
+  }
+
+  /* Main Grid */
+  .lector-main {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 0 2rem 8rem;
+  }
+  
+  .books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 3rem;
+    margin-top: 2rem;
+  }
+  
+  /* Tarjetas de Libros */
+  .book-card-landing {
+    background: var(--bg-surface);
+    border: 1px solid rgba(217, 162, 78, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .book-card-landing:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold-line);
+    box-shadow: 0 16px 40px rgba(217, 162, 78, 0.15);
+  }
+  
+  .book-card-cover-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.5; /* Muestra horizontal cinemática de la portada */
+    overflow: hidden;
+    background: var(--bg-deep);
+  }
+  
+  .book-card-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  
+  .book-card-landing:hover .book-card-cover {
+    transform: scale(1.03);
+  }
+  
+  .book-card-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.75rem;
+    border-radius: 2px;
+    backdrop-filter: blur(4px);
+  }
+  
+  .status-available {
+    color: var(--green-soft);
+    border: 1px solid var(--green-line);
+    background: rgba(10, 8, 7, 0.8);
+  }
+  
+  .status-upcoming {
+    color: var(--gold);
+    border: 1px solid var(--gold-line);
+    background: rgba(10, 8, 7, 0.8);
+  }
+  
+  .book-card-details-landing {
+    padding: 2.25rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+  
+  .book-card-title-landing {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin: 0 0 1rem;
+    line-height: 1.2;
+  }
+  
+  .book-card-desc-landing {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin: 0 0 2.25rem;
+    flex-grow: 1;
+  }
+  
+  /* Botones de lanzamiento */
+  .btn-launch-reader {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    padding: 0.9rem 1.5rem;
+    border-radius: 2px;
+    cursor: pointer;
+    text-align: center;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+    width: 100%;
+  }
+  
+  .btn-launch-standard {
+    background: var(--gold);
+    color: var(--bg-deep);
+    border-color: var(--gold);
+  }
+  
+  .btn-launch-standard:hover {
+    background: var(--gold-soft);
+    border-color: var(--gold-soft);
+    box-shadow: 0 0 24px rgba(217, 162, 78, 0.35);
+  }
+  
+  .btn-launch-secret {
+    background: rgba(139, 34, 56, 0.1);
+    color: var(--blood-soft);
+    border-color: rgba(139, 34, 56, 0.3);
+  }
+  
+  .btn-launch-secret:hover {
+    background: var(--blood);
+    color: var(--text-main);
+    border-color: var(--blood);
+    box-shadow: 0 0 24px rgba(139, 34, 56, 0.35);
+  }
+  
+  @media (max-width: 600px) {
+    .books-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

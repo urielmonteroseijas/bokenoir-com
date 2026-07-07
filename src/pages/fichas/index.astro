@@ -9,21 +9,21 @@ const characters = (await getCollection('characters')).sort(
 ---
 
 <Layout
-  title="El elenco — Boke Noir"
-  description="Cuatro habitantes del universo Boke Noir: el Detective sin nombre, Abigaíl Pérez, Ray Salazar y Natalia Clemente."
+  title="Fichas — Boke Noir"
+  description="Fichas de seguimiento de quienes habitan el universo Boke Noir. Material de registro sobre la Costa del Sol."
 >
   <main>
     <div class="page-head">
-      <p class="eyebrow">El elenco</p>
+      <p class="eyebrow">Registro de seguimiento</p>
       <h1 class="display-title">
-        <span class="gold">Cuatro</span>
-        <span class="light">habitantes del universo</span>
+        <span class="gold">Las</span>
+        <span class="light">fichas</span>
       </h1>
       <div class="ornament-line"></div>
       <p class="lead">
-        Tres caras y una silueta. El Detective no tiene rostro porque no
-        tiene nombre — las dos primeras novelas están escritas íntegramente
-        desde sus ojos. Los demás sí se dejan mirar.
+        Material de seguimiento sobre quienes habitan esta costa. Unos se dejan
+        fotografiar; otros, por oficio, no. Lo que sigue es lo poco que se ha
+        podido confirmar.
       </p>
     </div>
 
@@ -59,14 +59,10 @@ const characters = (await getCollection('characters')).sort(
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 2rem;
-    max-width: 72rem;
+    max-width: 76rem;
     margin: 0 auto;
-  }
-
-  @media (max-width: 900px) {
-    .grid { grid-template-columns: repeat(2, 1fr); }
   }
 
   @media (max-width: 480px) {

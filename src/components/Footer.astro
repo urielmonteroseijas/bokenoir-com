@@ -7,8 +7,8 @@ const year = new Date().getFullYear();
     <div class="footer-col footer-marca">
       <h4>Boke Noir</h4>
       <p>
-        Una nueva forma de entender el crimen en la Costa del Sol. Un estilo
-        único. Un universo en expansión.
+        Material filtrado sobre las organizaciones criminales de la Costa del
+        Sol y la huella que dejaron. Tú decides qué es verdad.
       </p>
     </div>
 
@@ -16,9 +16,10 @@ const year = new Date().getFullYear();
       <h4>Navegación</h4>
       <ul>
         <li><a href="/">Inicio</a></li>
+        <li><a href="/expedientes">Expedientes</a></li>
+        <li><a href="/filtraciones">Filtraciones</a></li>
+        <li><a href="/fichas">Fichas</a></li>
         <li><a href="/genero">Manifiesto</a></li>
-        <li><a href="/novelas">Novelas</a></li>
-        <li><a href="/personajes">Personajes</a></li>
         <li><a href="/contacto">Contacto</a></li>
       </ul>
     </div>
@@ -39,6 +40,10 @@ const year = new Date().getFullYear();
     </div>
   </div>
 
+  <p class="footer-disclaimer">
+    ⌁ Fuera de ficción — Boke Noir es una obra de Uriel Montero Seijas.
+    Cualquier parecido con la realidad forma parte del juego.
+  </p>
   <p class="footer-copy">© {year} Uriel Montero Seijas · Boke Noir</p>
 </footer>
 
@@ -105,11 +110,22 @@ const year = new Date().getFullYear();
     color: var(--gold);
   }
 
-  .footer-copy {
+  .footer-disclaimer {
     max-width: 70rem;
     margin: 3rem auto 0;
     padding-top: 1.5rem;
     border-top: 1px solid rgba(217, 162, 78, 0.1);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.6;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .footer-copy {
+    max-width: 70rem;
+    margin: 1rem auto 0;
     font-family: var(--font-mono);
     font-size: 0.7rem;
     letter-spacing: 0.16em;

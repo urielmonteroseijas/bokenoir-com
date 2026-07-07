@@ -1,0 +1,106 @@
+---
+/**
+ * Panel de cómic: una viñeta (imagen limpia, sin texto) con bocadillos de
+ * diálogo superpuestos por HTML/CSS — legibles, editables y traducibles.
+ * Cada bocadillo se posiciona a mano (top + left/right) y el rabillo se
+ * coloca con `tailX` (posición horizontal de la cola dentro del bocadillo)
+ * para que apunte a la cabeza del personaje. Si el rabillo identifica al
+ * hablante, no hace falta `speaker`.
+ */
+interface Bubble {
+  text: string;
+  top: string;
+  left?: string;
+  right?: string;
+  maxWidth?: string;
+  /** Posición horizontal del rabillo dentro del bocadillo (e.g. "70%") */
+  tailX?: string;
+  /** Etiqueta opcional del hablante (solo si el rabillo no basta) */
+  speaker?: string;
+}
+interface Props {
+  image: string;
+  alt: string;
+  bubbles?: Bubble[];
+}
+const { image, alt, bubbles = [] } = Astro.props;
+---
+
+<figure class="comic-panel">
+  <img src={image} alt={alt} loading="lazy" />
+  {bubbles.map(b => (
+    <div
+      class="bubble"
+      style={`top:${b.top};${b.left ? `left:${b.left};` : ''}${b.right ? `right:${b.right};` : ''}${b.maxWidth ? `max-width:${b.maxWidth};` : ''}--tail-x:${b.tailX ?? '50%'};`}
+    >
+      {b.speaker && <span class="bubble-speaker">{b.speaker}</span>}
+      <p class="bubble-text">{b.text}</p>
+    </div>
+  ))}
+</figure>
+
+<style>
+  .comic-panel {
+    position: relative;
+    margin: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--gold-line);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+  }
+  .comic-panel img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .bubble {
+    position: absolute;
+    max-width: 42%;
+    background: #f3efe7;
+    color: #15110f;
+    border: 2px solid #15110f;
+    border-radius: 14px;
+    padding: 0.45rem 0.7rem;
+    font-family: var(--font-body);
+    font-size: clamp(0.72rem, 1.5vw, 0.98rem);
+    line-height: 1.22;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+  .bubble-speaker {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--blood);
+    margin-bottom: 0.15rem;
+  }
+  .bubble-text { margin: 0; font-weight: 500; }
+  /* Rabillo: triángulo de borde oscuro + relleno crema encima, centrado en --tail-x */
+  .bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -13px;
+    left: var(--tail-x, 50%);
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border: 9px solid transparent;
+    border-top-color: #15110f;
+    border-bottom: 0;
+  }
+  .bubble::before {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: var(--tail-x, 50%);
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border: 7px solid transparent;
+    border-top-color: #f3efe7;
+    border-bottom: 0;
+    z-index: 1;
+  }
+</style>

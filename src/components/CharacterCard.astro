@@ -1,5 +1,5 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 
 interface Props {
   character: CollectionEntry<'characters'>;
@@ -11,7 +11,24 @@ interface Props {
 }
 
 const { character, variant = 'grid' } = Astro.props;
-const { name, tag, portrait, portraitMode, portraitPosition, novels } = character.data;
+const { 
+  name, 
+  tag, 
+  portrait, 
+  portraitMode, 
+  portraitPosition, 
+  novels,
+  alias,
+  estado,
+  clasificacion,
+  ultimaPosicion,
+  chips,
+  voice,
+  instagram,
+  canal,
+  canalLabel,
+  eyebrow
+} = character.data;
 
 // Chips de novelas (eg. "Reglas · Sota") — abreviadas
 const novelLabelMap: Record<string, string> = {
@@ -21,10 +38,11 @@ const novelLabelMap: Record<string, string> = {
 };
 const novelChips = novels.map(slug => novelLabelMap[slug] ?? slug);
 
-const href = `/personajes/${character.id}`;
+const { Content } = await render(character);
+const href = `/fichas/${character.id}`;
 ---
 
-<a class={`card card-${variant}`} href={href}>
+<a class={`card card-${variant} character-card-link`} href={href} data-char-id={character.id}>
   <div class={`portrait ${portraitMode === 'silhouette' ? 'silhouette' : ''}`}>
     {portraitMode === 'silhouette' ? (
       <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -56,6 +74,141 @@ const href = `/personajes/${character.id}`;
   )}
 </a>
 
+<!-- EXPEDIENTE CONFIDENCIAL DIALOG -->
+<dialog id={`char-dialog-${character.id}`} class="char-dialog theme-dark">
+  <div class="dialog-wrapper">
+    <!-- Header -->
+    <header class="dialog-header">
+      <div class="header-left">
+        <span class="pulse-icon"></span>
+        <span class="font-mono">CNI - REGISTRO DE INVESTIGACIÓN</span>
+      </div>
+      <button class="dialog-btn-close" aria-label="Cerrar expediente">CERRAR EXPEDIENTE</button>
+    </header>
+
+    <div class="dialog-grid">
+      <!-- Left Column: Portrait & Meta -->
+      <aside class="dialog-sidebar">
+        <div class="dialog-classified-stamp">{clasificacion ?? 'CLASIFICADO'}</div>
+        
+        <div class="dialog-portrait">
+          {portraitMode === 'silhouette' ? (
+            <div class="silhouette-wrap">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <rect x="46" y="8" width="8" height="14" fill="#d9a24e"/>
+                <rect x="40" y="12" width="20" height="6" fill="#d9a24e"/>
+                <ellipse cx="50" cy="26" rx="13" ry="3.5" fill="#e6b96b"/>
+                <path d="M 42 28 L 38 36 L 62 36 L 58 28 Z" fill="#8a6a3a"/>
+                <path d="M 38 36 Q 30 52, 32 72 L 68 72 Q 70 52, 62 36 Z" fill="#d9a24e"/>
+                <ellipse cx="50" cy="50" rx="13" ry="2" fill="#5c1722" opacity="0.6"/>
+                <ellipse cx="50" cy="74" rx="22" ry="3" fill="#e6b96b"/>
+                <rect x="28" y="74" width="44" height="6" fill="#8a6a3a"/>
+                <ellipse cx="50" cy="80" rx="22" ry="3" fill="#5c1722"/>
+              </svg>
+            </div>
+          ) : (
+            <img src={portrait} alt={name} style={portraitPosition ? `object-position: ${portraitPosition}` : undefined} />
+          )}
+        </div>
+
+        <div class="dialog-meta-info">
+          <p class="dialog-eyebrow">{eyebrow}</p>
+          <h2 class="dialog-title">{name}</h2>
+          <p class="dialog-tag">{tag}</p>
+
+          <div class="dialog-metadata-band">
+            {alias && <div class="meta-item"><strong>ALIAS:</strong> <span>{alias}</span></div>}
+            {estado && (
+              <div class="meta-item">
+                <strong>ESTADO:</strong> 
+                <span class="status-indicator" data-estado={estado}>
+                  <span class="led"></span> {estado.toUpperCase()}
+                </span>
+              </div>
+            )}
+            {ultimaPosicion && <div class="meta-item"><strong>ÚLTIMA POSICIÓN:</strong> <span>{ultimaPosicion}</span></div>}
+          </div>
+
+          <div class="dialog-ctas">
+            {instagram && (
+              <a href={instagram} target="_blank" rel="noopener" class="dialog-cta cta-instagram">
+                Interceptar Instagram
+              </a>
+            )}
+            {canal && (
+              <a href={canal} class="dialog-cta cta-canal">
+                {canalLabel ?? 'Ver Canal'}
+              </a>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Column: Biography, Chips, Quotes, Novels -->
+      <main class="dialog-main">
+        <section class="dialog-section">
+          <h3 class="section-title">BIOGRAFÍA Y NOTAS</h3>
+          <div class="biografia-body">
+            <Content />
+          </div>
+        </section>
+
+        <section class="dialog-section">
+          <h3 class="section-title">DESCRIPTORES / CHIPS</h3>
+          <div class="dialog-chips">
+            {chips.map(chip => (
+              <span class="dialog-chip">{chip}</span>
+            ))}
+          </div>
+        </section>
+
+        {voice && (
+          <section class="dialog-section">
+            <h3 class="section-title">REGISTRO DE VOZ</h3>
+            <blockquote class="dialog-quote">
+              <p>"{voice.quote}"</p>
+              <cite>— {voice.work} {voice.chapter ? `· ${voice.chapter}` : ''}</cite>
+            </blockquote>
+          </section>
+        )}
+      </main>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const cards = document.querySelectorAll('.character-card-link');
+    cards.forEach(card => {
+      card.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        const charId = card.getAttribute('data-char-id');
+        const dialog = document.getElementById(`char-dialog-${charId}`) as HTMLDialogElement | null;
+        if (dialog) {
+          dialog.showModal();
+          const stamp = dialog.querySelector('.dialog-classified-stamp') as HTMLElement | null;
+          if (stamp) {
+            stamp.style.animation = 'none';
+            void stamp.offsetWidth;
+            stamp.style.animation = '';
+          }
+        }
+      });
+    });
+
+    const closeButtons = document.querySelectorAll('.dialog-btn-close');
+    closeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dialog = btn.closest('dialog') as HTMLDialogElement | null;
+        if (dialog) {
+          dialog.close();
+        }
+      });
+    });
+  });
+</script>
+
 <style>
   .card {
     display: flex;
@@ -83,7 +236,7 @@ const href = `/personajes/${character.id}`;
     background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-surface) 100%);
     border: 1px solid var(--gold-line);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-    filter: grayscale(1) contrast(1.05);
+    filter: grayscale(1) contrast(1.3) brightness(0.9) sepia(0.15);
     transition: filter 0.4s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     position: relative;
     display: flex;
@@ -93,7 +246,7 @@ const href = `/personajes/${character.id}`;
   }
 
   .card:hover .portrait {
-    filter: grayscale(0);
+    filter: grayscale(0) contrast(1.05) brightness(1) sepia(0);
     border-color: var(--gold);
     box-shadow:
       0 12px 32px rgba(0, 0, 0, 0.6),
@@ -166,4 +319,410 @@ const href = `/personajes/${character.id}`;
   }
   .card-compact .name { font-size: 1.05rem; }
   .card-compact .tag { font-size: 0.8rem; max-width: 14rem; }
+
+  /* =====================================================
+     DIALOG / OVERLAY MODAL (EXPEDIENTE)
+     ===================================================== */
+  .char-dialog {
+    border: none;
+    padding: 0;
+    margin: auto;
+    width: 90%;
+    max-width: 68rem;
+    height: 85vh;
+    max-height: 52rem;
+    border-radius: 4px;
+    background: var(--bg-deep);
+    border: 1px solid var(--gold-line);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.95), 0 0 0 1px var(--gold-line);
+    overflow: hidden;
+  }
+  
+  .char-dialog::backdrop {
+    background: rgba(10, 8, 7, 0.85);
+    backdrop-filter: blur(12px);
+  }
+  
+  .dialog-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+  }
+
+  .dialog-header {
+    height: 4rem;
+    border-bottom: 1px solid var(--gold-line);
+    background: rgba(21, 17, 15, 0.95);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  
+  .dialog-header .header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--gold);
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+  }
+  
+  .pulse-icon {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--blood-soft);
+    display: inline-block;
+    box-shadow: 0 0 8px var(--blood);
+    animation: led-pulse-cni 2s infinite;
+  }
+  
+  @keyframes led-pulse-cni {
+    0% { opacity: 0.3; }
+    50% { opacity: 1; }
+    100% { opacity: 0.3; }
+  }
+
+  .dialog-btn-close {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    color: var(--text-muted);
+    border: 1px solid var(--gold-line);
+    padding: 0.5rem 1rem;
+    border-radius: 2px;
+    background: rgba(10, 8, 7, 0.5);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .dialog-btn-close:hover {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: rgba(217, 162, 78, 0.08);
+  }
+
+  .dialog-grid {
+    display: grid;
+    grid-template-columns: 20rem 1fr;
+    height: calc(100% - 4rem);
+    width: 100%;
+    overflow: hidden;
+  }
+  
+  @media (max-width: 768px) {
+    .dialog-grid {
+      grid-template-columns: 1fr;
+      overflow-y: auto;
+    }
+  }
+
+  .dialog-sidebar {
+    border-right: 1px solid var(--gold-line);
+    background: rgba(21, 17, 15, 0.4);
+    padding: 2.5rem 2rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  
+  @media (max-width: 768px) {
+    .dialog-sidebar {
+      border-right: none;
+      border-bottom: 1px solid var(--gold-line);
+      overflow-y: visible;
+    }
+  }
+
+  .dialog-main {
+    padding: 3rem 3rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+  
+  @media (max-width: 768px) {
+    .dialog-main {
+      padding: 2rem;
+    }
+  }
+
+  /* Classified Stamp inside Dialog */
+  .dialog-classified-stamp {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    border: 2px dashed var(--blood-soft);
+    color: var(--blood-soft);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: bold;
+    padding: 0.25rem 0.5rem;
+    border-radius: 2px;
+    letter-spacing: 0.22em;
+    transform: rotate(6deg);
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0.75;
+    animation: stamp-slam-dialog 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  @keyframes stamp-slam-dialog {
+    0% {
+      transform: scale(2.5) rotate(25deg);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1) rotate(6deg);
+      opacity: 0.75;
+    }
+  }
+
+  /* Sidebar details */
+  .dialog-portrait {
+    width: 12rem;
+    height: 12rem;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid var(--gold-line);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+    background: linear-gradient(135deg, var(--bg-elevated), var(--bg-surface));
+    margin-bottom: 2rem;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .dialog-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.2) brightness(0.95) sepia(0.12);
+  }
+  .dialog-portrait .silhouette-wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 30%, rgba(217, 162, 78, 0.12) 0%, var(--bg-deep) 70%);
+  }
+  .dialog-portrait .silhouette-wrap svg {
+    width: 70%;
+    height: 70%;
+  }
+  
+  .dialog-meta-info {
+    width: 100%;
+    text-align: center;
+  }
+  
+  .dialog-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+    margin: 0 0 0.5rem;
+  }
+  
+  .dialog-title {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin: 0 0 0.75rem;
+    line-height: 1.15;
+  }
+  
+  .dialog-tag {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin: 0 0 2rem;
+  }
+  
+  .dialog-metadata-band {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1rem 0;
+    border-top: 1px solid rgba(217, 162, 78, 0.15);
+    border-bottom: 1px solid rgba(217, 162, 78, 0.15);
+    text-align: left;
+    margin-bottom: 2rem;
+  }
+  
+  .dialog-metadata-band .meta-item {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  
+  .dialog-metadata-band .meta-item strong {
+    color: var(--text-faint);
+  }
+  
+  .dialog-metadata-band .meta-item span {
+    color: var(--text-main);
+  }
+  
+  .status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  
+  .status-indicator .led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .status-indicator[data-estado="activo"] { color: var(--green-soft); }
+  .status-indicator[data-estado="activo"] .led { background: var(--green-soft); box-shadow: 0 0 6px var(--green); }
+  .status-indicator[data-estado="fallecido"] { color: var(--blood-soft); }
+  .status-indicator[data-estado="fallecido"] .led { background: var(--blood-soft); }
+  .status-indicator[data-estado="en-busqueda"] { color: var(--gold); }
+  .status-indicator[data-estado="en-busqueda"] .led { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+  
+  .dialog-ctas {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+  
+  .dialog-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 0.75rem 1rem;
+    border-radius: 2px;
+    border: 1px solid transparent;
+    transition: all 0.25s ease;
+  }
+  
+  .cta-instagram {
+    background: rgba(42, 133, 103, 0.08);
+    color: var(--green-soft);
+    border-color: var(--green-line);
+  }
+  .cta-instagram:hover {
+    background: var(--green);
+    color: var(--bg-deep);
+    border-color: var(--green);
+    box-shadow: 0 0 16px rgba(42, 133, 103, 0.25);
+  }
+  .cta-instagram::after {
+    content: '↗';
+    font-size: 0.8rem;
+  }
+  
+  .cta-canal {
+    background: rgba(217, 162, 78, 0.05);
+    color: var(--gold);
+    border-color: var(--gold-line);
+  }
+  .cta-canal:hover {
+    background: var(--gold);
+    color: var(--bg-deep);
+    border-color: var(--gold);
+    box-shadow: 0 0 16px rgba(217, 162, 78, 0.25);
+  }
+  .cta-canal::after {
+    content: '→';
+    font-size: 0.8rem;
+  }
+
+  /* Main Sections */
+  .dialog-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .dialog-section .section-title {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.28em;
+    color: var(--blood-soft);
+    margin: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(217, 162, 78, 0.15);
+  }
+  
+  .dialog-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  
+  .dialog-chip {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    background: rgba(217, 162, 78, 0.05);
+    border: 1px solid rgba(217, 162, 78, 0.15);
+    padding: 0.4rem 0.8rem;
+    border-radius: 2px;
+  }
+  
+  .dialog-quote {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    background: rgba(21, 17, 15, 0.3);
+    border-left: 2px solid var(--gold);
+    border-radius: 2px;
+  }
+  
+  .dialog-quote p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: var(--text-main);
+    margin: 0 0 0.5rem;
+  }
+  
+  .dialog-quote cite {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-style: normal;
+  }
+
+  .biografia-body {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-main);
+  }
+  .biografia-body :global(p) { margin: 0 0 1.25rem; }
+  .biografia-body :global(p:last-child) { margin-bottom: 0; }
+  .biografia-body :global(em) {
+    color: var(--green);
+    font-style: italic;
+    font-weight: 500;
+  }
+  .biografia-body :global(strong) {
+    color: var(--gold);
+    font-weight: 600;
+  }
 </style>
