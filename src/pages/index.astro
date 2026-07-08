@@ -421,6 +421,39 @@ const trazos: readonly Trazo[] = [
     padding-inline: 2rem;
   }
 
+  /* =====================================================
+     SCROLL SNAP — paginación por sección al hacer scroll.
+     Cada bloque tiene alto mínimo del viewport dinámico
+     (`100dvh` respeta la barra móvil) y se ancla al inicio.
+     Usamos `proximity` en lugar de `mandatory` para que el
+     scroll siga sintiéndose natural: solo engancha cuando
+     estás cerca del borde de una sección, no siempre.
+     ===================================================== */
+  :global(html) {
+    scroll-snap-type: y proximity;
+    /* Compensa el navbar fijo (~5rem) al anclar cada sección */
+    scroll-padding-top: 5rem;
+  }
+
+  .hero-cine,
+  .block-manifiesto,
+  .block-expedientes,
+  .block-novelas,
+  .block-personajes,
+  .block-contacto {
+    min-height: 100vh;
+    min-height: 100dvh;
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
+  }
+
+  /* Respeta a quien prefiere menos movimiento (accesibilidad) */
+  @media (prefers-reduced-motion: reduce) {
+    :global(html) {
+      scroll-snap-type: none;
+    }
+  }
+
   .center-cta {
     text-align: center;
     margin-top: 3rem;
