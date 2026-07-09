@@ -1,8 +1,6 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import CharacterCard from '../components/CharacterCard.astro';
-import NovelCard from '../components/NovelCard.astro';
 import ExpedienteCard from '../components/ExpedienteCard.astro';
 
 // ---------- Collections ----------
@@ -16,40 +14,18 @@ const allExpedientes = (await getCollection('expedientes')).sort(
   (a, b) => a.data.order - b.data.order,
 );
 
-// ---------- Trazos del manifiesto destilado (4 cards bajo el hero) ----------
-type Trazo = {
-  number: string;
-  titleGold: string;
-  titleLight: string;
-  body: string;
-};
+// Teaser de expedientes: uno destacado + contador del resto
+const featuredExpediente = allExpedientes[0];
+const remainingExpedientes = allExpedientes.length - 1;
 
-const trazos: readonly Trazo[] = [
-  {
-    number: '01',
-    titleGold: 'Sol y',
-    titleLight: 'Sombra',
-    body: 'Crimen a 40 grados a la sombra. Málaga, Costa del Sol, <em>lujo obsceno</em> y chiringuitos de playa. La oscuridad no viene de la falta de luz, sino de la falta de escrúpulos.',
-  },
-  {
-    number: '02',
-    titleGold: 'La Risa',
-    titleLight: 'Nerviosa',
-    body: 'Humor negro como mecanismo de supervivencia. El protagonista <em>le roba el reloj de oro al criminal después de matarlo</em>. Cuando la situación es tan absurda que solo queda reír.',
-  },
-  {
-    number: '03',
-    titleGold: 'Tech',
-    titleLight: 'Noir',
-    body: 'Crimen clásico + IA, cripto, biohacking, realidad social española. <em>Black Mirror comiendo jamón</em>. La tecnología es herramienta del crimen, no su protagonista.',
-  },
-  {
-    number: '04',
-    titleGold: 'Super',
-    titleLight: 'vivientes',
-    body: 'No hay héroes — solo supervivientes. Protagonistas amorales, hedonistas o rotos que hacen lo correcto por las razones equivocadas. <em>Ray Salazar te salvará la vida, pero te cobrará la gasolina del Ferrari</em>.',
-  },
-];
+// Los cinco trazos del manifiesto — solo los nombres, como índice
+const trazoNames = [
+  'Sol y Sombra',
+  'La Risa Nerviosa',
+  'Tech Noir',
+  'Supervivientes',
+  'Metaliteratura',
+] as const;
 ---
 
 <Layout
@@ -92,37 +68,44 @@ const trazos: readonly Trazo[] = [
   </section>
 
   <!-- ============================================================
-       BLOQUE A — Manifiesto destilado (4 trazos)
+       TEASER A — El género (una declaración, no el manifiesto entero)
        ============================================================ -->
   <section id="manifiesto" class="block-manifiesto">
     <div class="section-header">
       <p class="eyebrow">El género</p>
       <h2 class="display-title">
-        <span class="gold">Boke Noir,</span>
-        <span class="light">en cuatro trazos</span>
+        <span class="gold">Novela negra</span>
+        <span class="light">malaguita</span>
       </h2>
       <div class="ornament-line"></div>
     </div>
 
-    <div class="trazos-grid">
-      {trazos.map(t => (
-        <article class="trazo">
-          <span class="trazo-number" aria-hidden="true">{t.number}</span>
-          <h3 class="trazo-title">
-            <span class="gold">{t.titleGold}</span> <span class="light">{t.titleLight}</span>
-          </h3>
-          <p class="trazo-body" set:html={t.body} />
-        </article>
+    <blockquote class="manifiesto-statement">
+      <p class="statement-text">
+        Aquí no llueve.<br />Aquí se suda.
+      </p>
+      <p class="statement-sub">
+        Crimen a 40 grados a la sombra. La oscuridad no viene de la falta
+        de luz, sino de la falta de escrúpulos.
+      </p>
+    </blockquote>
+
+    <p class="trazos-index" aria-label="Los cinco trazos del género">
+      {trazoNames.map((name, i) => (
+        <>
+          <span class="trazo-name">{name}</span>
+          {i < trazoNames.length - 1 && <span class="trazo-sep" aria-hidden="true">·</span>}
+        </>
       ))}
-    </div>
+    </p>
 
     <div class="center-cta">
-      <a href="/genero" class="section-cta-link">Manifiesto completo</a>
+      <a href="/genero" class="section-cta-link">Los cinco trazos</a>
     </div>
   </section>
 
   <!-- ============================================================
-       BLOQUE — Los expedientes
+       TEASER B — Los expedientes (uno destacado + contador)
        ============================================================ -->
   <section id="expedientes-block" class="block-expedientes">
     <div class="section-header">
@@ -133,21 +116,27 @@ const trazos: readonly Trazo[] = [
       <div class="ornament-line"></div>
     </div>
 
-    <div class="expedientes-grid">
-      {allExpedientes.map(e => (
-        <ExpedienteCard expediente={e} />
-      ))}
-    </div>
+    {featuredExpediente && (
+      <div class="exp-featured">
+        <ExpedienteCard expediente={featuredExpediente} />
+      </div>
+    )}
+
+    {remainingExpedientes > 0 && (
+      <p class="exp-more">
+        + {remainingExpedientes} caso{remainingExpedientes === 1 ? '' : 's'} más en el archivo
+      </p>
+    )}
 
     <div class="center-cta">
-      <a href="/expedientes" class="section-cta-link">Ver todos</a>
+      <a href="/expedientes" class="section-cta-link">Abrir el archivo</a>
     </div>
   </section>
 
   <!-- ============================================================
-       BLOQUE B — Las filtraciones
+       TEASER C — Las filtraciones (tres covers pequeñas en fila)
        ============================================================ -->
-  <section id="novelas-block" class="block-novelas">
+  <section id="filtraciones-block" class="block-novelas">
     <div class="section-header">
       <p class="eyebrow">Material filtrado</p>
       <h2 class="display-title">
@@ -156,9 +145,15 @@ const trazos: readonly Trazo[] = [
       <div class="ornament-line"></div>
     </div>
 
-    <div class="novelas-grid">
+    <div class="filtraciones-row">
       {allNovels.map(n => (
-        <NovelCard novel={n} variant="grid" />
+        <a class="filtracion-mini" href={`/filtraciones/${n.id}`}>
+          <span class="mini-cover">
+            <img src={n.data.cover} alt={`Portada de ${n.data.title}`} loading="lazy" />
+          </span>
+          <span class="mini-caption">Filtración {n.data.order} · {n.data.year}</span>
+          <span class="mini-title">{n.data.title}</span>
+        </a>
       ))}
     </div>
 
@@ -168,9 +163,9 @@ const trazos: readonly Trazo[] = [
   </section>
 
   <!-- ============================================================
-       BLOQUE C — El elenco
+       TEASER D — Las fichas (retratos en fila compacta)
        ============================================================ -->
-  <section id="personajes-block" class="block-personajes">
+  <section id="fichas-block" class="block-personajes">
     <div class="section-header">
       <p class="eyebrow">Registro de seguimiento</p>
       <h2 class="display-title">
@@ -179,9 +174,33 @@ const trazos: readonly Trazo[] = [
       <div class="ornament-line"></div>
     </div>
 
-    <div class="personajes-grid">
+    <div class="fichas-row">
       {allCharacters.map(c => (
-        <CharacterCard character={c} variant="grid" />
+        <a class="ficha-mini" href={`/fichas/${c.id}`}>
+          <span class={`mini-portrait ${c.data.portraitMode === 'silhouette' ? 'silhouette' : ''}`}>
+            {c.data.portraitMode === 'silhouette' ? (
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <rect x="46" y="8" width="8" height="14" fill="#d9a24e"/>
+                <rect x="40" y="12" width="20" height="6" fill="#d9a24e"/>
+                <ellipse cx="50" cy="26" rx="13" ry="3.5" fill="#e6b96b"/>
+                <path d="M 42 28 L 38 36 L 62 36 L 58 28 Z" fill="#8a6a3a"/>
+                <path d="M 38 36 Q 30 52, 32 72 L 68 72 Q 70 52, 62 36 Z" fill="#d9a24e"/>
+                <ellipse cx="50" cy="50" rx="13" ry="2" fill="#5c1722" opacity="0.6"/>
+                <ellipse cx="50" cy="74" rx="22" ry="3" fill="#e6b96b"/>
+                <rect x="28" y="74" width="44" height="6" fill="#8a6a3a"/>
+                <ellipse cx="50" cy="80" rx="22" ry="3" fill="#5c1722"/>
+              </svg>
+            ) : (
+              <img
+                src={c.data.portrait}
+                alt={c.data.name}
+                loading="lazy"
+                style={c.data.portraitPosition ? `object-position: ${c.data.portraitPosition}` : undefined}
+              />
+            )}
+          </span>
+          <span class="mini-name">{c.data.name}</span>
+        </a>
       ))}
     </div>
 
@@ -191,7 +210,7 @@ const trazos: readonly Trazo[] = [
   </section>
 
   <!-- ============================================================
-       BLOQUE D — Contacto
+       TEASER E — Contacto
        ============================================================ -->
   <section id="contacto-block" class="block-contacto">
     <div class="section-header">
@@ -405,34 +424,45 @@ const trazos: readonly Trazo[] = [
   }
 
   /* =====================================================
-     BLOQUES EDITORIALES — Manifiesto / Novelas / Personajes / Contacto
-     OJO: nunca usar `padding: 0 2rem` (shorthand) en un selector con
-     más especificidad que el de cada bloque — machaca el padding
-     vertical al colapsarlo a 0. Cada bloque maneja su padding entero
-     con propiedades sin shorthand.
+     BLOQUES TEASER — cada uno cabe en un viewport.
+     La home es la tabla de contenidos del archivo, no el
+     catálogo: cada sección muestra UNA probada y una puerta.
+     El catálogo completo vive en /genero /expedientes
+     /filtraciones /fichas.
      ===================================================== */
   .block-manifiesto,
   .block-expedientes,
   .block-novelas,
   .block-personajes,
   .block-contacto {
-    padding-top: var(--rhythm);
-    padding-bottom: var(--rhythm);
+    padding-top: clamp(5rem, 9vh, 7rem);
+    padding-bottom: clamp(3rem, 6vh, 5rem);
     padding-inline: 2rem;
+
+    /* Centrado vertical dentro del viewport (min-height abajo).
+       `safe center`: si el contenido excede en pantallas bajas,
+       cae a start y no se corta tras el navbar. */
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    align-items: center;
+    gap: clamp(1.25rem, 2.5vh, 2.5rem);
   }
 
   /* =====================================================
-     SCROLL SNAP — paginación por sección al hacer scroll.
-     Cada bloque tiene alto mínimo del viewport dinámico
-     (`100dvh` respeta la barra móvil) y se ancla al inicio.
-     Usamos `proximity` en lugar de `mandatory` para que el
-     scroll siga sintiéndose natural: solo engancha cuando
-     estás cerca del borde de una sección, no siempre.
+     SCROLL SNAP — paginación por sección.
+     En `body` (no `html`): tokens.css pone overflow-x:hidden
+     en body y eso lo convierte en el scroll container real.
+     `scroll-behavior: auto` porque smooth + snap se pelean
+     (la animación smooth se cancela con cualquier input y el
+     snap rebota al origen).
      ===================================================== */
-  :global(html) {
+  :global(body) {
     scroll-snap-type: y proximity;
-    /* Compensa el navbar fijo (~5rem) al anclar cada sección */
     scroll-padding-top: 5rem;
+  }
+  :global(html) {
+    scroll-behavior: auto;
   }
 
   .hero-cine,
@@ -442,121 +472,216 @@ const trazos: readonly Trazo[] = [
   .block-personajes,
   .block-contacto {
     min-height: 100vh;
-    min-height: 100dvh;
     scroll-snap-align: start;
     scroll-snap-stop: normal;
   }
 
-  /* Respeta a quien prefiere menos movimiento (accesibilidad) */
   @media (prefers-reduced-motion: reduce) {
-    :global(html) {
+    :global(body) {
       scroll-snap-type: none;
     }
   }
 
   .center-cta {
     text-align: center;
-    margin-top: 3rem;
   }
 
-  /* MANIFIESTO DESTILADO — 4 cards */
-  .trazos-grid {
-    max-width: 64rem;
+  /* =====================================================
+     TEASER A — Manifiesto: una declaración
+     ===================================================== */
+  .manifiesto-statement {
+    margin: 0;
+    max-width: 46rem;
+    text-align: center;
+  }
+  .statement-text {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 600;
+    font-size: clamp(2.25rem, 6vw, 4.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--text-main);
+    margin: 0 0 1.5rem;
+    font-variation-settings: 'opsz' 144, 'SOFT' 60;
+  }
+  .statement-sub {
+    font-family: var(--font-body);
+    font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+    line-height: 1.6;
+    color: var(--text-muted);
+    max-width: 32rem;
     margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-  }
-  @media (max-width: 720px) {
-    .trazos-grid { grid-template-columns: 1fr; }
   }
 
-  .trazo {
-    padding: 2rem 1.75rem;
+  .trazos-index {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .trazo-name { color: var(--gold); }
+  .trazo-sep { color: var(--text-faint); }
+
+  /* =====================================================
+     TEASER B — Expedientes: uno destacado
+     ===================================================== */
+  .exp-featured {
+    width: 100%;
+    max-width: 28rem;
+  }
+  .exp-more {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  /* =====================================================
+     TEASER C — Filtraciones: tres covers mini en fila
+     ===================================================== */
+  .filtraciones-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 11rem));
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    justify-content: center;
+    width: 100%;
+  }
+  .filtracion-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: inherit;
+    text-align: center;
+    transition: transform 0.35s ease;
+  }
+  .filtracion-mini:hover { transform: translateY(-4px); }
+
+  .mini-cover {
+    display: block;
+    border-radius: 3px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    filter: grayscale(0.5) contrast(1.05);
+    transition: filter 0.4s ease, box-shadow 0.35s ease;
+    line-height: 0;
+  }
+  .filtracion-mini:hover .mini-cover {
+    filter: grayscale(0);
+    box-shadow:
+      0 14px 38px rgba(0, 0, 0, 0.7),
+      0 0 24px rgba(217, 162, 78, 0.18);
+  }
+  .mini-cover img { width: 100%; height: auto; display: block; }
+
+  .mini-caption {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+  .mini-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.98rem;
+    line-height: 1.2;
+    color: var(--gold);
+  }
+
+  @media (max-width: 560px) {
+    .filtraciones-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    .mini-title { font-size: 0.8rem; }
+  }
+
+  /* =====================================================
+     TEASER D — Fichas: retratos compactos en fila
+     ===================================================== */
+  .fichas-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    width: 100%;
+  }
+  .ficha-mini {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.3s ease;
+  }
+  .ficha-mini:hover { transform: translateY(-3px); }
+
+  .mini-portrait {
+    width: clamp(5rem, 9vw, 6.5rem);
+    height: clamp(5rem, 9vw, 6.5rem);
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--bg-elevated), var(--bg-surface));
     border: 1px solid var(--gold-line);
-    border-radius: 4px;
-    background: linear-gradient(180deg,
-      rgba(21, 17, 15, 0.7) 0%,
-      rgba(10, 8, 7, 0.5) 100%);
-    transition: border-color 0.3s ease, transform 0.3s ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    filter: grayscale(1) contrast(1.05);
+    transition: filter 0.4s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     position: relative;
   }
-  .trazo:hover {
-    border-color: var(--green-line);
-    transform: translateY(-2px);
+  .ficha-mini:hover .mini-portrait {
+    filter: grayscale(0);
+    border-color: var(--gold);
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.6),
+      0 0 20px rgba(217, 162, 78, 0.2);
   }
-
-  .trazo-number {
+  .mini-portrait img {
     position: absolute;
-    top: 1rem;
-    right: 1.25rem;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 2rem;
-    color: rgba(217, 162, 78, 0.15);
-    line-height: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .mini-portrait.silhouette {
+    background: radial-gradient(circle at 50% 30%, rgba(217, 162, 78, 0.12), var(--bg-deep) 70%);
+    filter: none;
+  }
+  .ficha-mini:hover .mini-portrait.silhouette { filter: none; }
+  .mini-portrait svg {
+    width: 68%;
+    height: 68%;
+    position: relative;
+    z-index: 1;
   }
 
-  .trazo-title {
+  .mini-name {
     font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.5rem;
-    line-height: 1.15;
-    margin: 0 0 0.75rem;
-    letter-spacing: -0.005em;
-  }
-  .trazo-title .gold { color: var(--gold); }
-  .trazo-title .light { color: var(--text-main); }
-
-  .trazo-body {
-    font-size: 0.95rem;
-    line-height: 1.55;
+    font-weight: 600;
+    font-size: 0.88rem;
     color: var(--text-muted);
-    margin: 0;
+    transition: color 0.3s ease;
+    text-align: center;
+    max-width: 8rem;
+    line-height: 1.2;
   }
-  .trazo-body :global(em) {
-    color: var(--green);
-    font-style: italic;
-    font-weight: 500;
-  }
+  .ficha-mini:hover .mini-name { color: var(--gold); }
 
-  /* EXPEDIENTES GRID */
-  .expedientes-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1.75rem;
-    max-width: 58rem;
-    margin: 0 auto;
-  }
-
-  /* NOVELAS GRID (mismo patrón que /filtraciones) */
-  .novelas-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 3rem;
-    max-width: 52rem;
-    margin: 0 auto;
-  }
-  @media (max-width: 720px) {
-    .novelas-grid { grid-template-columns: 1fr; gap: 3.5rem; max-width: 18rem; }
-  }
-
-  /* PERSONAJES GRID (mismo patrón que /personajes — incluye Detective con silueta) */
-  .personajes-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2rem;
-    max-width: 72rem;
-    margin: 0 auto;
-  }
-  @media (max-width: 900px) {
-    .personajes-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 480px) {
-    .personajes-grid { grid-template-columns: 1fr; }
-  }
-
-  /* CONTACTO BLOCK */
+  /* =====================================================
+     TEASER E — Contacto
+     ===================================================== */
   .contacto-text-wrap {
     max-width: var(--max-line);
     margin: 0 auto;
