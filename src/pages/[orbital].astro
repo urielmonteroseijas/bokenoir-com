@@ -34,6 +34,7 @@ const statusLabels: Record<string, string> = {
 ---
 
 <Layout title={`${data.title} — Boke Noir`} description={data.tagline}>
+  <div class="detail-slide detail-intro">
   <!-- BREADCRUMB -->
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="/">Inicio</a>
@@ -54,6 +55,7 @@ const statusLabels: Record<string, string> = {
     {data.handle && <p class="orb-handle">{data.handle}</p>}
     <p class="orb-tagline">{data.tagline}</p>
   </header>
+  </div>
 
   <main class="orb-main">
     <section class="orb-premise">
@@ -141,6 +143,59 @@ const statusLabels: Record<string, string> = {
 </Layout>
 
 <style>
+  :global(body) { padding-top: var(--nav-height); }
+  :global(html) {
+    scroll-behavior: auto;
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: var(--nav-height);
+  }
+  .detail-slide,
+  .orb-main > section {
+    height: var(--slide-height);
+    min-height: var(--slide-height);
+    max-height: var(--slide-height);
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .detail-intro { display: flex; flex-direction: column; }
+  .detail-intro .breadcrumb { padding-top: 0.85rem; flex: 0 0 auto; width: 100%; }
+  .detail-intro .orb-band { flex: 0 0 auto; width: 100%; }
+  .detail-intro .orb-hero {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  .orb-main > section {
+    padding-block: clamp(2rem, 6vh, 4rem) !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .orb-main > section .section-header { margin-bottom: clamp(1.5rem, 4vh, 3rem); }
+  .galeria-grid,
+  .entregas-list,
+  .posts-grid { max-height: 62%; overflow-y: auto; }
+
+  @media (max-width: 720px) {
+    :global(html) { scroll-snap-type: y proximity; }
+    .detail-slide,
+    .orb-main > section {
+      height: auto;
+      max-height: none;
+      min-height: var(--slide-height);
+      overflow: visible;
+      scroll-snap-stop: normal;
+    }
+    .galeria-grid,
+    .entregas-list,
+    .posts-grid { max-height: none; overflow: visible; }
+    .galeria-grid { grid-template-columns: minmax(0, 1fr); width: 100%; }
+  }
   .breadcrumb {
     max-width: 80rem;
     margin: 0 auto;

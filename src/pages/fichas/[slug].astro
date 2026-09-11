@@ -48,6 +48,7 @@ const hasRegistro =
 ---
 
 <Layout title={`${data.name} — Ficha · Boke Noir`} description={description}>
+  <div class="detail-slide detail-intro">
   <!-- BREADCRUMB -->
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="/">Inicio</a>
@@ -166,6 +167,7 @@ const hasRegistro =
       </div>
     </header>
   )}
+  </div>
 
   <main>
     <!-- QUIÉN ES — bio del cuerpo del .md -->
@@ -272,6 +274,47 @@ const hasRegistro =
 </Layout>
 
 <style>
+  :global(body) { padding-top: var(--nav-height); }
+  :global(html) {
+    scroll-behavior: auto;
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: var(--nav-height);
+  }
+  .detail-slide,
+  main > section {
+    height: var(--slide-height);
+    min-height: var(--slide-height);
+    max-height: var(--slide-height);
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .detail-intro { display: flex; flex-direction: column; overflow-x: clip; }
+  .detail-intro .breadcrumb { padding-top: 0.85rem; flex: 0 0 auto; width: 100%; }
+  .detail-intro .registro-band { flex: 0 0 auto; width: 100%; }
+  .detail-intro .hero-pov,
+  .detail-intro .hero-split { flex: 1 1 auto; min-height: 0; }
+  main > section {
+    padding-block: clamp(2rem, 6vh, 4rem) !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  main > section .section-header { margin-bottom: clamp(1.5rem, 4vh, 3rem); }
+  .biografia-body { max-height: 55%; overflow-y: auto; padding-right: 0.75rem; }
+
+  @media (max-width: 720px) {
+    :global(html) { scroll-snap-type: y proximity; }
+    .detail-slide,
+    main > section {
+      height: auto;
+      max-height: none;
+      min-height: var(--slide-height);
+      overflow: visible;
+      scroll-snap-stop: normal;
+    }
+    .biografia-body { max-height: none; overflow: visible; padding-right: 0; }
+  }
   /* =====================================================
      BREADCRUMB
      ===================================================== */
@@ -897,5 +940,11 @@ const hasRegistro =
       opacity: 1;
       box-shadow: 0 0 5px 1px currentColor;
     }
+  }
+
+  @media (max-height: 800px) and (min-width: 721px) {
+    main > section .section-header { margin-bottom: 1rem; }
+    main > section.tambien { padding-block: 1rem !important; }
+    .tambien-grid { gap: 1rem; transform: scale(0.92); transform-origin: top center; }
   }
 </style>

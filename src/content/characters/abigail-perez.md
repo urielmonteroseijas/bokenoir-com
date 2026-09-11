@@ -7,7 +7,7 @@ ultimaPosicion: 'Costa del Sol'
 tag: 'La hacker que decidió cambiar de bando.'
 portrait: '/images/characters/abigail-perez.jpg'
 portraitMode: 'image'
-portraitPosition: 'center 30%'
+portraitPosition: 'center 15%'
 novels:
   - las-reglas-de-la-noche
   - la-sota-de-corazones

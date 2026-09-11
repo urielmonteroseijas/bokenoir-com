@@ -12,7 +12,7 @@ relatedFichas:
   - ray-salazar
 order: 1
 year: 1962
-decade: 'Diciembre 1962'
+decade: 'Años 60 · El pacto'
 ---
 
 El humo de los cigarrillos se acumulaba bajo el techo de una habitación sin ventanas en los bajos del Gobierno Civil. La mesa de caoba desentonaba con el resto del cuarto, como si la hubieran bajado de un despacho de la planta alta. La tenue luz de la lámpara colgada del techo iluminaba lo necesario para distinguir los rostros de los hombres que se encontraban reunidos.

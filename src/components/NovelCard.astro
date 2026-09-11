@@ -116,7 +116,26 @@ const statusLabel = status === 'publicada' ? 'Publicada' : 'Próximamente';
     line-height: 1.4;
   }
 
-  /* Variante "grid" — tarjeta destacada del índice */
+  /* Variante "grid" — tarjeta destacada del índice.
+     Las portadas son 2:3. La altura disponible fija el ancho de la tarjeta
+     entera (--cover-h × 2/3), así el marco es siempre 2:3 y la portada se
+     muestra completa, sin recortes, aunque haya que hacerla más pequeña. */
+  .card-grid {
+    --cover-h: min(46svh, 25rem);
+    width: 100%;
+    max-width: calc(var(--cover-h) * 2 / 3);
+    margin-inline: auto;
+  }
+  .card-grid .cover {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+  }
+  .card-grid .cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: var(--bg-surface);
+  }
   .card-grid .eyebrow-mini { font-size: 0.65rem; }
   .card-grid .title { font-size: 1.25rem; }
   .card-grid .tagline { font-size: 0.95rem; }
@@ -127,4 +146,9 @@ const statusLabel = status === 'publicada' ? 'Publicada' : 'Próximamente';
   .card-compact .title { font-size: 1.05rem; margin-bottom: 0.35rem; }
   .card-compact .tagline { font-size: 0.82rem; }
   .card-compact .status { font-size: 0.5rem; padding: 0.2rem 0.45rem; }
+
+  @media (max-height: 820px) and (min-width: 721px) {
+    .card-grid { gap: 0.65rem; --cover-h: min(34svh, 20rem); }
+    .card-grid .tagline { font-size: 0.82rem; }
+  }
 </style>

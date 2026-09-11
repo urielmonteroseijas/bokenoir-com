@@ -2,35 +2,116 @@
    bokenoir.com — Tokens canónicos
    Paleta cálida + verde mediterráneo (canon 2026-05-09)
    Validados contra los mockups en _archivo-mockups/
+
+   SISTEMA DE SUPERFICIES Y VOCES (2026-09)
+   ----------------------------------------
+   Dos ejes independientes, expresados como atributos HTML:
+
+     data-surface="noche" | "papel"
+       noche = la sala del archivo (multimedia, heroes, índices).
+       papel = el documento sobre la mesa (lectura larga, fuera de
+               ficción, ayuda). NO es blanco puro: es el papel
+               canónico del Show Reader.
+
+     data-voice="core" | "eva"
+       core = ámbar + sangre + verde (identidad Boke Noir).
+       eva  = púrpura fenicio (Málaga: bandera morada y verde;
+              púrpura de Tiro). Sustituye al ámbar como acento de
+              identidad dentro de la voz. El verde se conserva.
+
+   Los componentes SIGUEN consumiendo los mismos nombres de rol
+   (--gold, --text-main, --bg-deep, ...). Cada scope de atributo
+   solo reasigna esos roles a otros primitivos. Así todo lo ya
+   construido se adapta sin tocar su CSS.
+
+   Reglas:
+     - El chrome (navbar, footer) es siempre noche · core.
+     - Un cambio de superficie es un corte seco, nunca un degradado.
+     - En papel no hay viñeta y el grano baja.
    ============================================================ */
 
 :root {
-  /* Negros cálidos (no fríos) */
-  --bg-deep: #0a0807;
-  --bg-surface: #15110f;
-  --bg-elevated: #1d1814;
+  /* ---------- PRIMITIVOS: superficies ---------- */
+  --noche-deep: #0a0807;
+  --noche-surface: #15110f;
+  --noche-elevated: #1d1814;
+
+  --noche-eva-deep: #14101a;
+  --noche-eva-surface: #1d1726;
+  --noche-eva-elevated: #271e33;
+
+  --papel: #f3efe7;
+  --papel-panel: #f8f5ee;
+  --papel-arena: #e7dfd1;
+
+  --papel-eva: #f4f0f3;
+  --papel-eva-panel: #faf7fa;
+  --papel-eva-arena: #e9e1ea;
+
+  /* ---------- PRIMITIVOS: acentos sobre noche ---------- */
+  --amber: #d9a24e;
+  --amber-soft: #e6b96b;
+  --amber-dim: #8a6a3a;
+
+  --crimson: #8b2238;
+  --crimson-soft: #a83a4f;
+  --crimson-dim: #5c1722;
+
+  --emerald: #2a8567;
+  --emerald-soft: #4ba98a;
+  --emerald-dim: #155041;
+
+  --purple: #b89ad0;
+  --purple-soft: #cdb4e0;
+  --purple-dim: #5e3f7d;
+
+  /* ---------- PRIMITIVOS: tintas sobre papel ---------- */
+  --amber-ink: #795722;
+  --amber-ink-soft: #8f6a2e;
+  --amber-ink-dim: #b8945e;
+
+  --crimson-ink: #7a3442;
+  --crimson-ink-soft: #8e4453;
+  --crimson-ink-dim: #b58a94;
+
+  --emerald-ink: #245a46;
+  --emerald-ink-soft: #2a6e55;
+  --emerald-ink-dim: #8caa98;
+
+  --purple-ink: #4e2a6b;
+  --purple-ink-soft: #63397f;
+  --purple-ink-dim: #9c82b3;
+
+  /* ---------- ROLES (valor por defecto = noche · core) ---------- */
+  --bg-deep: var(--noche-deep);
+  --bg-surface: var(--noche-surface);
+  --bg-elevated: var(--noche-elevated);
 
   /* Ámbar — identidad / títulos / sello */
-  --gold: #d9a24e;
-  --gold-soft: #e6b96b;
-  --gold-dim: #8a6a3a;
+  --gold: var(--amber);
+  --gold-soft: var(--amber-soft);
+  --gold-dim: var(--amber-dim);
   --gold-line: rgba(217, 162, 78, 0.3);
 
   /* Rojo-sangre seca — negación dramática / eyebrows */
-  --blood: #8b2238;
-  --blood-soft: #a83a4f;
-  --blood-dim: #5c1722;
+  --blood: var(--crimson);
+  --blood-soft: var(--crimson-soft);
+  --blood-dim: var(--crimson-dim);
 
   /* Verde mediterráneo — términos vivos / interactividad / CTAs */
-  --green: #2a8567;
-  --green-soft: #4ba98a;
-  --green-dim: #155041;
+  --green: var(--emerald);
+  --green-soft: var(--emerald-soft);
+  --green-dim: var(--emerald-dim);
   --green-line: rgba(42, 133, 103, 0.3);
 
   /* Texto cálido (no off-white frío) */
   --text-main: #e8e0d6;
   --text-muted: #9a8e7e;
   --text-faint: #5c544a;
+
+  /* Sombra de tarjeta: profunda en noche, ligera en papel */
+  --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --shadow-card-soft: 0 12px 30px rgba(0, 0, 0, 0.45);
 
   /* Tipografías canónicas */
   --font-display: 'Fraunces', Georgia, serif;
@@ -42,10 +123,171 @@
   --max-line: 38rem;
   --rhythm: clamp(6rem, 14vh, 11rem);
 
+  /* Sistema de pantallas: la cabecera ocupa una franja fija y el resto
+     del viewport pertenece a una sola diapositiva. */
+  --nav-height: 4.75rem;
+  --slide-height: calc(100svh - var(--nav-height));
+
   /* Z-index reservados */
   --z-vignette: 9998;
   --z-grain: 9999;
   --z-navbar: 100;
+}
+
+/* ============================================================
+   SCOPES DE SUPERFICIE Y VOZ
+   El orden importa: papel > eva-noche > eva-papel (combinada).
+   ============================================================ */
+
+/* ---- PAPEL · CORE ---- */
+[data-surface='papel'] {
+  color-scheme: light;
+
+  --bg-deep: var(--papel);
+  --bg-surface: var(--papel-panel);
+  --bg-elevated: var(--papel-arena);
+
+  --gold: var(--amber-ink);
+  --gold-soft: var(--amber-ink-soft);
+  --gold-dim: var(--amber-ink-dim);
+  --gold-line: rgba(121, 87, 34, 0.3);
+
+  --blood: var(--crimson-ink);
+  --blood-soft: var(--crimson-ink-soft);
+  --blood-dim: var(--crimson-ink-dim);
+
+  --green: var(--emerald-ink);
+  --green-soft: var(--emerald-ink-soft);
+  --green-dim: var(--emerald-ink-dim);
+  --green-line: rgba(36, 90, 70, 0.35);
+
+  --text-main: #252220;
+  --text-muted: #58564e;
+  --text-faint: #8f877a;
+
+  --shadow-card: 0 18px 40px rgba(40, 30, 20, 0.18);
+  --shadow-card-soft: 0 8px 22px rgba(40, 30, 20, 0.14);
+}
+
+/* ---- NOCHE · EVA ---- */
+[data-voice='eva'] {
+  --bg-deep: var(--noche-eva-deep);
+  --bg-surface: var(--noche-eva-surface);
+  --bg-elevated: var(--noche-eva-elevated);
+
+  --gold: var(--purple);
+  --gold-soft: var(--purple-soft);
+  --gold-dim: var(--purple-dim);
+  --gold-line: rgba(184, 154, 208, 0.3);
+
+  --text-main: #e8e0e6;
+  --text-muted: #a094aa;
+  --text-faint: #5d5266;
+}
+
+/* ---- PAPEL · EVA (cualquier orden de anidación) ---- */
+[data-voice='eva'][data-surface='papel'],
+[data-surface='papel'] [data-voice='eva'],
+[data-voice='eva'] [data-surface='papel'] {
+  color-scheme: light;
+
+  --bg-deep: var(--papel-eva);
+  --bg-surface: var(--papel-eva-panel);
+  --bg-elevated: var(--papel-eva-arena);
+
+  --gold: var(--purple-ink);
+  --gold-soft: var(--purple-ink-soft);
+  --gold-dim: var(--purple-ink-dim);
+  --gold-line: rgba(78, 42, 107, 0.3);
+
+  --blood: var(--crimson-ink);
+  --blood-soft: var(--crimson-ink-soft);
+  --blood-dim: var(--crimson-ink-dim);
+
+  --green: var(--emerald-ink);
+  --green-soft: var(--emerald-ink-soft);
+  --green-dim: var(--emerald-ink-dim);
+  --green-line: rgba(36, 90, 70, 0.35);
+
+  --text-main: #25202a;
+  --text-muted: #5a5260;
+  --text-faint: #8e8496;
+
+  --shadow-card: 0 18px 40px rgba(40, 25, 50, 0.18);
+  --shadow-card-soft: 0 8px 22px rgba(40, 25, 50, 0.14);
+}
+
+/* ---- NOCHE explícito (vuelve a los valores base dentro de un papel) ---- */
+[data-surface='noche'] {
+  color-scheme: dark;
+  --bg-deep: var(--noche-deep);
+  --bg-surface: var(--noche-surface);
+  --bg-elevated: var(--noche-elevated);
+  --gold: var(--amber);
+  --gold-soft: var(--amber-soft);
+  --gold-dim: var(--amber-dim);
+  --gold-line: rgba(217, 162, 78, 0.3);
+  --blood: var(--crimson);
+  --blood-soft: var(--crimson-soft);
+  --blood-dim: var(--crimson-dim);
+  --green: var(--emerald);
+  --green-soft: var(--emerald-soft);
+  --green-dim: var(--emerald-dim);
+  --green-line: rgba(42, 133, 103, 0.3);
+  --text-main: #e8e0d6;
+  --text-muted: #9a8e7e;
+  --text-faint: #5c544a;
+  --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --shadow-card-soft: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+[data-surface='noche'][data-voice='eva'],
+[data-voice='eva'] [data-surface='noche'] {
+  --bg-deep: var(--noche-eva-deep);
+  --bg-surface: var(--noche-eva-surface);
+  --bg-elevated: var(--noche-eva-elevated);
+  --gold: var(--purple);
+  --gold-soft: var(--purple-soft);
+  --gold-dim: var(--purple-dim);
+  --gold-line: rgba(184, 154, 208, 0.3);
+  --text-main: #e8e0e6;
+  --text-muted: #a094aa;
+  --text-faint: #5d5266;
+}
+
+/* Toda superficie declarada se pinta a sí misma. */
+[data-surface] {
+  background: var(--bg-deep);
+  color: var(--text-main);
+}
+
+/* Borde de hoja: el papel se apoya sobre la mesa oscura con un corte
+   seco y una sombra corta en su canto superior. Nunca degradado. */
+[data-surface='papel']:not(dialog) {
+  position: relative;
+  z-index: 1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 -14px 32px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* Viñeta por sección: en páginas mixtas la viñeta global se apaga y
+   cada sección noche pinta la suya. */
+[data-surface='noche'] {
+  position: relative;
+  isolation: isolate;
+}
+[data-surface='noche']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(
+    ellipse 120% 80% at 50% 50%,
+    transparent 0%,
+    transparent 55%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
 }
 
 /* ============================================================
@@ -60,6 +302,9 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: var(--nav-height);
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -72,7 +317,7 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Cinturón responsive global: ninguna imagen rompe su container.
@@ -111,6 +356,15 @@ body::after {
     transparent 55%,
     rgba(0, 0, 0, 0.45) 100%
   );
+}
+
+/* Páginas con papel: sin viñeta global (ensucia los bordes claros) y
+   grano más bajo. Las secciones noche llevan su propia viñeta. */
+body:has([data-surface='papel'])::after {
+  display: none;
+}
+body:has([data-surface='papel'])::before {
+  opacity: 0.045;
 }
 
 /* ============================================================
@@ -293,5 +547,3 @@ dialog ::-webkit-scrollbar-thumb {
 dialog ::-webkit-scrollbar-thumb:hover {
   background: var(--gold);
 }
-
-

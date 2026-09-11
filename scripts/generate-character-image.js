@@ -24,7 +24,7 @@ const apiKey = process.env.GEMINI_API_KEY;
 const CHARACTER_DESCRIPTORS = {
   'abigail-perez': {
     name: 'Abigaíl Pérez',
-    description: 'A 27-year-old Spanish woman hacker, athletic build, short dark messy hair, wearing thin round glasses, tech-wear casual black clothing, intense focused look, clever expression.'
+    description: 'A 27-year-old Spanish woman hacker, lean athletic build, long chestnut-brown hair with subtly lighter ends and a natural center part, blue-gray eyes, fair skin with visible freckles, expressive intelligent face, approachable and slightly irreverent energy. Thin round metal glasses are optional and used mainly while working.'
   },
   'ray-salazar': {
     name: 'Ray Salazar',
@@ -36,7 +36,7 @@ const CHARACTER_DESCRIPTORS = {
   },
   'eva-hernandez': {
     name: 'Eva Hernández',
-    description: 'A 30-year-old Spanish female independent journalist, smart casual writer clothing, curious and sharp eyes, medium-length brown hair, carrying a small digital voice recorder, observant look.'
+    description: 'A 30-year-old Spanish female independent journalist, refined and striking without looking like a celebrity, shoulder-length wavy dark-blonde to golden hair, light blue eyes, fair natural skin with subtle freckles, elegant smart-casual clothing, controlled analytical gaze, carrying a small digital voice recorder.'
   },
   'el-detective': {
     name: 'El Detective (Capablanca)',

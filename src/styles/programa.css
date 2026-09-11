@@ -1,0 +1,134 @@
+/* ============================================================
+   "La mirada de Eva" — estilos compartidos del programa.
+   Todas las páginas del programa son papel · voz Eva; los roles
+   (--gold = púrpura tinta, --green = verde tinta…) los pone tokens.css.
+   Los vídeos son insertos noche · Eva (data-surface="noche").
+   ============================================================ */
+
+.prog { width: 100%; padding: calc(var(--nav-height) + 1.25rem) 1.5rem 3rem; }
+.prog-inner { max-width: 70rem; margin: 0 auto; }
+
+.prog a { color: var(--gold); text-decoration: none; }
+.prog a:hover { text-decoration: underline; }
+.prog a:focus-visible,
+.prog button:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+
+.prog .eyebrow { font-size: 0.68rem; letter-spacing: 0.22em; margin: 0 0 0.6rem; }
+
+/* Cabecera de sección (patrón del programa) */
+.prog-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.5rem;
+  padding-top: 1.5rem;
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--gold-line);
+}
+.prog-heading h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  color: var(--text-main);
+  line-height: 1.1;
+}
+.prog-heading h2 strong { color: var(--gold); font-weight: 700; }
+.prog-heading > p { margin: 0; text-align: right; color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
+.prog-heading .prog-more { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
+
+/* Botones */
+.prog .btn-solid,
+.prog .btn-line {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  padding: 0.8rem 1.25rem; font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500;
+  letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none; border-radius: 2px;
+  border: 1px solid transparent; cursor: pointer; width: fit-content;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.prog .btn-solid { background: var(--green); border-color: var(--green); color: var(--bg-deep); }
+.prog .btn-solid:hover { background: var(--green-soft); border-color: var(--green-soft); text-decoration: none; }
+.prog .btn-solid::after { content: '→'; letter-spacing: 0; }
+.prog .btn-line { background: transparent; border-color: var(--gold-line); color: var(--gold); }
+.prog .btn-line:hover { border-color: var(--gold); color: var(--gold-soft); text-decoration: none; }
+.prog .btn-line[target='_blank']::after { content: '↗'; letter-spacing: 0; }
+
+/* Sellos (crónica / novedad / estado) */
+.prog-stamp {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  line-height: 1.4;
+}
+.prog-stamp-cronica { color: var(--blood-soft); transform: rotate(-2deg); }
+.prog-stamp-novedad { color: var(--green); }
+.prog-stamp-pronto { color: var(--text-faint); border-style: dashed; }
+
+/* Inserto de vídeo (noche · Eva dentro del papel) */
+.prog-tv {
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  border: 1px solid var(--gold-line);
+  box-shadow: var(--shadow-card);
+}
+.prog-tv video,
+.prog-tv .prog-tv-pending {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000 center / cover no-repeat;
+  border: 1px solid var(--gold-line);
+}
+.prog-tv .prog-tv-pending { position: relative; display: grid; place-items: center; overflow: hidden; }
+.prog-tv .prog-tv-pending::before { content: ''; position: absolute; inset: 0; background: rgba(20, 16, 26, 0.78); }
+.prog-tv .prog-tv-pending > div { position: relative; text-align: center; max-width: 26rem; padding: 1rem; }
+.prog-tv .prog-tv-pending p { margin: 0; }
+.prog-tv .prog-tv-pending .pending-code { margin-bottom: 0.5rem; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blood-soft); }
+.prog-tv .prog-tv-pending .pending-title { margin-bottom: 0.4rem; font-family: var(--font-display); font-size: 1.35rem; color: var(--gold); }
+.prog-tv .prog-tv-pending .pending-text { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+.prog-tv-caption {
+  display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: baseline; margin-top: 0.75rem;
+  font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase;
+}
+.prog-tv-caption p { margin: 0; }
+.prog-tv-caption .tv-code { color: var(--gold); }
+.prog-tv-caption .tv-line { color: var(--text-muted); }
+
+/* Nota editorial (fuera de ficción) */
+.prog-note {
+  margin-top: 3rem; padding: 1.5rem 0; border-top: 1px solid var(--gold-line);
+  display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;
+}
+.prog-note span { font: 0.7rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); }
+.prog-note p { margin: 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.55; }
+
+/* Listas de piezas (episodios, noticias) */
+.prog-list { list-style: none; margin: 1.25rem 0 0; padding: 0; }
+.prog-item {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  gap: 1rem 1.25rem;
+  align-items: start;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--gold-line);
+}
+.prog-item-code { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.18em; color: var(--blood-soft); padding-top: 0.25rem; }
+.prog-item-body h3 { margin: 0 0 0.3rem; font-family: var(--font-display); font-size: 1.25rem; color: var(--text-main); line-height: 1.2; }
+.prog-item-body h3 a { color: inherit; }
+.prog-item-body h3 a:hover { color: var(--gold); text-decoration: none; }
+.prog-item-body p { margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.55; }
+.prog-item-meta { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-faint); white-space: nowrap; padding-top: 0.3rem; text-align: right; }
+.prog-item-meta a { display: block; margin-top: 0.35rem; }
+
+@media (max-width: 720px) {
+  .prog { padding-inline: 1.25rem; }
+  .prog-heading { display: block; }
+  .prog-heading > p { text-align: left; margin-top: 0.5rem; }
+  .prog-note { display: block; }
+  .prog-note p { margin-top: 0.75rem; }
+  .prog-item { grid-template-columns: 3.2rem minmax(0, 1fr); }
+  .prog-item-meta { grid-column: 2; text-align: left; white-space: normal; }
+}

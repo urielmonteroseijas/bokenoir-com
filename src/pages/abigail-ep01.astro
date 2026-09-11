@@ -88,11 +88,30 @@ const escenas = [
 
 <style>
   .ep {
-    max-width: 52rem;
+    max-width: none;
     margin: 0 auto;
-    padding: 7rem 1.5rem var(--rhythm);
+    padding: 0;
   }
-  .ep-head { text-align: center; margin-bottom: 3.5rem; }
+  :global(body) { padding-top: var(--nav-height); }
+  :global(html) { scroll-behavior: auto; scroll-snap-type: y mandatory; scroll-padding-top: var(--nav-height); }
+  .ep-head,
+  .ep-scene {
+    height: var(--slide-height);
+    min-height: var(--slide-height);
+    max-height: var(--slide-height);
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .ep-head {
+    text-align: center;
+    margin: 0;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
   .ep-eyebrow {
     font-family: var(--font-mono);
     font-size: 0.7rem;
@@ -117,8 +136,17 @@ const escenas = [
     margin: 0;
   }
 
-  .ep-strip { display: grid; gap: 2.5rem; }
-  .ep-scene { position: relative; }
+  .ep-strip { display: block; }
+  .ep-scene {
+    position: relative;
+    width: min(100%, 58rem);
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vh, 3rem) 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .ep-scene > :global(*) { max-height: 100%; }
   .ep-num {
     position: absolute;
     top: -1.6rem;
@@ -151,4 +179,10 @@ const escenas = [
     transition: color 0.2s ease, border-color 0.2s ease;
   }
   .ep-back:hover { color: var(--green-soft); border-bottom-color: var(--green-soft); }
+
+  @media (max-width: 720px) {
+    :global(html) { scroll-snap-type: y proximity; }
+    .ep-head,
+    .ep-scene { scroll-snap-stop: normal; }
+  }
 </style>

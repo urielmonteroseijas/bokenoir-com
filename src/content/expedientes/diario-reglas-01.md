@@ -12,7 +12,7 @@ relatedFichas:
   - abigail-perez
 order: 1
 year: 2021
-decade: 'Año 2021'
+decade: 'Verano de 2021'
 ---
 
 Regla número uno: no aceptes trabajos en los que puedan matarte. El dinero solo sirve cuando estás vivo. La escribí yo, hace años, y llevo todo el verano incumpliéndola.

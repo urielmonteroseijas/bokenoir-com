@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import ExpedienteCard from '../components/ExpedienteCard.astro';
 
 // ---------- Collections ----------
 const allCharacters = (await getCollection('characters')).sort(
@@ -10,22 +9,43 @@ const allCharacters = (await getCollection('characters')).sort(
 const allNovels = (await getCollection('novels')).sort(
   (a, b) => a.data.order - b.data.order,
 );
-const allExpedientes = (await getCollection('expedientes')).sort(
+// Cuentan los públicos y los clasificados (el archivo es mayor de lo que se lee); los ocultos, no.
+const allExpedientes = (await getCollection('expedientes'))
+  .filter(e => e.data.visibilidad !== 'oculto')
+  .sort((a, b) => a.data.order - b.data.order);
+const allOrbitales = (await getCollection('orbitales')).sort(
   (a, b) => a.data.order - b.data.order,
 );
 
-// Teaser de expedientes: uno destacado + contador del resto
-const featuredExpediente = allExpedientes[0];
-const remainingExpedientes = allExpedientes.length - 1;
+const eva = allCharacters.find(c => c.id === 'eva-hernandez');
+const contramarea = allOrbitales.find(o => o.id === 'contramarea');
+const startingNovel = allNovels.find(n => n.id === 'las-reglas-de-la-noche') ?? allNovels[0];
+const openCases = allExpedientes.filter(e => e.data.visibilidad === 'publico' && e.data.status !== 'cerrado').length;
 
-// Los cinco trazos del manifiesto — solo los nombres, como índice
-const trazoNames = [
-  'Sol y Sombra',
-  'La Risa Nerviosa',
-  'Tech Noir',
-  'Supervivientes',
-  'Metaliteratura',
-] as const;
+// ---------- Pantalla 02 · vídeo de bienvenida ----------
+const evaFolder = '/Eva%20Hern%C3%A1ndez/La%20Mirada%20de%20Eva';
+const evaPortrait = '/images/characters/eva-presenter.png';
+const welcomeVideo = `${evaFolder}/eva-presentacion.mp4`;
+
+// ---------- Pantalla 05 · álbum (hoja de contactos) ----------
+const album = [
+  { src: '/images/archivo/el-pacto-1962.jpg', label: 'Málaga · 1962', sub: 'El Pacto', href: '/expedientes/el-pacto-1962' },
+  { src: '/images/archivo/canaan-60s.png', label: 'Canaan · años 60', sub: 'Origen del capital', href: '/expedientes' },
+  { src: '/images/archivo/canaan-80s.png', label: 'Canaan · años 80', sub: 'Expansión', href: '/expedientes' },
+  { src: '/images/archivo/canaan-00s.png', label: 'Canaan · años 2000', sub: 'Ladrillo', href: '/expedientes' },
+  { src: '/images/locations/villa-ferdinand.jpg', label: 'Villa Ferdinand', sub: 'Localización', href: '/filtraciones' },
+  { src: '/images/locations/villa-ray.jpg', label: 'Villa Salazar', sub: 'Localización', href: '/fichas/ray-salazar' },
+  { src: '/images/characters/detective-despacho.jpg', label: 'El despacho', sub: 'Sujeto sin nombre', href: '/fichas/el-detective' },
+  { src: '/images/archivo/canaan-20s.png', label: 'Canaan · hoy', sub: 'En observación', href: '/expedientes' },
+];
+
+// ---------- Pantalla 06 · emisiones ----------
+const emisiones = [
+  { code: 'LM-01', title: 'Acabas de entrar en Boke Noir', src: `${evaFolder}/eva-presentacion.mp4`, note: 'La mirada de Eva' },
+  { code: 'LM-02', title: 'Boke Noir, en emisión', src: `${evaFolder}/boke-noir-tv.mp4`, note: 'La mirada de Eva' },
+  { code: 'LM-03', title: 'La Sota de Corazones', src: `${evaFolder}/la-sota-de-corazones.mp4`, note: 'La mirada de Eva' },
+];
+const emisionPoster = '/Eva%20Hern%C3%A1ndez/identity_still_first.jpg';
 ---
 
 <Layout
@@ -33,9 +53,9 @@ const trazoNames = [
   description="Boke Noir: tres novelas, cuatro protagonistas, una Costa del Sol que esconde más de lo que enseña. Un universo de novela negra malaguita escrito por Uriel Montero Seijas."
 >
   <!-- ============================================================
-       HERO CINEMATOGRÁFICO
+       01 · HERO CINEMATOGRÁFICO · noche · core
        ============================================================ -->
-  <section class="hero-cine">
+  <section class="hero-cine" data-surface="noche">
     <div class="hero-cine-bg">
       <img src="/images/hero/costa-noir-hero.png" alt="Marbella de noche en la Costa del Sol" />
       <div class="hero-cine-scrim"></div>
@@ -47,205 +67,409 @@ const trazoNames = [
     </div>
 
     <div class="hero-cine-content">
-      <p class="hero-cine-eyebrow">Expediente abierto · Costa del Sol</p>
+      <p class="hero-cine-eyebrow">El universo de novela negra con sede en la provincia de Málaga</p>
       <h1 class="hero-cine-title">
         <span class="bn-gold">BOKE</span><span class="bn-light">NOIR</span>
       </h1>
       <p class="hero-cine-sub">
-        Tres expedientes filtrados sobre las mafias de la Costa del Sol.
-        No los hemos escrito: nos llegaron. Léelos y serás cómplice de lo que sabes.
+        La historia conocida oculta rincones oscuros
       </p>
       <div class="hero-cine-cta">
-        <a class="hero-cine-btn hero-cine-btn-primary" href="/expedientes">Entrar en los expedientes</a>
-        <a class="hero-cine-btn hero-cine-btn-ghost" href="/filtraciones">Ver las filtraciones</a>
+        <a class="hero-cine-btn hero-cine-btn-primary" href="#eva-te-recibe">
+          Entrar en el archivo
+        </a>
+        <button type="button" class="hero-cine-btn hero-cine-btn-ghost" data-about-open aria-haspopup="dialog" aria-controls="about-boke-noir">¿Qué es Boke Noir?</button>
       </div>
     </div>
 
-    <a href="#manifiesto" class="hero-cine-cue" aria-label="Bajar al manifiesto">
-      <span>El universo</span>
+    <a href="#eva-te-recibe" class="hero-cine-cue" aria-label="Eva te recibe">
+      <span>Eva te recibe</span>
       <span aria-hidden="true">↓</span>
     </a>
   </section>
 
   <!-- ============================================================
-       TEASER A — El género (una declaración, no el manifiesto entero)
+       02 · EVA TE RECIBE · papel · voz Eva
        ============================================================ -->
-  <section id="manifiesto" class="block-manifiesto">
-    <div class="section-header">
-      <p class="eyebrow">El género</p>
-      <h2 class="display-title">
-        <span class="gold">Novela negra</span>
-        <span class="light">malaguita</span>
-      </h2>
-      <div class="ornament-line"></div>
-    </div>
+  <section id="eva-te-recibe" class="screen screen-eva" data-surface="papel" data-voice="eva" aria-labelledby="eva-title-home">
+    <div class="eva-grid">
+      <figure class="eva-figure">
+        <img class="eva-home-portrait" src={evaPortrait} alt="Eva Hernández, periodista, con americana verde petróleo" width="640" height="800" loading="lazy" />
+        <video class="eva-video" controls preload="none" playsinline poster={evaPortrait} hidden>
+          <source src={welcomeVideo} type="video/mp4" />
+        </video>
+        <figcaption class="eva-caption">
+          <span>{eva?.data.eyebrow ?? 'Ficha de seguimiento · 05'}</span>
+          <span>{eva?.data.name ?? 'Eva Hernández'}</span>
+        </figcaption>
+      </figure>
 
-    <blockquote class="manifiesto-statement">
-      <p class="statement-text">
-        Aquí no llueve.<br />Aquí se suda.
-      </p>
-      <p class="statement-sub">
-        Crimen a 40 grados a la sombra. La oscuridad no viene de la falta
-        de luz, sino de la falta de escrúpulos.
-      </p>
-    </blockquote>
-
-    <p class="trazos-index" aria-label="Los cinco trazos del género">
-      {trazoNames.map((name, i) => (
-        <>
-          <span class="trazo-name">{name}</span>
-          {i < trazoNames.length - 1 && <span class="trazo-sep" aria-hidden="true">·</span>}
-        </>
-      ))}
-    </p>
-
-    <div class="center-cta">
-      <a href="/genero" class="section-cta-link">Los cinco trazos</a>
-    </div>
-  </section>
-
-  <!-- ============================================================
-       TEASER B — Los expedientes (uno destacado + contador)
-       ============================================================ -->
-  <section id="expedientes-block" class="block-expedientes">
-    <div class="section-header">
-      <p class="eyebrow">Casos condensados</p>
-      <h2 class="display-title">
-        <span class="gold">Los</span> <span class="light">expedientes</span>
-      </h2>
-      <div class="ornament-line"></div>
-    </div>
-
-    {featuredExpediente && (
-      <div class="exp-featured">
-        <ExpedienteCard expediente={featuredExpediente} />
+      <div class="eva-copy">
+        <p class="eyebrow eva-eyebrow">Tu anfitriona en el archivo</p>
+        <h2 id="eva-title-home" class="eva-title">
+          <span>Acabas de entrar</span>
+          <strong>en Boke Noir.</strong>
+        </h2>
+        <p class="eva-lead">
+          Me llamo Eva Hernández. Soy periodista y llevo años siguiendo el dinero de esta costa.
+          Alguien tenía que enseñarte por dónde se entra.
+        </p>
+        <blockquote class="eva-pacto">
+          <p>Sabes que es ficción.<br />El archivo no piensa admitirlo.</p>
+        </blockquote>
+        <div class="eva-text">
+          <p>
+            Boke Noir es un universo de novela negra ambientado en la Costa del Sol.
+            Sus novelas, sus personajes y sus organizaciones son ficticios.
+            Pero los lugares, los intereses y ciertas formas de hacer negocios te resultarán
+            sospechosamente familiares.
+          </p>
+          <p class="eva-choice">Puedes leerlo como una saga. También puedes seguir las pistas.</p>
+        </div>
+        <div class="eva-actions">
+          <button type="button" class="btn-solid" id="eva-play-welcome">Ver la presentación</button>
+          <a class="btn-line" href="/fichas/eva-hernandez">Conocer a Eva</a>
+          <a class="btn-line" href="/genero">Leer el manifiesto</a>
+        </div>
       </div>
-    )}
-
-    {remainingExpedientes > 0 && (
-      <p class="exp-more">
-        + {remainingExpedientes} caso{remainingExpedientes === 1 ? '' : 's'} más en el archivo
-      </p>
-    )}
-
-    <div class="center-cta">
-      <a href="/expedientes" class="section-cta-link">Abrir el archivo</a>
     </div>
   </section>
 
   <!-- ============================================================
-       TEASER C — Las filtraciones (tres covers pequeñas en fila)
+       03 · CÓMO SE LEE ESTE ARCHIVO · papel · core
        ============================================================ -->
-  <section id="filtraciones-block" class="block-novelas">
-    <div class="section-header">
+  <section id="como-se-lee" class="screen screen-help" data-surface="papel" aria-labelledby="help-title">
+    <div class="help-head">
+      <p class="eyebrow">Instrucciones de uso</p>
+      <h2 id="help-title" class="help-title">
+        <span>Cómo se lee</span> <strong>este archivo.</strong>
+      </h2>
+      <p class="help-intro">
+        Un nombre conduce a una ficha. Una ficha abre otro canal. Un expediente contradice una novela.
+        Todo está relacionado; empieza por donde quieras.
+      </p>
+    </div>
+
+    <ol class="help-sheet">
+      <li>
+        <a href="/expedientes">
+          <span class="help-num">01</span>
+          <span class="help-body">
+            <strong>Expedientes</strong>
+            <span>Diarios, dossieres y pruebas. El archivo interno, en orden cronológico.</span>
+          </span>
+          <span class="help-meta">{String(allExpedientes.length).padStart(2, '0')} casos · {openCases} abiertos</span>
+        </a>
+      </li>
+      <li>
+        <a href="/filtraciones">
+          <span class="help-num">02</span>
+          <span class="help-body">
+            <strong>Filtraciones</strong>
+            <span>Las novelas, presentadas como documentos que nunca debieron salir.</span>
+          </span>
+          <span class="help-meta">{String(allNovels.length).padStart(2, '0')} documentos</span>
+        </a>
+      </li>
+      <li>
+        <a href="/fichas">
+          <span class="help-num">03</span>
+          <span class="help-body">
+            <strong>Fichas</strong>
+            <span>Personas bajo seguimiento. Lo poco que se ha podido confirmar de cada una.</span>
+          </span>
+          <span class="help-meta">{String(allCharacters.length).padStart(2, '0')} sujetos</span>
+        </a>
+      </li>
+      <li>
+        <a href="/contramarea">
+          <span class="help-num">04</span>
+          <span class="help-body">
+            <strong>Canales</strong>
+            <span>Lo que los personajes publican por su cuenta: Contramarea y la serie de Abigaíl.</span>
+          </span>
+          <span class="help-meta">{String(allOrbitales.length).padStart(2, '0')} señales activas</span>
+        </a>
+      </li>
+    </ol>
+
+    <div class="help-foot">
+      <p class="help-levels">
+        <span class="help-levels-label">Niveles de acceso</span>
+        <span>Visitante</span><span class="sep">·</span>
+        <span>Iniciado</span><span class="sep">·</span>
+        <span>Cómplice</span><span class="sep">·</span>
+        <span>Cronista</span>
+      </p>
+      <button type="button" class="section-cta-link" data-about-open aria-haspopup="dialog" aria-controls="about-boke-noir">Detrás de Boke Noir</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       04 · LAS FILTRACIONES · noche · core
+       ============================================================ -->
+  <section id="filtraciones-home" class="screen screen-novels" data-surface="noche" aria-labelledby="novels-title">
+    <div class="section-header novels-head">
       <p class="eyebrow">Material filtrado</p>
-      <h2 class="display-title">
+      <h2 id="novels-title" class="display-title">
         <span class="gold">Las</span> <span class="light">filtraciones</span>
       </h2>
       <div class="ornament-line"></div>
     </div>
 
     <div class="filtraciones-row">
-      {allNovels.map(n => (
-        <a class="filtracion-mini" href={`/filtraciones/${n.id}`}>
+      {allNovels.map(novel => (
+        <a class="filtracion-mini" href={`/filtraciones/${novel.id}`}>
           <span class="mini-cover">
-            <img src={n.data.cover} alt={`Portada de ${n.data.title}`} loading="lazy" />
+            <img src={novel.data.cover} alt={`Portada de ${novel.data.title}`} loading="lazy" />
+            <span class={`mini-status status-${novel.data.status}`}>{novel.data.status === 'publicada' ? 'Publicada' : 'Próximamente'}</span>
           </span>
-          <span class="mini-caption">Filtración {n.data.order} · {n.data.year}</span>
-          <span class="mini-title">{n.data.title}</span>
+          <span class="mini-caption">Filtración {novel.data.order} · {novel.data.year}</span>
+          <span class="mini-title">{novel.data.title}</span>
         </a>
       ))}
     </div>
 
-    <div class="center-cta">
-      <a href="/filtraciones" class="section-cta-link">Ver todas</a>
-    </div>
+    {startingNovel && (
+      <div class="entry-strip">
+        <p class="entry-strip-label">Punto de entrada</p>
+        <blockquote class="entry-rule">«No aceptes trabajos en los que puedan matarte.»</blockquote>
+        <div class="entry-strip-actions">
+          <a class="btn-solid" href="/expedientes/diario-reglas-01">Leer la primera entrada</a>
+          <a class="btn-line" href={`/filtraciones/${startingNovel.id}`}>Examinar la novela</a>
+        </div>
+      </div>
+    )}
   </section>
 
   <!-- ============================================================
-       TEASER D — Las fichas (retratos en fila compacta)
+       05 · EL ÁLBUM · papel · core
        ============================================================ -->
-  <section id="fichas-block" class="block-personajes">
-    <div class="section-header">
-      <p class="eyebrow">Registro de seguimiento</p>
-      <h2 class="display-title">
-        <span class="gold">Las</span> <span class="light">fichas</span>
-      </h2>
-      <div class="ornament-line"></div>
+  <section id="album" class="screen screen-album" data-surface="papel" aria-labelledby="album-title">
+    <div class="album-head">
+      <div>
+        <p class="eyebrow">Material gráfico · Hoja de contactos</p>
+        <h2 id="album-title" class="album-title"><span>El</span> <strong>álbum.</strong></h2>
+      </div>
+      <p class="album-intro">
+        Lugares, décadas y sujetos que aparecen en más de un documento.
+        Nadie posó para estas fotos.
+      </p>
     </div>
 
-    <div class="fichas-row">
-      {allCharacters.map(c => (
-        <a class="ficha-mini" href={`/fichas/${c.id}`}>
-          <span class={`mini-portrait ${c.data.portraitMode === 'silhouette' ? 'silhouette' : ''}`}>
-            {c.data.portraitMode === 'silhouette' ? (
-              <svg viewBox="0 0 100 100" aria-hidden="true">
-                <rect x="46" y="8" width="8" height="14" fill="#d9a24e"/>
-                <rect x="40" y="12" width="20" height="6" fill="#d9a24e"/>
-                <ellipse cx="50" cy="26" rx="13" ry="3.5" fill="#e6b96b"/>
-                <path d="M 42 28 L 38 36 L 62 36 L 58 28 Z" fill="#8a6a3a"/>
-                <path d="M 38 36 Q 30 52, 32 72 L 68 72 Q 70 52, 62 36 Z" fill="#d9a24e"/>
-                <ellipse cx="50" cy="50" rx="13" ry="2" fill="#5c1722" opacity="0.6"/>
-                <ellipse cx="50" cy="74" rx="22" ry="3" fill="#e6b96b"/>
-                <rect x="28" y="74" width="44" height="6" fill="#8a6a3a"/>
-                <ellipse cx="50" cy="80" rx="22" ry="3" fill="#5c1722"/>
-              </svg>
-            ) : (
-              <img
-                src={c.data.portrait}
-                alt={c.data.name}
-                loading="lazy"
-                style={c.data.portraitPosition ? `object-position: ${c.data.portraitPosition}` : undefined}
-              />
-            )}
-          </span>
-          <span class="mini-name">{c.data.name}</span>
-        </a>
+    <ul class="contact-sheet">
+      {album.map((shot, i) => (
+        <li>
+          <a href={shot.href}>
+            <span class="shot-frame">
+              <img src={shot.src} alt={`${shot.label} — ${shot.sub}`} loading="lazy" decoding="async" />
+            </span>
+            <span class="shot-caption">
+              <span class="shot-idx">{String(i + 1).padStart(2, '0')}</span>
+              <span class="shot-label">{shot.label}</span>
+              <span class="shot-sub">{shot.sub}</span>
+            </span>
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
 
-    <div class="center-cta">
-      <a href="/fichas" class="section-cta-link">Abrir el registro</a>
+    <div class="album-foot">
+      <a class="section-cta-link" href="/abigail">Ver la serie de Abigaíl</a>
+      <a class="section-cta-link" href="/expedientes">Abrir los expedientes</a>
     </div>
   </section>
 
   <!-- ============================================================
-       TEASER E — Contacto
+       06 · EMISIONES · noche · voz Eva
        ============================================================ -->
-  <section id="contacto-block" class="block-contacto">
+  <section id="emisiones" class="screen screen-tv" data-surface="noche" data-voice="eva" aria-labelledby="tv-title">
+    <div class="tv-grid">
+      <div class="tv-screen">
+        <video id="tv-player" controls preload="none" playsinline poster={emisionPoster}>
+          <source src={emisiones[0].src} type="video/mp4" />
+        </video>
+        <p class="tv-now" aria-live="polite">
+          <span class="tv-now-code" id="tv-now-code">{emisiones[0].code}</span>
+          <span id="tv-now-title">{emisiones[0].title}</span>
+        </p>
+      </div>
+
+      <div class="tv-side">
+        <p class="eyebrow tv-eyebrow">Vídeos disponibles</p>
+        <h2 id="tv-title" class="tv-title"><span>Emisiones</span><strong>en el archivo.</strong></h2>
+
+        <ul class="tv-list" aria-label="La mirada de Eva">
+          {emisiones.map((e, i) => (
+            <li>
+              <button type="button" class="tv-item" data-src={e.src} data-code={e.code} data-title={e.title} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span class="tv-item-code">{e.code}</span>
+                <span class="tv-item-title">{e.title}</span>
+                <span class="tv-item-note">{e.note}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        {contramarea && (
+          <div class="tv-contramarea">
+            <p class="tv-contramarea-head">
+              <span>{contramarea.data.title}</span>
+              <span>{contramarea.data.handle}</span>
+            </p>
+            <ul>
+              {contramarea.data.entregas.map(entrega => (
+                <li>
+                  <span class="tv-entrega-code">{entrega.code}</span>
+                  <span class="tv-entrega-title">{entrega.title}</span>
+                  <span class={`tv-entrega-status is-${(entrega.status ?? '').toLowerCase()}`}>{entrega.status}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="tv-actions">
+          <a class="btn-line" href="/filtraciones/la-mirada-de-eva">La mirada de Eva</a>
+          <a class="btn-line" href="/contramarea">Entra en Contramarea</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       07 · CIERRE · noche · core
+       ============================================================ -->
+  <section id="contacto-block" class="screen screen-close" data-surface="noche">
     <div class="section-header">
-      <p class="eyebrow">Entra en la red</p>
+      <p class="eyebrow">Nivel de acceso</p>
       <h2 class="display-title">
-        <span class="gold">Sigue</span> <span class="light">la pista</span>
+        <span class="light">Ya sabes demasiado</span><br />
+        <span class="gold">para ser visitante.</span>
       </h2>
       <div class="ornament-line"></div>
     </div>
 
     <div class="contacto-text-wrap">
       <p class="contacto-text">
-        Lo que sabes ya no se puede devolver. Si quieres seguir la pista
-        —más material, más filtraciones, más nombres— la conversación pasa
-        por <em>Instagram</em>.
+        Puedes cerrar el archivo y fingir que no has visto nada.<br />
+        O puedes volver cuando aparezca la próxima filtración.
       </p>
-      <a class="contacto-cta" href="/contacto">
-        Hazte cómplice
-      </a>
+      <div class="complicity-actions">
+        <a class="contacto-cta" href="https://www.instagram.com/urielmonteroseijas/" target="_blank" rel="noopener">
+          Seguir la investigación
+        </a>
+        <a class="hypothesis-cta" href="/contacto">Dejar una hipótesis</a>
+      </div>
     </div>
   </section>
 </Layout>
 
+<script>
+  // 02 · Eva: sustituir el retrato por el vídeo de bienvenida.
+  const playBtn = document.getElementById('eva-play-welcome');
+  const evaVideo = document.querySelector<HTMLVideoElement>('#eva-te-recibe .eva-video');
+  const evaImg = document.querySelector<HTMLImageElement>('#eva-te-recibe .eva-home-portrait');
+  playBtn?.addEventListener('click', () => {
+    if (!evaVideo) return;
+    if (evaImg) evaImg.hidden = true;
+    evaVideo.hidden = false;
+    evaVideo.play().catch(() => {});
+    playBtn.textContent = 'Reproduciendo…';
+    playBtn.setAttribute('disabled', 'true');
+  });
+  evaVideo?.addEventListener('ended', () => {
+    playBtn?.removeAttribute('disabled');
+    if (playBtn) playBtn.textContent = 'Volver a ver';
+  });
+
+  // 06 · Emisiones: cambiar la fuente del reproductor.
+  const player = document.getElementById('tv-player') as HTMLVideoElement | null;
+  const nowCode = document.getElementById('tv-now-code');
+  const nowTitle = document.getElementById('tv-now-title');
+  const items = Array.from(document.querySelectorAll<HTMLButtonElement>('.tv-item'));
+  items.forEach(item => {
+    item.addEventListener('click', () => {
+      if (!player) return;
+      const src = item.dataset.src ?? '';
+      const source = player.querySelector('source');
+      if (source) source.setAttribute('src', src);
+      player.load();
+      player.play().catch(() => {});
+      if (nowCode) nowCode.textContent = item.dataset.code ?? '';
+      if (nowTitle) nowTitle.textContent = item.dataset.title ?? '';
+      items.forEach(i => i.setAttribute('aria-pressed', i === item ? 'true' : 'false'));
+    });
+  });
+</script>
+
 <style>
   /* =====================================================
-     HERO CINEMATOGRÁFICO
+     PANTALLAS — cada una ocupa un viewport (scroll snap).
+     La superficie (noche/papel) y la voz (core/eva) las
+     declaran los atributos data-* y las resuelve tokens.css.
+     ===================================================== */
+  :global(body) { padding-top: var(--nav-height); }
+  :global(html) {
+    scroll-behavior: auto;
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: var(--nav-height);
+  }
+  .hero-cine,
+  .screen {
+    width: 100%;
+    height: var(--slide-height);
+    min-height: var(--slide-height);
+    max-height: var(--slide-height);
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .screen {
+    padding: clamp(1.5rem, 4vh, 3.5rem) 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    align-items: center;
+    gap: clamp(1rem, 2.5vh, 2rem);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html) { scroll-snap-type: none; }
+  }
+  :global(footer) { scroll-snap-align: start; }
+
+  /* Botones compartidos: se recolorean solos por superficie y voz. */
+  .btn-solid,
+  .btn-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.9rem 1.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+  .btn-solid { background: var(--green); border-color: var(--green); color: var(--bg-deep); }
+  .btn-solid:hover { background: var(--green-soft); border-color: var(--green-soft); }
+  .btn-solid:disabled { opacity: 0.6; cursor: default; }
+  .btn-line { background: transparent; border-color: var(--gold-line); color: var(--gold); }
+  .btn-line:hover { border-color: var(--gold); color: var(--gold-soft); }
+  .btn-line::after { content: '→'; letter-spacing: 0; }
+
+  /* =====================================================
+     01 · HERO CINEMATOGRÁFICO
      ===================================================== */
   .hero-cine {
     position: relative;
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100svh;
     display: flex;
     align-items: center;
-    overflow: hidden;
     isolation: isolate;
   }
   .hero-cine-bg { position: absolute; inset: 0; z-index: -2; }
@@ -257,7 +481,6 @@ const trazoNames = [
     object-fit: cover;
     object-position: center;
   }
-  /* Scrim: funde el lado izquierdo a negro para el texto + base oscura */
   .hero-cine-scrim {
     position: absolute;
     inset: 0;
@@ -270,7 +493,6 @@ const trazoNames = [
         rgba(10, 8, 7, 0.45) 100%),
       linear-gradient(0deg, var(--bg-deep) 0%, rgba(10, 8, 7, 0) 38%);
   }
-  /* Humo verde esmeralda animado (sin vídeo) */
   .hero-cine-smoke {
     position: absolute;
     inset: 0;
@@ -279,11 +501,7 @@ const trazoNames = [
     mix-blend-mode: screen;
     opacity: 0.55;
   }
-  .hero-cine-smoke .smoke {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(60px);
-  }
+  .hero-cine-smoke .smoke { position: absolute; border-radius: 50%; filter: blur(60px); }
   .smoke-1 {
     width: 48vw; height: 48vw; left: 40%; top: 18%;
     background: radial-gradient(circle, rgba(42, 133, 103, 0.55), transparent 65%);
@@ -314,7 +532,6 @@ const trazoNames = [
   @media (prefers-reduced-motion: reduce) {
     .hero-cine-smoke .smoke { animation: none; }
   }
-
   .hero-cine-content {
     position: relative;
     width: 100%;
@@ -372,19 +589,16 @@ const trazoNames = [
     text-decoration: none;
     border-radius: 2px;
     border: 1px solid transparent;
+    cursor: pointer;
     transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
   }
-  .hero-cine-btn-primary {
-    background: var(--green);
-    color: var(--bg-deep);
-    border-color: var(--green);
-  }
+  .hero-cine-btn-primary { background: var(--green); color: var(--bg-deep); border-color: var(--green); }
   .hero-cine-btn-primary:hover {
     background: var(--green-soft);
     border-color: var(--green-soft);
     box-shadow: 0 0 28px rgba(42, 133, 103, 0.45);
   }
-  .hero-cine-btn-primary::after { content: '→'; }
+  .hero-cine-btn-primary::after { content: '↓'; }
   .hero-cine-btn-ghost {
     background: rgba(10, 8, 7, 0.4);
     color: var(--gold);
@@ -408,9 +622,13 @@ const trazoNames = [
     text-transform: uppercase;
     text-decoration: none;
     animation: float 2.4s ease-in-out infinite;
+    z-index: 6;
   }
   .hero-cine-cue:hover { color: var(--green-soft); }
-
+  @keyframes float {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(0.4rem); }
+  }
   @media (max-width: 600px) {
     .hero-cine-title .bn-gold,
     .hero-cine-title .bn-light { display: block; }
@@ -418,138 +636,201 @@ const trazoNames = [
     .hero-cine-content { padding-top: 6rem; }
   }
 
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(0.4rem); }
-  }
-
   /* =====================================================
-     BLOQUES TEASER — cada uno cabe en un viewport.
-     La home es la tabla de contenidos del archivo, no el
-     catálogo: cada sección muestra UNA probada y una puerta.
-     El catálogo completo vive en /genero /expedientes
-     /filtraciones /fichas.
+     02 · EVA TE RECIBE
      ===================================================== */
-  .block-manifiesto,
-  .block-expedientes,
-  .block-novelas,
-  .block-personajes,
-  .block-contacto {
-    padding-top: clamp(5rem, 9vh, 7rem);
-    padding-bottom: clamp(3rem, 6vh, 5rem);
-    padding-inline: 2rem;
-
-    /* Centrado vertical dentro del viewport (min-height abajo).
-       `safe center`: si el contenido excede en pantallas bajas,
-       cae a start y no se corta tras el navbar. */
-    display: flex;
-    flex-direction: column;
-    justify-content: safe center;
+  .eva-grid {
+    width: min(100%, 72rem);
+    display: grid;
+    grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr);
     align-items: center;
-    gap: clamp(1.25rem, 2.5vh, 2.5rem);
+    gap: clamp(2rem, 5vw, 5rem);
   }
-
-  /* =====================================================
-     SCROLL SNAP — paginación por sección.
-     En `body` (no `html`): tokens.css pone overflow-x:hidden
-     en body y eso lo convierte en el scroll container real.
-     `scroll-behavior: auto` porque smooth + snap se pelean
-     (la animación smooth se cancela con cualquier input y el
-     snap rebota al origen).
-     ===================================================== */
-  :global(body) {
-    scroll-snap-type: y proximity;
-    scroll-padding-top: 5rem;
-  }
-  :global(html) {
-    scroll-behavior: auto;
-  }
-
-  .hero-cine,
-  .block-manifiesto,
-  .block-expedientes,
-  .block-novelas,
-  .block-personajes,
-  .block-contacto {
-    min-height: 100vh;
-    scroll-snap-align: start;
-    scroll-snap-stop: normal;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :global(body) {
-      scroll-snap-type: none;
-    }
-  }
-
-  .center-cta {
-    text-align: center;
-  }
-
-  /* =====================================================
-     TEASER A — Manifiesto: una declaración
-     ===================================================== */
-  .manifiesto-statement {
-    margin: 0;
-    max-width: 46rem;
-    text-align: center;
-  }
-  .statement-text {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 600;
-    font-size: clamp(2.25rem, 6vw, 4.25rem);
-    line-height: 1.1;
-    letter-spacing: -0.015em;
-    color: var(--text-main);
-    margin: 0 0 1.5rem;
-    font-variation-settings: 'opsz' 144, 'SOFT' 60;
-  }
-  .statement-sub {
-    font-family: var(--font-body);
-    font-size: clamp(0.95rem, 1.6vw, 1.1rem);
-    line-height: 1.6;
-    color: var(--text-muted);
-    max-width: 32rem;
-    margin: 0 auto;
-  }
-
-  .trazos-index {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75rem;
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-  }
-  .trazo-name { color: var(--gold); }
-  .trazo-sep { color: var(--text-faint); }
-
-  /* =====================================================
-     TEASER B — Expedientes: uno destacado
-     ===================================================== */
-  .exp-featured {
+  .eva-figure { margin: 0; position: relative; }
+  .eva-home-portrait,
+  .eva-video {
+    display: block;
     width: 100%;
-    max-width: 28rem;
+    max-height: calc(var(--slide-height) - 9rem);
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center 20%;
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-card);
   }
-  .exp-more {
-    margin: 0;
+  .eva-video { aspect-ratio: auto; height: auto; }
+  .eva-video[hidden],
+  .eva-home-portrait[hidden] { display: none; }
+  .eva-caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.75rem;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.22em;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--text-faint);
   }
+  .eva-caption span:last-child { color: var(--gold); }
+  .eva-eyebrow { margin-bottom: 1rem; }
+  .eva-title {
+    margin: 0 0 1.25rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.3rem, 4.6vw, 4.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    font-variation-settings: 'opsz' 144, 'SOFT' 40;
+  }
+  .eva-title span,
+  .eva-title strong { display: block; }
+  .eva-title span { color: var(--text-main); font-weight: 650; }
+  .eva-title strong { color: var(--gold); font-weight: 700; }
+  .eva-lead {
+    margin: 0 0 1.25rem;
+    max-width: 34rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    line-height: 1.45;
+    color: var(--green);
+  }
+  .eva-pacto {
+    margin: 0 0 1.25rem;
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--gold);
+  }
+  .eva-pacto p {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.15rem, 2vw, 1.6rem);
+    line-height: 1.25;
+    color: var(--text-main);
+  }
+  .eva-text { max-width: 36rem; }
+  .eva-text p {
+    margin: 0;
+    font-size: clamp(0.92rem, 1.2vw, 1.02rem);
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+  .eva-text .eva-choice {
+    margin-top: 0.75rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--text-main);
+  }
+  .eva-actions { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 1.75rem; }
+
+  @media (max-width: 800px) {
+    .eva-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    .eva-home-portrait, .eva-video { max-height: 46vh; aspect-ratio: 4 / 3; }
+  }
 
   /* =====================================================
-     TEASER C — Filtraciones: tres covers mini en fila
+     03 · CÓMO SE LEE ESTE ARCHIVO
      ===================================================== */
+  .help-head { width: min(100%, 60rem); text-align: center; }
+  .help-head .eyebrow {
+    display: flex; align-items: center; justify-content: center; gap: 1.25rem; white-space: nowrap;
+  }
+  .help-head .eyebrow::before,
+  .help-head .eyebrow::after {
+    content: ''; width: clamp(2.5rem, 6vw, 5rem); height: 1px;
+    background: linear-gradient(90deg, transparent, var(--blood-soft));
+  }
+  .help-head .eyebrow::after { transform: scaleX(-1); }
+  .help-title {
+    margin: 0 0 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4.5vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    font-variation-settings: 'opsz' 144, 'SOFT' 40;
+  }
+  .help-title span { color: var(--text-main); font-weight: 650; }
+  .help-title strong { color: var(--gold); font-style: italic; font-weight: 600; }
+  .help-intro { margin: 0 auto; max-width: 38rem; color: var(--text-muted); line-height: 1.65; font-size: 0.98rem; }
+
+  .help-sheet {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: min(100%, 60rem);
+    border-top: 1px solid var(--gold-line);
+  }
+  .help-sheet li { border-bottom: 1px solid var(--gold-line); }
+  .help-sheet a {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1rem 0.5rem;
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.2s ease, padding-left 0.2s ease;
+  }
+  .help-sheet a:hover { background: var(--bg-surface); padding-left: 1rem; }
+  .help-num {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    color: var(--blood-soft);
+    letter-spacing: 0.1em;
+  }
+  .help-body { display: flex; flex-direction: column; gap: 0.2rem; }
+  .help-body strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1.15;
+  }
+  .help-body span { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+  .help-meta {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+  .help-foot {
+    width: min(100%, 60rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .help-foot .section-cta-link { margin-top: 0; background: none; border-top: 0; border-left: 0; border-right: 0; cursor: pointer; }
+  .help-levels {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .help-levels-label { color: var(--blood-soft); margin-right: 0.5rem; }
+  .help-levels .sep { color: var(--text-faint); }
+
+  @media (max-width: 700px) {
+    .help-sheet a { grid-template-columns: 2.5rem minmax(0, 1fr); }
+    .help-meta { grid-column: 2; }
+    .help-levels { flex-wrap: wrap; }
+  }
+
+  /* =====================================================
+     04 · LAS FILTRACIONES
+     ===================================================== */
+  .novels-head { margin-bottom: 0; }
   .filtraciones-row {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 11rem));
+    grid-template-columns: repeat(3, minmax(0, 12rem));
     gap: clamp(1.25rem, 3vw, 2.5rem);
     justify-content: center;
     width: 100%;
@@ -557,31 +838,43 @@ const trazoNames = [
   .filtracion-mini {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.55rem;
     text-decoration: none;
     color: inherit;
     text-align: center;
     transition: transform 0.35s ease;
   }
   .filtracion-mini:hover { transform: translateY(-4px); }
-
   .mini-cover {
+    position: relative;
     display: block;
     border-radius: 3px;
     overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    box-shadow: var(--shadow-card);
     filter: grayscale(0.5) contrast(1.05);
     transition: filter 0.4s ease, box-shadow 0.35s ease;
     line-height: 0;
   }
   .filtracion-mini:hover .mini-cover {
     filter: grayscale(0);
-    box-shadow:
-      0 14px 38px rgba(0, 0, 0, 0.7),
-      0 0 24px rgba(217, 162, 78, 0.18);
+    box-shadow: var(--shadow-card), 0 0 24px rgba(217, 162, 78, 0.18);
   }
-  .mini-cover img { width: 100%; height: auto; display: block; }
-
+  .mini-cover img { width: 100%; height: auto; display: block; max-height: min(40svh, 20rem); object-fit: cover; }
+  .mini-status {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    padding: 0.22rem 0.5rem;
+    border-radius: 2px;
+    background: rgba(10, 8, 7, 0.8);
+    line-height: 1.4;
+  }
+  .status-publicada { color: var(--green-soft); border: 1px solid var(--green-line); }
+  .status-proximamente { color: var(--gold); border: 1px solid var(--gold-line); }
   .mini-caption {
     font-family: var(--font-mono);
     font-size: 0.58rem;
@@ -592,101 +885,214 @@ const trazoNames = [
   .mini-title {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 0.98rem;
+    font-size: 1rem;
     line-height: 1.2;
     color: var(--gold);
   }
-
+  .entry-strip {
+    width: min(100%, 52rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 1.5rem;
+    padding: 0.9rem 1.5rem;
+    border: 1px solid var(--gold-line);
+    background: rgba(21, 17, 15, 0.6);
+    text-align: center;
+  }
+  .entry-strip-label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+  .entry-rule {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    color: var(--text-main);
+  }
+  .entry-strip-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; flex-basis: 100%; }
   @media (max-width: 560px) {
-    .filtraciones-row {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.9rem;
-    }
+    .filtraciones-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
     .mini-title { font-size: 0.8rem; }
   }
 
   /* =====================================================
-     TEASER D — Fichas: retratos compactos en fila
+     05 · EL ÁLBUM (hoja de contactos)
      ===================================================== */
-  .fichas-row {
+  .album-head {
+    width: min(100%, 68rem);
     display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 2rem;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: clamp(1.25rem, 3vw, 2.5rem);
-    width: 100%;
   }
-  .ficha-mini {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.7rem;
-    text-decoration: none;
-    color: inherit;
-    transition: transform 0.3s ease;
-  }
-  .ficha-mini:hover { transform: translateY(-3px); }
-
-  .mini-portrait {
-    width: clamp(5rem, 9vw, 6.5rem);
-    height: clamp(5rem, 9vw, 6.5rem);
-    border-radius: 50%;
-    overflow: hidden;
-    background: linear-gradient(135deg, var(--bg-elevated), var(--bg-surface));
-    border: 1px solid var(--gold-line);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
-    filter: grayscale(1) contrast(1.05);
-    transition: filter 0.4s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-  }
-  .ficha-mini:hover .mini-portrait {
-    filter: grayscale(0);
-    border-color: var(--gold);
-    box-shadow:
-      0 8px 24px rgba(0, 0, 0, 0.6),
-      0 0 20px rgba(217, 162, 78, 0.2);
-  }
-  .mini-portrait img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .mini-portrait.silhouette {
-    background: radial-gradient(circle at 50% 30%, rgba(217, 162, 78, 0.12), var(--bg-deep) 70%);
-    filter: none;
-  }
-  .ficha-mini:hover .mini-portrait.silhouette { filter: none; }
-  .mini-portrait svg {
-    width: 68%;
-    height: 68%;
-    position: relative;
-    z-index: 1;
-  }
-
-  .mini-name {
+  .album-head .eyebrow { margin-bottom: 0.6rem; }
+  .album-title {
+    margin: 0;
     font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 0.88rem;
-    color: var(--text-muted);
-    transition: color 0.3s ease;
-    text-align: center;
-    max-width: 8rem;
-    line-height: 1.2;
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 144, 'SOFT' 40;
   }
-  .ficha-mini:hover .mini-name { color: var(--gold); }
+  .album-title span { color: var(--text-main); font-weight: 650; }
+  .album-title strong { color: var(--gold); font-style: italic; font-weight: 600; }
+  .album-intro { margin: 0; max-width: 26rem; font-size: 0.92rem; line-height: 1.6; color: var(--text-muted); text-align: right; }
+
+  .contact-sheet {
+    list-style: none;
+    margin: 0;
+    padding: 1rem;
+    width: min(100%, 68rem);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--gold-line);
+  }
+  .contact-sheet a { display: block; color: inherit; text-decoration: none; }
+  .shot-frame {
+    display: block;
+    aspect-ratio: 4 / 3;
+    max-height: 24svh;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border: 1px solid var(--gold-line);
+    filter: grayscale(0.9) contrast(1.05) sepia(0.15);
+    transition: filter 0.4s ease;
+  }
+  .contact-sheet a:hover .shot-frame { filter: none; }
+  .shot-frame img { width: 100%; height: 100%; object-fit: cover; }
+  .shot-caption {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.5rem;
+    margin-top: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+  .shot-idx { color: var(--blood-soft); grid-row: span 2; }
+  .shot-label { color: var(--text-main); }
+  .shot-sub { color: var(--text-faint); }
+  .album-foot { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; }
+  .album-foot .section-cta-link { margin-top: 0; }
+
+  @media (max-width: 800px) {
+    .contact-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .album-intro { text-align: left; }
+  }
 
   /* =====================================================
-     TEASER E — Contacto
+     06 · EMISIONES
      ===================================================== */
-  .contacto-text-wrap {
-    max-width: var(--max-line);
-    margin: 0 auto;
-    text-align: center;
+  .tv-grid {
+    width: min(100%, 76rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.85fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: center;
   }
+  .tv-screen { position: relative; }
+  .tv-screen video {
+    display: block;
+    width: 100%;
+    max-height: calc(var(--slide-height) - 8rem);
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border: 1px solid var(--gold-line);
+    box-shadow: var(--shadow-card), 0 0 60px rgba(184, 154, 208, 0.12);
+  }
+  .tv-now {
+    margin: 0.75rem 0 0;
+    display: flex;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .tv-now-code { color: var(--gold); }
+  .tv-eyebrow { margin-bottom: 0.75rem; }
+  .tv-title {
+    margin: 0 0 1.25rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.8vw, 3.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 144, 'SOFT' 40;
+  }
+  .tv-title span, .tv-title strong { display: block; }
+  .tv-title span { color: var(--text-main); font-weight: 650; }
+  .tv-title strong { color: var(--gold); font-weight: 700; }
+  .tv-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--gold-line); }
+  .tv-item {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.15rem 0.75rem;
+    padding: 0.7rem 0.4rem;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--gold-line);
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .tv-item:hover, .tv-item[aria-pressed='true'] { background: var(--bg-surface); }
+  .tv-item-code { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.16em; color: var(--blood-soft); grid-row: span 2; }
+  .tv-item-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--text-main); line-height: 1.2; }
+  .tv-item[aria-pressed='true'] .tv-item-title { color: var(--gold); }
+  .tv-item-note { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-faint); }
+  .tv-contramarea { margin-top: 1.25rem; }
+  .tv-contramarea-head {
+    margin: 0 0 0.4rem;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .tv-contramarea-head span:last-child { color: var(--text-faint); }
+  .tv-contramarea ul { list-style: none; margin: 0; padding: 0; }
+  .tv-contramarea li {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding: 0.35rem 0.4rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .tv-entrega-code { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.16em; color: var(--blood-soft); }
+  .tv-entrega-status { font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-faint); }
+  .tv-entrega-status.is-emitido { color: var(--green-soft); }
+  .tv-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+
+  @media (max-width: 860px) {
+    .tv-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+    .tv-screen video { max-height: 40vh; }
+    .tv-contramarea { display: none; }
+  }
+
+  /* =====================================================
+     07 · CIERRE
+     ===================================================== */
+  .contacto-text-wrap { max-width: var(--max-line); margin: 0 auto; text-align: center; }
   .contacto-text {
     font-family: var(--font-display);
     font-style: italic;
@@ -695,7 +1101,7 @@ const trazoNames = [
     color: var(--text-muted);
     margin: 0 0 2.5rem;
   }
-  .contacto-text :global(em) { color: var(--green); font-style: italic; }
+  .complicity-actions { display: flex; align-items: center; justify-content: center; gap: 1.25rem; flex-wrap: wrap; }
   .contacto-cta {
     display: inline-flex;
     align-items: center;
@@ -713,9 +1119,58 @@ const trazoNames = [
     text-transform: uppercase;
     transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
   }
-  .contacto-cta:hover {
-    background: var(--green);
-    color: var(--bg-deep);
-    box-shadow: 0 0 24px rgba(42, 133, 103, 0.4);
+  .contacto-cta:hover { background: var(--green); color: var(--bg-deep); box-shadow: 0 0 24px rgba(42, 133, 103, 0.4); }
+  .hypothesis-cta {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--gold-line);
+    color: var(--gold);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .hypothesis-cta:hover { color: var(--gold-soft); border-color: var(--gold); }
+
+  /* =====================================================
+     Portátiles bajos: mismo contenido, menos ritmo.
+     ===================================================== */
+  @media (max-height: 800px) and (min-width: 801px) {
+    .hero-cine-content { padding-top: 3rem; padding-bottom: 2rem; }
+    .hero-cine-title { font-size: clamp(3.5rem, 8vw, 5.5rem); }
+    .hero-cine-sub { margin-block: 1.1rem 1.5rem; }
+    .screen { padding-block: 1.25rem; gap: 0.9rem; }
+    .eva-title { font-size: 2.9rem; margin-bottom: 0.75rem; }
+    .eva-lead { margin-bottom: 0.75rem; }
+    .eva-pacto { margin-bottom: 0.75rem; }
+    .eva-text p { font-size: 0.88rem; line-height: 1.5; }
+    .eva-actions { margin-top: 1rem; }
+    .help-title { font-size: 2.8rem; margin-bottom: 0.5rem; }
+    .help-intro { font-size: 0.88rem; }
+    .help-sheet a { padding-block: 0.6rem; }
+    .help-body span { font-size: 0.82rem; }
+    .mini-cover img { max-height: 26svh; }
+    .novels-head .display-title { font-size: 2.4rem; margin-bottom: 0.75rem; }
+    .novels-head .eyebrow { margin-bottom: 0.75rem; }
+    .entry-strip { padding-block: 0.6rem; }
+    .shot-frame { max-height: 20svh; }
+    .tv-title { font-size: 2.4rem; }
+    .tv-item { padding-block: 0.45rem; }
+    .contacto-text { margin-bottom: 1.5rem; }
+  }
+
+  /* Pantallas estrechas: cada bloque conserva al menos un viewport
+     pero crece si la lectura lo exige. */
+  @media (max-width: 800px) {
+    :global(html) { scroll-snap-type: y proximity; }
+    .hero-cine,
+    .screen {
+      height: auto;
+      max-height: none;
+      min-height: var(--slide-height);
+      overflow: visible;
+      scroll-snap-stop: normal;
+    }
+    .screen { padding-block: 5rem 3rem; justify-content: flex-start; }
   }
 </style>

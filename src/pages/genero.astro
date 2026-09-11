@@ -150,16 +150,27 @@ const declaraciones: readonly Declaracion[] = [
 </Layout>
 
 <style>
-  main { padding-top: 5rem; }
+  main { padding: 0; }
+  :global(body) { padding-top: var(--nav-height); }
+  :global(html) {
+    scroll-behavior: auto;
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: var(--nav-height);
+  }
 
   /* HERO */
   .hero {
-    min-height: 100vh;
+    height: var(--slide-height);
+    min-height: var(--slide-height);
+    max-height: var(--slide-height);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 6rem 2rem 4rem;
+    padding: clamp(2rem, 6vh, 4rem) 2rem;
     position: relative;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 
   .hero-content {
@@ -229,11 +240,17 @@ const declaraciones: readonly Declaracion[] = [
   .manifiesto-section {
     max-width: var(--max-content);
     margin: 0 auto;
-    padding: var(--rhythm) 0;
+    height: var(--slide-height);
+    min-height: var(--slide-height);
+    padding: clamp(2rem, 7vh, 5rem) 0;
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
+    align-content: center;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 
   .manifiesto-section + .manifiesto-section {
@@ -242,7 +259,7 @@ const declaraciones: readonly Declaracion[] = [
 
   .manifiesto-number {
     position: absolute;
-    top: var(--rhythm);
+    top: clamp(2rem, 7vh, 5rem);
     left: -3rem;
     font-family: var(--font-display);
     font-weight: 800;
@@ -325,7 +342,7 @@ const declaraciones: readonly Declaracion[] = [
 
   /* DECLARACIONES */
   .declaraciones {
-    padding: var(--rhythm) 2rem;
+    padding: 0 2rem;
     max-width: 70rem;
     margin: 0 auto;
     position: relative;
@@ -336,12 +353,20 @@ const declaraciones: readonly Declaracion[] = [
     margin: 0;
     padding: 0;
     display: grid;
-    gap: clamp(4rem, 9vh, 7rem);
+    gap: 0;
   }
 
   .declaracion {
     position: relative;
-    padding: 1rem 0;
+    height: var(--slide-height);
+    min-height: var(--slide-height);
+    padding: clamp(2rem, 8vh, 6rem) 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 
   .declaracion::before {
@@ -404,6 +429,28 @@ const declaraciones: readonly Declaracion[] = [
     align-items: center;
     justify-content: center;
     gap: 1.5rem;
+  }
+
+  @media (max-width: 900px) {
+    :global(html) { scroll-snap-type: y proximity; }
+    .hero,
+    .manifiesto-section,
+    .declaracion {
+      height: auto;
+      max-height: none;
+      min-height: var(--slide-height);
+      overflow: visible;
+      scroll-snap-stop: normal;
+    }
+  }
+
+  @media (max-height: 760px) and (min-width: 901px) {
+    .hero-title { font-size: 5.5rem; }
+    .hero-subtitle { margin-bottom: 1.5rem; }
+    .manifiesto-section { gap: 1rem; }
+    .manifiesto-title { font-size: 3rem; }
+    .manifiesto-body { font-size: 0.95rem; line-height: 1.55; }
+    .declaracion-texto { font-size: 2.6rem; }
   }
 
   .declaraciones-cierre .line {

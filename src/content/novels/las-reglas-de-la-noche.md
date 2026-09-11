@@ -9,6 +9,11 @@ protagonists:
   - el-detective
   - abigail-perez
 order: 1
+ficha:
+  idioma: 'Español'
+  formatos:
+    - 'Ebook'
+    - 'Tapa blanda'
 spoilerNote: |
   Sinopsis PROVISIONAL — el autor debe validar / reescribir antes de publicar.
   Estructura canónica: cada capítulo abre con un epígrafe-regla numerado.

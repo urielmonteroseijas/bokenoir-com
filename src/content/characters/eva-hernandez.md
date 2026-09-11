@@ -2,9 +2,11 @@
 name: 'Eva Hernández'
 eyebrow: 'Ficha de seguimiento · 05'
 tag: 'Periodista independiente. Sin redacción que la frene.'
-portrait: '/images/characters/eva-redacted.svg'
+portrait: '/images/characters/eva-hernandez.jpg'
 portraitMode: 'image'
-novels: []
+portraitPosition: 'center 20%'
+novels:
+  - la-sota-de-corazones
 chips:
   - 'Periodismo de investigación'
   - 'Costa del Sol'

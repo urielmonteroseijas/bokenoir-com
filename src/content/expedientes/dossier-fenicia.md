@@ -11,8 +11,8 @@ relatedFichas:
   - ray-salazar
   - natalia-clemente
 order: 2
-year: 1960
-decade: 'Años 60 - Actualidad'
+year: 2026
+decade: 'Dossier transversal · 1960 – 2026'
 ---
 
 > ▢ **REGISTRO DE HECHOS CONDENSADOS.** Este expediente recopila las anotaciones de seguimiento cronológico de la firma **Canaan Investments** y la familia Salazar. La información está clasificada por décadas, correspondiendo al trasfondo investigado en la novela *La Pequeña Fenicia*.

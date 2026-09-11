@@ -44,3 +44,6 @@ desktop.ini
 .cache/
 .parcel-cache/
 .turbo/
+
+.vercel
+.env*

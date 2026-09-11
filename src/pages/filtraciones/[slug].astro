@@ -61,6 +61,7 @@ function getYouTubeEmbedUrl(url: string | null | undefined): string | null {
 ---
 
 <Layout title={`${data.title} — Filtración · Boke Noir`} description={description}>
+  <div class="detail-slide detail-intro">
   <!-- BREADCRUMB -->
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="/">Inicio</a>
@@ -125,6 +126,19 @@ function getYouTubeEmbedUrl(url: string | null | undefined): string | null {
           </button>
         )}
 
+        <a
+          class="hero-cta hero-cta-comic"
+          href={`/filtraciones/${novel.id}/comic`}
+        >
+          Novela Gráfica / Cómic
+        </a>
+
+        {data.presentacion && (
+          <a class="hero-cta hero-cta-eva" href={`/filtraciones/la-mirada-de-eva/resenas/${novel.id}`}>
+            Eva te la presenta
+          </a>
+        )}
+
         {data.status !== 'publicada' && (
           <a class="hero-cta hero-cta-secondary" href="https://www.instagram.com/urielmonteroseijas/" target="_blank" rel="noopener">
             Síguele la pista · Instagram
@@ -133,6 +147,7 @@ function getYouTubeEmbedUrl(url: string | null | undefined): string | null {
       </div>
     </div>
   </header>
+  </div>
 
   <main>
     <!-- SUMARIO — cuerpo del .md -->
@@ -166,7 +181,6 @@ function getYouTubeEmbedUrl(url: string | null | undefined): string | null {
             <iframe
               src={getYouTubeEmbedUrl(data.youtubeTeaser)}
               title={`Teaser de ${data.title}`}
-              frameborder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerpolicy="strict-origin-when-cross-origin"
               allowfullscreen
@@ -244,6 +258,49 @@ function getYouTubeEmbedUrl(url: string | null | undefined): string | null {
 </Layout>
 
 <style>
+  :global(body) { padding-top: var(--nav-height); }
+  :global(html) {
+    scroll-behavior: auto;
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: var(--nav-height);
+  }
+  .detail-slide,
+  main > section {
+    height: var(--slide-height);
+    min-height: var(--slide-height);
+    max-height: var(--slide-height);
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .detail-intro { display: flex; flex-direction: column; }
+  .detail-intro .breadcrumb { padding-top: 0.85rem; flex: 0 0 auto; width: 100%; }
+  .detail-intro .filtracion-band { flex: 0 0 auto; width: 100%; }
+  .detail-intro .hero-split { flex: 1 1 auto; min-height: 0; }
+  main > section {
+    padding-block: clamp(2rem, 6vh, 4rem) !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  main > section .section-header { margin-bottom: clamp(1.5rem, 4vh, 3rem); }
+  .sinopsis-body { max-height: 56%; overflow-y: auto; padding-right: 0.75rem; }
+  .video-container { max-height: 62%; }
+  .video-wrapper, .video-placeholder { max-height: 100%; }
+
+  @media (max-width: 720px) {
+    :global(html) { scroll-snap-type: y proximity; }
+    .detail-slide,
+    main > section {
+      height: auto;
+      max-height: none;
+      min-height: var(--slide-height);
+      overflow: visible;
+      scroll-snap-stop: normal;
+    }
+    .sinopsis-body { max-height: none; overflow: visible; padding-right: 0; }
+    .protagonistas-grid { grid-template-columns: 1fr; width: 100%; max-width: 18rem; }
+  }
   /* =====================================================
      BREADCRUMB
      ===================================================== */
@@ -502,7 +559,42 @@ function getYouTubeEmbedUrl(url: string | null | undefined): string | null {
     letter-spacing: 0;
   }
 
+  /* CTA cómic / novela gráfica (estilo visual noir) */
+  .hero-cta-comic {
+    background: rgba(42, 133, 103, 0.08);
+    color: var(--green-soft);
+    border-color: var(--green-line);
+  }
+  .hero-cta-comic:hover {
+    background: var(--green);
+    color: var(--bg-deep);
+    border-color: var(--green);
+    box-shadow: 0 0 24px rgba(42, 133, 103, 0.35);
+  }
+  .hero-cta-comic::after {
+    content: '⚡';
+    font-size: 0.85rem;
+    letter-spacing: 0;
+  }
+
   /* CTA secundaria — síguele la pista en Instagram (verde outline) */
+  /* Voz Eva asomando en una página core: púrpura sobre noche */
+  .hero-cta-eva {
+    background: rgba(184, 154, 208, 0.06);
+    color: var(--purple);
+    border-color: rgba(184, 154, 208, 0.3);
+  }
+  .hero-cta-eva:hover {
+    background: var(--purple);
+    color: var(--noche-eva-deep);
+    border-color: var(--purple);
+  }
+  .hero-cta-eva::after {
+    content: '▶';
+    font-size: 0.7rem;
+    letter-spacing: 0;
+  }
+
   .hero-cta-secondary {
     background: rgba(42, 133, 103, 0.08);
     color: var(--green-soft);
@@ -752,5 +844,11 @@ function getYouTubeEmbedUrl(url: string | null | undefined): string | null {
     color: var(--text-muted);
     margin: 0;
     line-height: 1.5;
+  }
+
+  @media (max-height: 800px) and (min-width: 721px) {
+    main > section .section-header { margin-bottom: 1rem; }
+    .video-container { max-width: 38rem; }
+    .otras-grid { max-width: 30rem; gap: 1.25rem; }
   }
 </style>

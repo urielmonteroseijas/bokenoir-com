@@ -61,10 +61,19 @@ const description = "Entra en el Lector Interactivo (Show Reader) del Universo B
   /* Hero */
   .lector-hero {
     text-align: center;
-    padding: 8rem 2rem 3rem;
+    height: var(--slide-height);
+    min-height: var(--slide-height);
+    padding: clamp(2rem, 6vh, 4rem) 2rem;
     max-width: 56rem;
     margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
+  :global(body) { padding-top: var(--nav-height); }
+  :global(html) { scroll-behavior: auto; scroll-snap-type: y mandatory; scroll-padding-top: var(--nav-height); }
   
   .lector-subtitle {
     font-family: var(--font-body);
@@ -82,7 +91,14 @@ const description = "Entra en el Lector Interactivo (Show Reader) del Universo B
   .lector-main {
     max-width: 80rem;
     margin: 0 auto;
-    padding: 0 2rem 8rem;
+    height: var(--slide-height);
+    min-height: var(--slide-height);
+    padding: clamp(1.5rem, 4vh, 3rem) 2rem;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
   
   .books-grid {
@@ -90,6 +106,7 @@ const description = "Entra en el Lector Interactivo (Show Reader) del Universo B
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: 3rem;
     margin-top: 2rem;
+    width: 100%;
   }
   
   /* Tarjetas de Libros */
@@ -220,6 +237,9 @@ const description = "Entra en el Lector Interactivo (Show Reader) del Universo B
   }
   
   @media (max-width: 600px) {
+    :global(html) { scroll-snap-type: y proximity; }
+    .lector-hero,
+    .lector-main { height: auto; min-height: var(--slide-height); overflow: visible; scroll-snap-stop: normal; }
     .books-grid {
       grid-template-columns: 1fr;
     }

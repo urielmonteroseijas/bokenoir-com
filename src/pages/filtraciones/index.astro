@@ -37,14 +37,20 @@ const novels = (await getCollection('novels')).sort(
 
 <style>
   main {
-    padding: 7rem 2rem var(--rhythm);
+    height: 100svh;
+    min-height: 100svh;
+    padding: calc(var(--nav-height) + clamp(1.25rem, 3vh, 2.5rem)) 2rem clamp(1.5rem, 3vh, 2.5rem);
     max-width: 80rem;
     margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
 
   .page-head {
     text-align: center;
-    margin-bottom: var(--rhythm);
+    margin-bottom: clamp(1.75rem, 4vh, 3rem);
+    flex: 0 0 auto;
   }
 
   .lead {
@@ -54,18 +60,27 @@ const novels = (await getCollection('novels')).sort(
     color: var(--text-muted);
     line-height: 1.55;
     max-width: 38rem;
-    margin: 2rem auto 0;
+    margin: clamp(1rem, 2vh, 1.5rem) auto 0;
   }
 
   .grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 3rem;
+    gap: clamp(1.5rem, 3vw, 3rem);
     max-width: 52rem; /* tarjetas más pequeñas, mejor ratio cover/texto */
     margin: 0 auto;
   }
 
   @media (max-width: 720px) {
+    main { height: auto; min-height: 100svh; overflow: visible; }
     .grid { grid-template-columns: 1fr; gap: 3.5rem; max-width: 18rem; }
+  }
+
+  @media (max-height: 820px) and (min-width: 721px) {
+    main { padding-top: calc(var(--nav-height) + 0.65rem); padding-bottom: 1rem; }
+    .page-head { margin-bottom: 1rem; }
+    .page-head :global(.eyebrow) { margin-bottom: 0.65rem; }
+    .page-head :global(.display-title) { font-size: 2.65rem; margin-bottom: 0.8rem; }
+    .lead { margin-top: 0.65rem; font-size: 0.88rem; line-height: 1.4; }
   }
 </style>

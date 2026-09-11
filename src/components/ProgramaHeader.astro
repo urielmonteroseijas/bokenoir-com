@@ -1,0 +1,133 @@
+---
+/**
+ * Cabecera compacta del programa "La mirada de Eva": avatar pequeño,
+ * ficha del programa y navegación por secciones. Las secciones son las
+ * protagonistas; la imagen de Eva se promociona en otros sitios.
+ */
+import { programa, secciones, type SeccionSlug } from '../data/laMiradaDeEva';
+
+interface Props {
+  /** Sección activa; `undefined` en el hub */
+  active?: SeccionSlug;
+  /** Miga adicional (p. ej. el título de una pieza) */
+  crumb?: string;
+}
+const { active, crumb } = Astro.props;
+---
+
+<div class="ph-edition">
+  <a class="ph-back" href="/filtraciones">← Filtraciones</a>
+  <span class="ph-crumb">
+    <a href={programa.base}>{programa.title}</a>
+    {active && (
+      <>
+        <span class="sep">·</span>
+        <a href={`${programa.base}/${active}`}>{secciones.find(s => s.slug === active)?.title}</a>
+      </>
+    )}
+    {crumb && (
+      <>
+        <span class="sep">·</span>
+        <span>{crumb}</span>
+      </>
+    )}
+  </span>
+</div>
+
+<header class="ph">
+  <a class="ph-avatar" href={`/fichas/${programa.fichaSlug}`} aria-label={`Ficha de ${programa.presenta}`}>
+    <img src={programa.avatar} alt={programa.presenta} width="72" height="72" />
+  </a>
+  <div class="ph-copy">
+    <p class="ph-kicker">Programa · presenta {programa.presenta}</p>
+    <h1 class="ph-title"><a href={programa.base}>{programa.title}</a></h1>
+    <p class="ph-ficha">
+      <span>{programa.ficha.formato}</span>
+      <span class="sep">·</span>
+      <span>{programa.ficha.periodicidad}</span>
+      <span class="sep">·</span>
+      <span>Desde {programa.ficha.desde}</span>
+      <span class="sep">·</span>
+      <span class="ph-ficha-fiction">Ficción, y lo dice ella</span>
+    </p>
+  </div>
+</header>
+
+<nav class="ph-nav" aria-label="Secciones del programa">
+  {secciones.map(s => (
+    s.status === 'activa' ? (
+      <a
+        class="ph-tab"
+        href={`${programa.base}/${s.slug}`}
+        aria-current={active === s.slug ? 'page' : undefined}
+      >
+        <span class="ph-tab-code">{s.code}</span>
+        <span>{s.title}</span>
+      </a>
+    ) : (
+      <span class="ph-tab ph-tab-pronto" aria-disabled="true" title="En preparación">
+        <span class="ph-tab-code">{s.code}</span>
+        <span>{s.title}</span>
+        <span class="ph-tab-soon">pronto</span>
+      </span>
+    )
+  ))}
+</nav>
+
+<style>
+  .ph-edition {
+    display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding-bottom: 0.85rem; border-bottom: 1px solid var(--gold-line);
+    font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .ph-back, .ph-crumb a { color: var(--gold); text-decoration: none; }
+  .ph-back:hover, .ph-crumb a:hover { text-decoration: underline; }
+  .ph-crumb { color: var(--text-muted); }
+  .ph-crumb .sep { margin: 0 0.5rem; color: var(--text-faint); }
+
+  .ph {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1.75rem 0 1.25rem;
+  }
+  .ph-avatar { display: block; width: 4.5rem; height: 4.5rem; border-radius: 50%; overflow: hidden; border: 2px solid var(--gold); box-shadow: var(--shadow-card-soft); }
+  .ph-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph-kicker { margin: 0 0 0.25rem; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blood-soft); }
+  .ph-title {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 4.2vw, 3rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 144, 'SOFT' 40;
+  }
+  .ph-title a { color: var(--gold); text-decoration: none; }
+  .ph-ficha { margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); }
+  .ph-ficha .sep { color: var(--text-faint); }
+  .ph-ficha-fiction { color: var(--green); }
+
+  .ph-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.25rem 0 0; border-bottom: 1px solid var(--gold-line); }
+  .ph-tab {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    font-family: var(--font-body); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted); text-decoration: none;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .ph-tab:hover { color: var(--gold); text-decoration: none; }
+  .ph-tab[aria-current='page'] { color: var(--gold); border-bottom-color: var(--gold); }
+  .ph-tab-code { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; color: var(--blood-soft); }
+  .ph-tab-pronto { color: var(--text-faint); cursor: default; }
+  .ph-tab-pronto .ph-tab-code { color: var(--text-faint); }
+  .ph-tab-soon { font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.2em; padding: 0.15rem 0.4rem; border: 1px dashed var(--text-faint); border-radius: 2px; }
+
+  @media (max-width: 720px) {
+    .ph { grid-template-columns: 3.5rem minmax(0, 1fr); gap: 1rem; }
+    .ph-avatar { width: 3.5rem; height: 3.5rem; }
+    .ph-crumb { display: none; }
+    .ph-tab { padding: 0.6rem 0.7rem; font-size: 0.72rem; }
+  }
+</style>

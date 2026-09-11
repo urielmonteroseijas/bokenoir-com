@@ -37,14 +37,20 @@ const characters = (await getCollection('characters')).sort(
 
 <style>
   main {
-    padding: 7rem 2rem var(--rhythm);
+    height: 100svh;
+    min-height: 100svh;
+    padding: calc(var(--nav-height) + clamp(1.25rem, 3vh, 2.5rem)) 2rem clamp(1.5rem, 3vh, 2.5rem);
     max-width: 80rem;
     margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
 
   .page-head {
     text-align: center;
-    margin-bottom: var(--rhythm);
+    margin-bottom: clamp(1.75rem, 4vh, 3rem);
+    flex: 0 0 auto;
   }
 
   .lead {
@@ -54,7 +60,7 @@ const characters = (await getCollection('characters')).sort(
     color: var(--text-muted);
     line-height: 1.55;
     max-width: 38rem;
-    margin: 2rem auto 0;
+    margin: clamp(1rem, 2vh, 1.5rem) auto 0;
   }
 
   .grid {
@@ -66,6 +72,14 @@ const characters = (await getCollection('characters')).sort(
   }
 
   @media (max-width: 480px) {
+    main { height: auto; min-height: 100svh; overflow: visible; }
     .grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-height: 760px) and (min-width: 481px) {
+    main { padding-top: calc(var(--nav-height) + 1rem); }
+    .page-head { margin-bottom: 1rem; }
+    .lead { margin-top: 0.75rem; font-size: 0.95rem; }
+    .grid { gap: 1rem; }
   }
 </style>

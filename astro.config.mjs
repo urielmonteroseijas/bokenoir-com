@@ -4,6 +4,9 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://bokenoir.com',
   trailingSlash: 'never',
+  devToolbar: {
+    enabled: false,
+  },
   // Migración de nomenclatura (2026): Personajes → Fichas, Novelas → Filtraciones.
   // Entradas explícitas por slug para garantizar el fichero de redirección en
   // build estático (no dependemos de la enumeración de rutas dinámicas).
@@ -15,8 +18,11 @@ export default defineConfig({
     '/personajes/natalia-clemente': '/fichas/natalia-clemente',
     '/novelas': '/filtraciones',
     '/novelas/las-reglas-de-la-noche': '/filtraciones/las-reglas-de-la-noche',
+    '/novelas/las-reglas-de-la-noche/comic': '/filtraciones/las-reglas-de-la-noche/comic',
     '/novelas/la-sota-de-corazones': '/filtraciones/la-sota-de-corazones',
+    '/novelas/la-sota-de-corazones/comic': '/filtraciones/la-sota-de-corazones/comic',
     '/novelas/la-pequena-fenicia': '/filtraciones/la-pequena-fenicia',
+    '/novelas/la-pequena-fenicia/comic': '/filtraciones/la-pequena-fenicia/comic',
   },
   build: {
     format: 'directory',
@@ -24,7 +30,8 @@ export default defineConfig({
   server: {
     // Respeta la env var PORT si viene del preview tool (auto-asignada
     // cuando 4321 está ocupado). Cae a 4321 en dev local normal.
-    port: Number(process.env.PORT ?? 4321),
+    // @ts-ignore
+    port: Number(globalThis.process?.env?.PORT ?? 4321),
   },
   vite: {
     server: {

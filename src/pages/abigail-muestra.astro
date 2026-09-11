@@ -34,35 +34,40 @@ const panelEjemplo = [
 
 <Layout title="Muestra de diálogo — Abigaíl, Detective & Hacker">
   <main class="muestra">
-    <p class="muestra-eyebrow">Muestra de formato · viñeta + diálogo</p>
+    <section class="muestra-slide">
+      <p class="muestra-eyebrow">Muestra de formato · viñeta + diálogo</p>
+      <h2 class="muestra-h">Diálogo cruzado</h2>
+      <ComicPanel image="/images/series/abigail/02-oficina.png" alt="Abigaíl y el Detective en el despacho de la agencia" bubbles={panelDialogo} />
+    </section>
 
-    <h2 class="muestra-h">Diálogo cruzado</h2>
-    <ComicPanel
-      image="/images/series/abigail/02-oficina.png"
-      alt="Abigaíl y el Detective en el despacho de la agencia"
-      bubbles={panelDialogo}
-    />
-
-    <h2 class="muestra-h">Con tu personaje · <span class="mono">@abigail_perez</span></h2>
-    <ComicPanel
-      image="/images/series/abigail/04-ejemplo.png"
-      alt="Abigaíl en su mesa, girándose con media sonrisa"
-      bubbles={panelEjemplo}
-    />
-
-    <p class="muestra-note">
-      El dibujo se genera limpio; los bocadillos son HTML encima — editables y
-      traducibles. El rabillo apunta a cada personaje, así que no hace falta el
-      nombre.
-    </p>
+    <section class="muestra-slide">
+      <h2 class="muestra-h">Con tu personaje · <span class="mono">@abigail_perez</span></h2>
+      <ComicPanel image="/images/series/abigail/04-ejemplo.png" alt="Abigaíl en su mesa, girándose con media sonrisa" bubbles={panelEjemplo} />
+      <p class="muestra-note">El dibujo se genera limpio; los bocadillos son HTML encima — editables y traducibles. El rabillo apunta a cada personaje, así que no hace falta el nombre.</p>
+    </section>
   </main>
 </Layout>
 
 <style>
   .muestra {
-    max-width: 60rem;
+    max-width: none;
     margin: 0 auto;
-    padding: 7rem 2rem var(--rhythm);
+    padding: 0;
+  }
+  :global(body) { padding-top: var(--nav-height); }
+  :global(html) { scroll-behavior: auto; scroll-snap-type: y mandatory; scroll-padding-top: var(--nav-height); }
+  .muestra-slide {
+    width: min(100%, 60rem);
+    height: var(--slide-height);
+    min-height: var(--slide-height);
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vh, 3rem) 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
   .muestra-eyebrow {
     font-family: var(--font-mono);
@@ -88,5 +93,10 @@ const panelEjemplo = [
     font-size: 1rem;
     color: var(--text-muted);
     line-height: 1.5;
+  }
+
+  @media (max-width: 720px) {
+    :global(html) { scroll-snap-type: y proximity; }
+    .muestra-slide { height: auto; min-height: var(--slide-height); overflow: visible; scroll-snap-stop: normal; }
   }
 </style>

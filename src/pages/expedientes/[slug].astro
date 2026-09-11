@@ -4,7 +4,8 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 
 export const getStaticPaths = (async () => {
-  const expedientes = await getCollection('expedientes');
+  // Solo los públicos tienen página. Clasificados y ocultos, no.
+  const expedientes = (await getCollection('expedientes')).filter(e => e.data.visibilidad === 'publico');
   return expedientes.map(e => ({
     params: { slug: e.id },
     props: { expediente: e },
@@ -43,6 +44,7 @@ const formatLabels: Record<string, string> = {
 ---
 
 <Layout title={`${data.title} — Expediente · Boke Noir`} description={data.summary}>
+  <div class="detail-slide detail-intro">
   <!-- BREADCRUMB -->
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="/">Inicio</a>
@@ -66,6 +68,7 @@ const formatLabels: Record<string, string> = {
     <h1 class="digest-title">{data.title}</h1>
     <p class="digest-summary">{data.summary}</p>
   </header>
+  </div>
 
   <main class="digest-main">
     <div class="digest-body">
@@ -93,6 +96,54 @@ const formatLabels: Record<string, string> = {
 </Layout>
 
 <style>
+  :global(body) { padding-top: var(--nav-height); }
+  :global(html) {
+    scroll-behavior: auto;
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: var(--nav-height);
+  }
+  .detail-slide,
+  .digest-main {
+    height: var(--slide-height);
+    min-height: var(--slide-height);
+    max-height: var(--slide-height);
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .detail-intro { display: flex; flex-direction: column; }
+  .detail-intro .breadcrumb { padding-top: 0.85rem; flex: 0 0 auto; width: 100%; }
+  .detail-intro .exp-band { flex: 0 0 auto; width: 100%; }
+  .detail-intro .digest-hero {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  .digest-main {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-content: center;
+    padding-block: clamp(2rem, 6vh, 4rem);
+  }
+  .digest-body { overflow-y: auto; min-height: 0; padding-right: 0.75rem; }
+
+  @media (max-width: 720px) {
+    :global(html) { scroll-snap-type: y proximity; }
+    .detail-slide,
+    .digest-main {
+      height: auto;
+      max-height: none;
+      min-height: var(--slide-height);
+      overflow: visible;
+      scroll-snap-stop: normal;
+    }
+    .digest-main { display: block; }
+    .digest-body { overflow: visible; padding-right: 0; }
+  }
   .breadcrumb {
     max-width: 80rem;
     margin: 0 auto;

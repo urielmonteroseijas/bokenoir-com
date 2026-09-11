@@ -19,7 +19,7 @@ const year = new Date().getFullYear();
         <li><a href="/expedientes">Expedientes</a></li>
         <li><a href="/filtraciones">Filtraciones</a></li>
         <li><a href="/fichas">Fichas</a></li>
-        <li><a href="/genero">Manifiesto</a></li>
+        <li><button type="button" data-about-open aria-haspopup="dialog" aria-controls="about-boke-noir">Detrás de Boke Noir</button></li>
         <li><a href="/contacto">Contacto</a></li>
       </ul>
     </div>
@@ -98,7 +98,11 @@ const year = new Date().getFullYear();
     gap: 0.5rem;
   }
 
-  .footer-col a {
+  .footer-col a, .footer-col button {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
     font-family: var(--font-body);
     font-size: 0.875rem;
     color: var(--text-muted);
@@ -106,7 +110,7 @@ const year = new Date().getFullYear();
     transition: color 0.2s ease;
   }
 
-  .footer-col a:hover {
+  .footer-col a:hover, .footer-col button:hover {
     color: var(--gold);
   }
 

@@ -1,0 +1,144 @@
+---
+/**
+ * PLANTILLA · Noticia del boletín. El `lead` es el texto en antena (el que
+ * Eva lee en cámara y el que se publica en redes). Las crónicas llevan sello
+ * y citan la novela/expediente como fuente; las novedades citan el archivo.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Layout from '../../../../layouts/Layout.astro';
+import ProgramaHeader from '../../../../components/ProgramaHeader.astro';
+import { programa } from '../../../../data/laMiradaDeEva';
+import '../../../../styles/programa.css';
+
+export const getStaticPaths = (async () => {
+  const noticias = await getCollection('noticias');
+  return noticias.map(noticia => ({ params: { slug: noticia.id }, props: { noticia } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  noticia: CollectionEntry<'noticias'>;
+}
+
+const { noticia } = Astro.props;
+const { Content } = await render(noticia);
+const data = noticia.data;
+const esCronica = data.tipo === 'cronica';
+const sello = esCronica ? (data.segmento ?? programa.ficha.segmento) : 'Novedad';
+const fmt = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const todas = (await getCollection('noticias')).sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime());
+const otras = todas.filter(n => n.id !== noticia.id).slice(0, 3);
+---
+
+<Layout title={`${data.title} — Noticias · ${programa.title}`} description={data.lead} ogImage={programa.avatar}>
+  <main class="prog" data-surface="papel" data-voice="eva">
+    <div class="prog-inner">
+      <ProgramaHeader active="noticias" crumb={data.title} />
+
+      <article class="nt-article">
+        <p class="nt-topline">
+          <span class={`prog-stamp prog-stamp-${data.tipo}`}>{sello}</span>
+          <time datetime={data.fecha.toISOString()}>{fmt(data.fecha)}</time>
+          {esCronica && data.ancla && <span class="nt-ancla">Ancla de ficción · {data.ancla}</span>}
+        </p>
+        <h2 class="nt-title">{data.title}</h2>
+
+        <blockquote class="nt-onair">
+          <p class="nt-onair-label">En antena · lo que dice Eva</p>
+          <p class="nt-onair-text">{data.lead}</p>
+          <p class="nt-onair-fuente">
+            {esCronica ? sello : 'Ver'}: <a href={data.fuente.href}>{data.fuente.label}</a>
+          </p>
+        </blockquote>
+
+        {data.video && (
+          <div class="prog-tv nt-tv" data-surface="noche" data-voice="eva">
+            <video controls preload="none" playsinline poster={programa.avatar}>
+              <source src={data.video} type="video/mp4" />
+            </video>
+            <div class="prog-tv-caption">
+              <p class="tv-code">{sello}</p>
+              <p class="tv-line">{data.title}</p>
+            </div>
+          </div>
+        )}
+
+        <div class="nt-body">
+          <Content />
+        </div>
+
+        <div class="nt-actions">
+          <a class="btn-solid" href={data.fuente.href}>{esCronica ? 'Abrir la fuente' : 'Ir al archivo'}</a>
+          {data.relacionado.map(r => (
+            <a class="btn-line" href={r.href}>{r.label}</a>
+          ))}
+        </div>
+      </article>
+
+      {otras.length > 0 && (
+        <section aria-labelledby="otras-heading">
+          <div class="prog-heading">
+            <div>
+              <p class="eyebrow">El boletín</p>
+              <h2 id="otras-heading">Más noticias</h2>
+            </div>
+            <a class="prog-more" href={`${programa.base}/noticias`}>Todo el boletín →</a>
+          </div>
+          <ol class="prog-list">
+            {otras.map(n => (
+              <li class="prog-item nt-otra">
+                <span class={`prog-stamp prog-stamp-${n.data.tipo}`}>{n.data.tipo === 'cronica' ? (n.data.segmento ?? programa.ficha.segmento) : 'Novedad'}</span>
+                <div class="prog-item-body">
+                  <h3><a href={`${programa.base}/noticias/${n.id}`}>{n.data.title}</a></h3>
+                </div>
+                <span class="prog-item-meta"><time datetime={n.data.fecha.toISOString()}>{fmt(n.data.fecha)}</time></span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <aside class="prog-note">
+        <span>{esCronica ? 'Esto es ficción' : 'Esto es real'}</span>
+        <p>
+          {esCronica
+            ? 'Eva Hernández es un personaje de Boke Noir y esta crónica sale de una novela. Ningún hecho aquí narrado ha ocurrido; la Costa del Sol es real, lo demás no.'
+            : 'Esta es una novedad real del proyecto Boke Noir, contada por su anfitriona de ficción.'}
+        </p>
+      </aside>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .nt-article { padding-top: 1.75rem; max-width: 48rem; }
+  .nt-topline { margin: 0 0 0.85rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); }
+  .nt-ancla { color: var(--text-faint); }
+  .nt-title {
+    margin: 0 0 1.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--gold);
+    font-variation-settings: 'opsz' 144, 'SOFT' 40;
+  }
+  .nt-onair { margin: 0; padding: 1.25rem 1.5rem; background: var(--bg-surface); border: 1px solid var(--gold-line); border-left: 3px solid var(--blood-soft); }
+  .prog-stamp-novedad ~ * .nt-onair, .nt-article:has(.prog-stamp-novedad) .nt-onair { border-left-color: var(--green); }
+  .nt-onair p { margin: 0; }
+  .nt-onair-label { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blood-soft); margin-bottom: 0.6rem !important; }
+  .nt-onair-text { font-family: var(--font-display); font-size: clamp(1.15rem, 2.2vw, 1.5rem); line-height: 1.4; color: var(--text-main); }
+  .nt-onair-fuente { margin-top: 0.85rem !important; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); }
+  .nt-tv { margin-top: 1.25rem; }
+  .nt-body { margin-top: 1.5rem; font-size: 1.02rem; line-height: 1.7; color: var(--text-muted); }
+  .nt-body :global(p) { margin: 0 0 1rem; }
+  .nt-body :global(strong) { color: var(--gold); }
+  .nt-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+  .nt-otra { grid-template-columns: 9rem minmax(0, 1fr) auto; align-items: center; }
+  .nt-otra .prog-stamp { justify-self: start; }
+  @media (max-width: 720px) {
+    .nt-otra { grid-template-columns: minmax(0, 1fr); }
+    .nt-otra .prog-item-meta { grid-column: 1; }
+  }
+</style>

@@ -69,6 +69,39 @@ const novels = defineCollection({
     spoilerNote: z.string().optional(),
     caseCode: z.string().optional(),
     clasificacion: z.string().optional(),
+
+    /**
+     * Presentación de la novela por Eva Hernández (programa "La mirada
+     * de Eva"). Plantilla: /filtraciones/la-mirada-de-eva/<slug>.
+     * Si falta, la plantilla muestra el estado "en preparación".
+     */
+    presentacion: z
+      .object({
+        /** Ruta al vídeo (public/), URL-encoded si lleva espacios/acentos */
+        video: z.string(),
+        poster: z.string().optional(),
+        /** Código de emisión, e.g. "LM-03" */
+        code: z.string().optional(),
+        duracion: z.string().optional(),
+        /** Frase de Eva que resume la presentación (spoiler-safe) */
+        resumen: z.string().optional(),
+      })
+      .optional(),
+
+    /** Datos editoriales del libro físico/digital (fuera de ficción). */
+    ficha: z
+      .object({
+        editorial: z.string().optional(),
+        paginas: z.number().optional(),
+        idioma: z.string().optional(),
+        isbn: z.string().optional(),
+        formatos: z.array(z.string()).default([]),
+        fechaPublicacion: z.string().optional(),
+      })
+      .optional(),
+
+    /** Otras tiendas además de Amazon (todas fuera de ficción). */
+    tiendas: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
   }),
 });
 
@@ -95,6 +128,17 @@ const expedientes = defineCollection({
     year: z.number().optional(),
     decade: z.string().optional(),
     youtube: z.string().url().nullable().optional(),
+
+    /**
+     * Visibilidad en la cronología (columna vertebral por décadas):
+     *   publico     — se lista y tiene página.
+     *   clasificado — se lista tachado con sello y nivel de acceso; SIN página.
+     *                 El lector ve que el archivo es mayor de lo que puede leer.
+     *   oculto      — no aparece en ningún sitio (borrador o spoiler).
+     */
+    visibilidad: z.enum(['publico', 'clasificado', 'oculto']).default('publico'),
+    /** Nivel de acceso que desbloquearía un clasificado (Iniciado · Cómplice · Cronista) */
+    nivelAcceso: z.string().optional(),
   }),
 });
 
@@ -138,4 +182,32 @@ const orbitales = defineCollection({
   }),
 });
 
-export const collections = { characters, novels, expedientes, orbitales };
+/**
+ * NOTICIAS — boletín del programa "La mirada de Eva" (/filtraciones/la-mirada-de-eva/noticias).
+ *   `cronica`  — noticia de FICCIÓN del universo, con sello "Material sin verificar"
+ *                y una novela/expediente/ficha como fuente. Es la pieza que sale a
+ *                YouTube/Instagram; el `lead` es el texto que Eva lee en cámara.
+ *   `novedad`  — noticia REAL del proyecto (lanzamientos, Reader, secciones nuevas).
+ * Regla: toda crónica lleva al menos un ancla de ficción (nombre, empresa, lugar
+ * del universo) en el propio texto, no solo en la fuente.
+ */
+const noticias = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/noticias' }),
+  schema: z.object({
+    title: z.string(),
+    tipo: z.enum(['cronica', 'novedad']),
+    fecha: z.coerce.date(),
+    /** Texto en antena: lo que Eva dice. Spoiler-safe. */
+    lead: z.string(),
+    /** Nombre del segmento (sello). Por defecto el de las crónicas. */
+    segmento: z.string().optional(),
+    /** Contenido real de la web que sostiene la noticia */
+    fuente: z.object({ label: z.string(), href: z.string() }),
+    relacionado: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
+    video: z.string().optional(),
+    /** Ancla de ficción declarada (para comprobar la regla) */
+    ancla: z.string().optional(),
+  }),
+});
+
+export const collections = { characters, novels, expedientes, orbitales, noticias };

@@ -1,0 +1,73 @@
+---
+/**
+ * Sección NOTICIAS del programa: el boletín.
+ *   crónica  → ficción, sello "Material sin verificar", fuente = novela/expediente.
+ *   novedad  → real, novedades del archivo.
+ */
+import { getCollection } from 'astro:content';
+import Layout from '../../../../layouts/Layout.astro';
+import ProgramaHeader from '../../../../components/ProgramaHeader.astro';
+import { programa } from '../../../../data/laMiradaDeEva';
+import '../../../../styles/programa.css';
+
+const noticias = (await getCollection('noticias')).sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime());
+const fmt = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+const cronicas = noticias.filter(n => n.data.tipo === 'cronica').length;
+const novedades = noticias.length - cronicas;
+---
+
+<Layout title={`Noticias — ${programa.title} · Boke Noir`} description="El boletín de Eva Hernández: crónicas de la Costa del Sol que nadie confirma y novedades del archivo Boke Noir que sí.">
+  <main class="prog" data-surface="papel" data-voice="eva">
+    <div class="prog-inner">
+      <ProgramaHeader active="noticias" />
+
+      <div class="prog-heading">
+        <div>
+          <p class="eyebrow">NT · Sección Noticias</p>
+          <h2>El <strong>boletín.</strong></h2>
+        </div>
+        <p>Dos sellos. <span class="nt-legend-cronica">{programa.ficha.segmento}</span> es ficción y cita su novela.<br /><span class="nt-legend-novedad">Novedad</span> es real y cita el archivo.</p>
+      </div>
+
+      <p class="nt-count">{cronicas} crónicas · {novedades} novedades</p>
+
+      <ol class="prog-list">
+        {noticias.map(n => (
+          <li class="prog-item nt-item">
+            <span class={`prog-stamp prog-stamp-${n.data.tipo}`}>{n.data.tipo === 'cronica' ? (n.data.segmento ?? programa.ficha.segmento) : 'Novedad'}</span>
+            <div class="prog-item-body">
+              <h3><a href={`${programa.base}/noticias/${n.id}`}>{n.data.title}</a></h3>
+              <p class="nt-lead">{n.data.lead}</p>
+              <p class="nt-fuente">
+                {n.data.tipo === 'cronica' ? 'Fuente' : 'Ver'}: <a href={n.data.fuente.href}>{n.data.fuente.label}</a>
+              </p>
+            </div>
+            <span class="prog-item-meta">
+              <time datetime={n.data.fecha.toISOString()}>{fmt(n.data.fecha)}</time>
+              <a href={`${programa.base}/noticias/${n.id}`}>Leer →</a>
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <aside class="prog-note">
+        <span>Una nota sobre las noticias</span>
+        <p>Las crónicas de Eva son ficción y salen de las novelas y expedientes de Boke Noir; por eso llevan sello y fuente. Cuando se publican en YouTube o Instagram, este boletín es el sitio al que vuelven.</p>
+      </aside>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .nt-legend-cronica { color: var(--blood-soft); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .nt-legend-novedad { color: var(--green); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .nt-count { margin: 1rem 0 0; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-faint); }
+  .nt-item { grid-template-columns: 9rem minmax(0, 1fr) auto; }
+  .nt-item .prog-stamp { justify-self: start; margin-top: 0.2rem; }
+  .nt-lead { font-family: var(--font-display); font-style: italic; font-size: 1rem !important; color: var(--text-main) !important; margin-bottom: 0.5rem !important; }
+  .nt-fuente { font-family: var(--font-mono); font-size: 0.62rem !important; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-faint) !important; }
+  @media (max-width: 720px) {
+    .nt-item { grid-template-columns: minmax(0, 1fr); }
+    .nt-item .prog-item-meta { grid-column: 1; }
+  }
+</style>

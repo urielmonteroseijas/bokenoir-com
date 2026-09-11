@@ -1,0 +1,162 @@
+---
+/**
+ * HUB del programa "La mirada de Eva".
+ * Cabecera compacta (avatar pequeño + ficha del programa) y las cuatro
+ * secciones como protagonistas, cada una con su última pieza.
+ */
+import { getCollection } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+import ProgramaHeader from '../../../components/ProgramaHeader.astro';
+import { programa, secciones, episodiosBokeNoir } from '../../../data/laMiradaDeEva';
+import '../../../styles/programa.css';
+
+const novels = (await getCollection('novels')).sort((a, b) => a.data.order - b.data.order);
+const noticias = (await getCollection('noticias')).sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime());
+
+const episodiosDisponibles = episodiosBokeNoir.filter(e => e.status === 'disponible');
+const ultimoEpisodio = episodiosDisponibles[episodiosDisponibles.length - 1] ?? episodiosBokeNoir[0];
+const resenas = novels.filter(n => n.data.presentacion);
+const ultimaResena = resenas[resenas.length - 1];
+const ultimasNoticias = noticias.slice(0, 2);
+
+const fmt = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+const counts: Record<string, string> = {
+  'boke-noir': `${String(episodiosDisponibles.length).padStart(2, '0')} de ${String(episodiosBokeNoir.length).padStart(2, '0')}`,
+  resenas: `${String(resenas.length).padStart(2, '0')} de ${String(novels.length).padStart(2, '0')}`,
+  noticias: String(noticias.length).padStart(2, '0'),
+  entrevistas: 'pronto',
+};
+---
+
+<Layout title={`${programa.title} — Programa · Boke Noir`} description={programa.descripcion} ogImage={programa.avatar}>
+  <main class="prog" data-surface="papel" data-voice="eva">
+    <div class="prog-inner">
+      <ProgramaHeader />
+
+      <section class="hub-intro">
+        <p class="hub-tagline">{programa.tagline}</p>
+        <p class="hub-desc">{programa.descripcion}</p>
+      </section>
+
+      <section class="hub-grid" aria-label="Secciones del programa">
+        {secciones.map(s => (
+          <article class={`hub-card hub-card-${s.slug} ${s.status === 'pronto' ? 'is-pronto' : ''}`}>
+            <p class="hub-card-code">{s.code} · {counts[s.slug]}</p>
+            <h2 class="hub-card-title">
+              {s.status === 'activa' ? <a href={`${programa.base}/${s.slug}`}>{s.title}</a> : s.title}
+            </h2>
+            <p class="hub-card-blurb">{s.blurb}</p>
+
+            {s.slug === 'boke-noir' && ultimoEpisodio && (
+              <a class="hub-preview hub-preview-tv" href={`${programa.base}/boke-noir`} style={ultimoEpisodio.poster ? `background-image: url('${ultimoEpisodio.poster}')` : undefined}>
+                <span class="hub-preview-play" aria-hidden="true">▶</span>
+                <span class="hub-preview-label">{ultimoEpisodio.code} · {ultimoEpisodio.title}</span>
+              </a>
+            )}
+
+            {s.slug === 'resenas' && ultimaResena && (
+              <a class="hub-preview hub-preview-book" href={`${programa.base}/resenas/${ultimaResena.id}`}>
+                <img src={ultimaResena.data.cover} alt="" width="60" height="90" loading="lazy" />
+                <span>
+                  <span class="hub-preview-code">{ultimaResena.data.presentacion?.code} · Última reseña</span>
+                  <strong>{ultimaResena.data.title}</strong>
+                </span>
+              </a>
+            )}
+
+            {s.slug === 'noticias' && ultimasNoticias.length > 0 && (
+              <ul class="hub-preview hub-preview-news">
+                {ultimasNoticias.map(n => (
+                  <li>
+                    <span class={`prog-stamp prog-stamp-${n.data.tipo}`}>{n.data.tipo === 'cronica' ? (n.data.segmento ?? programa.ficha.segmento) : 'Novedad'}</span>
+                    <a href={`${programa.base}/noticias/${n.id}`}>{n.data.title}</a>
+                    <span class="hub-news-date">{fmt(n.data.fecha)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {s.status === 'pronto' && (
+              <p class="hub-preview hub-preview-pronto"><span class="prog-stamp prog-stamp-pronto">En preparación</span></p>
+            )}
+
+            {s.status === 'activa' && (
+              <a class="hub-card-more" href={`${programa.base}/${s.slug}`}>Ver {s.title.toLowerCase()} →</a>
+            )}
+          </article>
+        ))}
+      </section>
+
+      <aside class="prog-note">
+        <span>Una nota antes de entrar</span>
+        <p>Eva Hernández es un personaje de ficción de Boke Noir. Sus crónicas llevan el sello «{programa.ficha.segmento}» y citan como fuente la novela o el expediente del que salen. Las novedades del archivo, en cambio, son reales.</p>
+      </aside>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .hub-intro { padding: 1.75rem 0 0.5rem; max-width: 46rem; }
+  .hub-tagline { margin: 0 0 0.6rem; font-family: var(--font-display); font-size: clamp(1.2rem, 2.2vw, 1.6rem); line-height: 1.3; color: var(--green); }
+  .hub-desc { margin: 0; font-size: 0.98rem; line-height: 1.65; color: var(--text-muted); }
+
+  .hub-grid {
+    margin-top: 1.75rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .hub-card {
+    display: flex; flex-direction: column; gap: 0.5rem;
+    padding: 1.35rem 1.35rem 1.15rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--gold-line);
+    border-top: 3px solid var(--gold);
+    box-shadow: var(--shadow-card-soft);
+  }
+  .hub-card-resenas { border-top-color: var(--green); }
+  .hub-card-noticias { border-top-color: var(--blood-soft); }
+  .hub-card.is-pronto { border-top-color: var(--text-faint); box-shadow: none; opacity: 0.7; }
+  .hub-card-code { margin: 0; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blood-soft); }
+  .is-pronto .hub-card-code { color: var(--text-faint); }
+  .hub-card-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.05; color: var(--gold); }
+  .hub-card-title a { color: inherit; }
+  .hub-card-title a:hover { text-decoration: none; color: var(--gold-soft); }
+  .is-pronto .hub-card-title { color: var(--text-muted); }
+  .hub-card-blurb { margin: 0 0 0.5rem; font-size: 0.9rem; line-height: 1.5; color: var(--text-muted); }
+  .hub-card-more { margin-top: auto; padding-top: 0.75rem; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; }
+
+  /* Previews */
+  .hub-preview { margin: 0; }
+  .hub-preview-tv {
+    position: relative; display: flex; align-items: flex-end; min-height: 8.5rem;
+    background: var(--noche-eva-deep) center 25% / cover no-repeat;
+    border: 1px solid var(--gold-line); text-decoration: none; overflow: hidden;
+  }
+  .hub-preview-tv::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,16,26,0.1), rgba(20,16,26,0.85)); }
+  .hub-preview-tv:hover { text-decoration: none; }
+  .hub-preview-play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 2.6rem; height: 2.6rem; display: grid; place-items: center; padding-left: 3px;
+    border-radius: 50%; background: var(--purple); color: var(--noche-eva-deep); font-size: 0.8rem;
+  }
+  .hub-preview-label { position: relative; padding: 0.6rem 0.8rem; font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--purple-soft); }
+  .hub-preview-book { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); gap: 0.9rem; align-items: center; padding: 0.6rem; border: 1px solid var(--gold-line); background: var(--bg-elevated); text-decoration: none; color: inherit; }
+  .hub-preview-book:hover { text-decoration: none; }
+  .hub-preview-book img { width: 100%; height: auto; border: 1px solid var(--gold-line); }
+  .hub-preview-book > span { display: flex; flex-direction: column; gap: 0.15rem; }
+  .hub-preview-code { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blood-soft); }
+  .hub-preview-book strong { font-family: var(--font-display); font-size: 1.05rem; color: var(--gold); line-height: 1.15; }
+  .hub-preview-news { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+  .hub-preview-news li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.6rem; align-items: center; padding: 0.5rem 0; border-top: 1px solid var(--gold-line); font-size: 0.9rem; }
+  .hub-preview-news a { color: var(--text-main); }
+  .hub-preview-news a:hover { color: var(--gold); text-decoration: none; }
+  .hub-news-date { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-faint); }
+  .hub-preview-pronto { padding-top: 0.25rem; }
+
+  @media (max-width: 720px) {
+    .hub-grid { grid-template-columns: 1fr; }
+    .hub-preview-news li { grid-template-columns: auto minmax(0, 1fr); }
+    .hub-news-date { grid-column: 2; }
+  }
+</style>
