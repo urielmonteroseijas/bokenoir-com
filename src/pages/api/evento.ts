@@ -6,7 +6,7 @@ import type { APIRoute } from 'astro';
 
 export const prerender = false;
 
-const TIPOS = new Set(['expediente_abierto', 'resena_vista', 'video_visto', 'noticia_leida']);
+const TIPOS = new Set(['expediente_abierto', 'lectura_abierta', 'resena_vista', 'video_visto', 'noticia_leida']);
 
 export const POST: APIRoute = async ({ locals, request }) => {
   if (!locals.user || !locals.supabase) return new Response(null, { status: 204 });

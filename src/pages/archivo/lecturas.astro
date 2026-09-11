@@ -1,0 +1,127 @@
+---
+/**
+ * LECTURAS — pestaña del área de lectores: las novelas publicadas con el
+ * Reader (Show Reader) abierto desde aquí. Preparado para liberar capítulos
+ * restringidos por nivel más adelante (ver nota en cada novela).
+ */
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import ArchivoNav from '../../components/ArchivoNav.astro';
+import ShowReader from '../../components/ShowReader.astro';
+import { showreaderBooks } from '../../data/showreaderData';
+import { NIVEL_LABEL, type Nivel } from '../../lib/supabase';
+import '../../styles/cuenta.css';
+
+export const prerender = false;
+
+const { user, perfil, supabase } = Astro.locals;
+if (!user || !perfil || !supabase) return Astro.redirect('/acceso?next=/archivo/lecturas', 303);
+
+const novels = (await getCollection('novels')).sort((a, b) => a.data.order - b.data.order);
+const { data: eventos } = await supabase
+  .from('eventos')
+  .select('ref, created_at')
+  .eq('user_id', user.id)
+  .eq('tipo', 'lectura_abierta')
+  .order('created_at', { ascending: false });
+const ultimaLectura = new Map<string, string>();
+for (const e of eventos ?? []) if (!ultimaLectura.has(e.ref)) ultimaLectura.set(e.ref, e.created_at);
+
+const libros = novels.map(n => {
+  const book = showreaderBooks.find(b => b.bookId === n.id);
+  const escenas = book ? book.blocks.reduce((acc, b) => acc + b.scenes.length, 0) : 0;
+  return { n, book, bloques: book?.blocks.length ?? 0, escenas, ultima: ultimaLectura.get(n.id) ?? null };
+});
+const nivel = perfil.nivel as Nivel;
+const fmt = (d: string) => new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+
+<Layout title="Lecturas — Tu archivo · Boke Noir" description="Las novelas de Boke Noir en tu área de lector, con el Reader abierto desde aquí.">
+  <main class="cuenta" data-surface="papel">
+    <div class="cuenta-inner">
+      <p class="eyebrow">Área de lectores · <span class={`nivel-badge nivel-${nivel}`}>{NIVEL_LABEL[nivel]}</span></p>
+      <h1>Tus <span>lecturas</span></h1>
+      <p class="lead">Las filtraciones, listas para leer en el Reader. Lo que abras aquí queda en tu actividad.</p>
+      <ArchivoNav active="lecturas" esAdmin={perfil.es_admin} />
+
+      <ul class="lc-list">
+        {libros.map(({ n, book, bloques, escenas, ultima }) => (
+          <li class="lc-item">
+            <a class="lc-cover" href={`/filtraciones/${n.id}`} aria-label={`Examinar la filtración ${n.data.title}`}>
+              <img src={n.data.cover} alt={`Portada de ${n.data.title}`} width="200" height="300" loading="lazy" />
+            </a>
+            <div class="lc-body">
+              <p class="lc-meta">
+                <span>Filtración {n.data.order} · {n.data.year}</span>
+                <span class={`nivel-badge ${n.data.status === 'publicada' ? 'nivel-complice' : 'nivel-visitante'}`}>{n.data.status === 'publicada' ? 'Publicada' : 'Borrador'}</span>
+              </p>
+              <h2 class="lc-title">{n.data.title}</h2>
+              <p class="lc-tagline">{n.data.tagline}</p>
+              <p class="lc-disp">
+                {book
+                  ? `${bloques} ${bloques === 1 ? 'bloque' : 'bloques'} · ${escenas} escenas disponibles en el Reader`
+                  : 'Todavía sin extracto en el Reader'}
+                {ultima && <> · última lectura {fmt(ultima)}</>}
+              </p>
+              <p class="lc-restr">Capítulos restringidos por nivel: se liberarán aquí. De momento, el extracto abierto.</p>
+              <div class="lc-actions">
+                {book ? (
+                  <button
+                    type="button"
+                    class="btn-solid"
+                    data-lectura={n.id}
+                    onclick={`window.dispatchEvent(new CustomEvent('open-showreader-${n.id}'))`}
+                  >
+                    {n.data.status === 'publicada' ? 'Abrir en el Reader' : 'Inspeccionar el borrador'}
+                  </button>
+                ) : (
+                  <a class="btn-line" href={`/filtraciones/${n.id}`}>Examinar la filtración</a>
+                )}
+                {n.data.presentacion && <a class="btn-line" href={`/filtraciones/la-mirada-de-eva/resenas/${n.id}`}>Reseña de Eva</a>}
+                {n.data.amazonUrl && <a class="btn-line" href={n.data.amazonUrl} target="_blank" rel="noopener">Comprar</a>}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </main>
+
+  {libros.filter(l => l.book).map(l => <ShowReader bookId={l.n.id} />)}
+</Layout>
+
+<script>
+  // Cada apertura del Reader cuenta como actividad del lector.
+  document.querySelectorAll<HTMLButtonElement>('[data-lectura]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      fetch('/api/evento', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ tipo: 'lectura_abierta', ref: btn.dataset.lectura }),
+        keepalive: true,
+      }).catch(() => {});
+    });
+  });
+</script>
+
+<style>
+  .lc-list { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1.25rem; }
+  .lc-item {
+    display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1.5rem; align-items: start;
+    padding: 1.25rem; background: var(--bg-surface); border: 1px solid var(--gold-line);
+  }
+  .lc-cover { display: block; line-height: 0; border: 1px solid var(--gold-line); box-shadow: var(--shadow-card-soft); }
+  .lc-cover img { width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: contain; background: var(--bg-elevated); }
+  .lc-meta { margin: 0 0 0.35rem; display: flex; gap: 0.75rem; align-items: center; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blood-soft); }
+  .lc-title { margin: 0 0 0.25rem; font-family: var(--font-display); font-size: clamp(1.4rem, 2.6vw, 1.9rem); line-height: 1.1; color: var(--gold); }
+  .lc-tagline { margin: 0 0 0.6rem; font-family: var(--font-display); font-style: italic; color: var(--text-muted); }
+  .lc-disp { margin: 0 0 0.25rem; font-size: 0.88rem; color: var(--text-main); }
+  .lc-restr { margin: 0 0 0.9rem; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faint); }
+  .lc-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  @media (max-width: 640px) {
+    .lc-item { grid-template-columns: 1fr; }
+    .lc-cover { width: 8rem; }
+  }
+</style>

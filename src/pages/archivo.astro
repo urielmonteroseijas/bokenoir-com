@@ -4,6 +4,7 @@
  * hipótesis, alias, invitación y borrado de cuenta.
  */
 import Layout from '../layouts/Layout.astro';
+import ArchivoNav from '../components/ArchivoNav.astro';
 import { NIVEL_LABEL, type Nivel } from '../lib/supabase';
 import '../styles/cuenta.css';
 
@@ -40,7 +41,7 @@ const mensajes: Record<string, string> = {
 const aviso = ok ? mensajes[`ok:${ok}`] : error ? mensajes[`error:${error}`] : null;
 const avisoKind = ok ? 'is-ok' : error ? 'is-error' : '';
 const fmt = (d: string) => new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
-const tipoLabel: Record<string, string> = { expediente_abierto: 'Expediente', resena_vista: 'Reseña', video_visto: 'Vídeo', noticia_leida: 'Noticia' };
+const tipoLabel: Record<string, string> = { expediente_abierto: 'Expediente', lectura_abierta: 'Lectura', resena_vista: 'Reseña', video_visto: 'Vídeo', noticia_leida: 'Noticia' };
 ---
 
 <Layout title="Tu archivo — Boke Noir" description="Tu nivel de acceso, tu actividad y tus hipótesis en el archivo de Boke Noir.">
@@ -49,6 +50,7 @@ const tipoLabel: Record<string, string> = { expediente_abierto: 'Expediente', re
       <p class="eyebrow">Área de lectores</p>
       <h1>Tu <span>archivo</span></h1>
       <p class="lead">Hola, {perfil.alias ?? perfil.email}. Esto es lo que el archivo sabe de ti. Nada más.</p>
+      <ArchivoNav active="resumen" esAdmin={perfil.es_admin} />
       {aviso && <p class={`msg ${avisoKind}`} role="status">{aviso}</p>}
 
       <div class="cuenta-grid">
@@ -64,7 +66,12 @@ const tipoLabel: Record<string, string> = { expediente_abierto: 'Expediente', re
           )}
           {siguiente[nivel] === 'cronista' && <p>El nivel <strong>Cronista</strong> es solo por invitación. Si tienes un código, canjéalo más abajo.</p>}
           {siguiente[nivel] === null && <p>Nivel máximo. Contribuyes al canon.</p>}
-          {perfil.es_admin && <p><a href="/admin">Panel de administración →</a></p>}
+        </div>
+
+        <div class="cuenta-card">
+          <h3>Lecturas</h3>
+          <p>Las novelas publicadas, con el Reader abierto desde tu área. Los capítulos restringidos se liberarán ahí según tu nivel.</p>
+          <p><a class="btn-line" href="/archivo/lecturas">Ir a tus lecturas</a></p>
         </div>
 
         <div class="cuenta-card">

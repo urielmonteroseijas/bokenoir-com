@@ -1,0 +1,42 @@
+---
+/**
+ * Pestañas del área de lectores: Resumen (/archivo) y Lecturas (/archivo/lecturas).
+ */
+interface Props {
+  active: 'resumen' | 'lecturas';
+  esAdmin?: boolean;
+}
+const { active, esAdmin = false } = Astro.props;
+const tabs = [
+  { key: 'resumen', href: '/archivo', code: 'AR', label: 'Tu archivo' },
+  { key: 'lecturas', href: '/archivo/lecturas', code: 'LC', label: 'Lecturas' },
+] as const;
+---
+
+<nav class="an" aria-label="Área de lectores">
+  {tabs.map(t => (
+    <a class="an-tab" href={t.href} aria-current={active === t.key ? 'page' : undefined}>
+      <span class="an-code">{t.code}</span><span>{t.label}</span>
+    </a>
+  ))}
+  {esAdmin && (
+    <a class="an-tab an-tab-admin" href="/admin"><span class="an-code">AD</span><span>Administración</span></a>
+  )}
+</nav>
+
+<style>
+  .an { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.25rem 0 0; border-bottom: 1px solid var(--gold-line); }
+  .an-tab {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    font-family: var(--font-body); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted); text-decoration: none;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .an-tab:hover { color: var(--gold); text-decoration: none; }
+  .an-tab[aria-current='page'] { color: var(--gold); border-bottom-color: var(--gold); }
+  .an-code { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; color: var(--blood-soft); }
+  .an-tab-admin { margin-left: auto; }
+  @media (max-width: 720px) { .an-tab { padding: 0.6rem 0.7rem; font-size: 0.72rem; } .an-tab-admin { margin-left: 0; } }
+</style>
