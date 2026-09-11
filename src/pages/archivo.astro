@@ -1,0 +1,147 @@
+---
+/**
+ * TU ARCHIVO — área del lector (servidor). Nivel, progreso, actividad,
+ * hipótesis, alias, invitación y borrado de cuenta.
+ */
+import Layout from '../layouts/Layout.astro';
+import { NIVEL_LABEL, type Nivel } from '../lib/supabase';
+import '../styles/cuenta.css';
+
+export const prerender = false;
+
+const { user, perfil, supabase } = Astro.locals;
+if (!user || !perfil || !supabase) return Astro.redirect('/acceso?next=/archivo', 303);
+
+const [{ data: eventos }, { data: hipotesis }] = await Promise.all([
+  supabase.from('eventos').select('tipo, ref, created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(200),
+  supabase.from('hipotesis').select('id, texto, ref, estado, created_at').eq('user_id', user.id).order('created_at', { ascending: false }),
+]);
+
+const abiertos = new Set((eventos ?? []).filter(e => e.tipo === 'expediente_abierto').map(e => e.ref));
+const nExp = abiertos.size;
+const nHip = (hipotesis ?? []).length;
+const META_EXP = 5;
+const META_HIP = 1;
+const nivel = perfil.nivel as Nivel;
+const siguiente: Record<string, string | null> = { iniciado: 'complice', complice: 'cronista', cronista: null };
+const progreso = Math.min(100, Math.round(((Math.min(nExp, META_EXP) + Math.min(nHip, META_HIP)) / (META_EXP + META_HIP)) * 100));
+
+const ok = Astro.url.searchParams.get('ok');
+const error = Astro.url.searchParams.get('error');
+const mensajes: Record<string, string> = {
+  'ok:alias': 'Alias actualizado.',
+  'ok:hipotesis': 'Hipótesis recibida. Eva la leerá; no prometemos que la conteste.',
+  'ok:invitacion': 'Invitación canjeada. Tu nivel ha cambiado.',
+  'error:alias': 'El alias necesita al menos dos caracteres.',
+  'error:hipotesis': 'La hipótesis necesita al menos diez caracteres.',
+  'error:invitacion': 'Ese código no es válido o ya se ha usado.',
+  'error:borrar': 'Para borrar la cuenta hay que escribir BORRAR en el campo de confirmación.',
+};
+const aviso = ok ? mensajes[`ok:${ok}`] : error ? mensajes[`error:${error}`] : null;
+const avisoKind = ok ? 'is-ok' : error ? 'is-error' : '';
+const fmt = (d: string) => new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+const tipoLabel: Record<string, string> = { expediente_abierto: 'Expediente', resena_vista: 'Reseña', video_visto: 'Vídeo', noticia_leida: 'Noticia' };
+---
+
+<Layout title="Tu archivo — Boke Noir" description="Tu nivel de acceso, tu actividad y tus hipótesis en el archivo de Boke Noir.">
+  <main class="cuenta" data-surface="papel">
+    <div class="cuenta-inner">
+      <p class="eyebrow">Área de lectores</p>
+      <h1>Tu <span>archivo</span></h1>
+      <p class="lead">Hola, {perfil.alias ?? perfil.email}. Esto es lo que el archivo sabe de ti. Nada más.</p>
+      {aviso && <p class={`msg ${avisoKind}`} role="status">{aviso}</p>}
+
+      <div class="cuenta-grid">
+        <div class="cuenta-card">
+          <h3>Nivel de acceso</h3>
+          <p><span class={`nivel-badge nivel-${nivel}`}>{NIVEL_LABEL[nivel]}</span></p>
+          {siguiente[nivel] === 'complice' && (
+            <div class="progreso">
+              <p>Para pasar a <strong>Cómplice</strong>: abre {META_EXP} expedientes distintos y envía {META_HIP} hipótesis.</p>
+              <div class="progreso-bar"><span style={`width:${progreso}%`}></span></div>
+              <small>{nExp} de {META_EXP} expedientes · {Math.min(nHip, META_HIP)} de {META_HIP} hipótesis</small>
+            </div>
+          )}
+          {siguiente[nivel] === 'cronista' && <p>El nivel <strong>Cronista</strong> es solo por invitación. Si tienes un código, canjéalo más abajo.</p>}
+          {siguiente[nivel] === null && <p>Nivel máximo. Contribuyes al canon.</p>}
+          {perfil.es_admin && <p><a href="/admin">Panel de administración →</a></p>}
+        </div>
+
+        <div class="cuenta-card">
+          <h3>Actividad</h3>
+          <p>{nExp} expedientes abiertos · {nHip} hipótesis enviadas</p>
+          <ul class="lista">
+            {(eventos ?? []).slice(0, 8).map(e => (
+              <li><span>{tipoLabel[e.tipo] ?? e.tipo} · {e.ref}</span><time datetime={e.created_at}>{fmt(e.created_at)}</time></li>
+            ))}
+            {(eventos ?? []).length === 0 && <li><span class="muted">Todavía no has abierto nada. Empieza por <a href="/expedientes">la cronología</a>.</span></li>}
+          </ul>
+        </div>
+      </div>
+
+      <section id="hipotesis" aria-labelledby="hip-title">
+        <div class="cuenta-heading">
+          <div><p class="eyebrow">Complicidad</p><h2 id="hip-title">Dejar una hipótesis</h2></div>
+          <p>Quién miente, quién paga, quién sobrevive.<br />Cuenta como interacción.</p>
+        </div>
+        <form method="post" action="/api/cuenta" style="margin-top:1rem">
+          <input type="hidden" name="accion" value="hipotesis" />
+          <label for="ref">Sobre qué (opcional)</label>
+          <input type="text" id="ref" name="ref" placeholder="El Pacto de 1962, Ray Salazar, La Sota…" maxlength="120" />
+          <label for="texto">Tu hipótesis</label>
+          <textarea id="texto" name="texto" required minlength="10" maxlength="2000" placeholder="Yo creo que…"></textarea>
+          <button type="submit" class="btn-solid">Enviar al archivo</button>
+        </form>
+        {(hipotesis ?? []).length > 0 && (
+          <ul class="lista">
+            {(hipotesis ?? []).map(h => (
+              <li><span>{h.ref ? `${h.ref} · ` : ''}{h.texto.slice(0, 140)}{h.texto.length > 140 ? '…' : ''}</span><small>{h.estado} · {fmt(h.created_at)}</small></li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="pref-title">
+        <div class="cuenta-heading">
+          <div><p class="eyebrow">Preferencias</p><h2 id="pref-title">Tu nombre en el archivo</h2></div>
+        </div>
+        <form method="post" action="/api/cuenta" style="margin-top:1rem; max-width: 24rem">
+          <input type="hidden" name="accion" value="alias" />
+          <label for="alias">Alias</label>
+          <input type="text" id="alias" name="alias" value={perfil.alias ?? ''} minlength="2" maxlength="40" required />
+          <button type="submit" class="btn-line">Guardar alias</button>
+        </form>
+      </section>
+
+      {nivel !== 'cronista' && (
+        <section aria-labelledby="inv-title">
+          <div class="cuenta-heading">
+            <div><p class="eyebrow">Invitación</p><h2 id="inv-title">Canjear un código</h2></div>
+          </div>
+          <form method="post" action="/api/cuenta" style="margin-top:1rem; max-width: 24rem">
+            <input type="hidden" name="accion" value="invitacion" />
+            <label for="codigo">Código</label>
+            <input type="text" id="codigo" name="codigo" placeholder="BN-XXXXXXXX" maxlength="64" required />
+            <button type="submit" class="btn-line">Canjear</button>
+          </form>
+        </section>
+      )}
+
+      <section aria-labelledby="cuenta-title">
+        <div class="cuenta-heading">
+          <div><p class="eyebrow">Cuenta</p><h2 id="cuenta-title">Salir o borrar</h2></div>
+          <p>Borrar elimina tu perfil, tu actividad y tus hipótesis.<br />No hay copia.</p>
+        </div>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem; align-items:flex-start">
+          <form method="post" action="/api/salir"><button type="submit" class="btn-line">Cerrar sesión</button></form>
+          <form method="post" action="/api/cuenta" id="form-borrar" style="max-width:20rem">
+            <input type="hidden" name="accion" value="borrar" />
+            <label for="confirmar">Escribe BORRAR para confirmar</label>
+            <input type="text" id="confirmar" name="confirmar" autocomplete="off" />
+            <button type="submit" class="btn-danger">Borrar mi cuenta</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+</Layout>

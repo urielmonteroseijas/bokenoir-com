@@ -1,0 +1,41 @@
+---
+/**
+ * Entrega de contenido restringido: fragmento HTML de un expediente
+ * clasificado, solo si el lector tiene nivel suficiente. Lo carga el panel
+ * lateral de la cronología. Nunca forma parte del sitio estático.
+ */
+import { getEntry, render } from 'astro:content';
+import { nivelSuficiente, type Nivel } from '../../../../lib/supabase';
+
+export const prerender = false;
+export const partial = true;
+
+const slug = Astro.params.slug ?? '';
+const entry = await getEntry('expedientes', slug);
+if (!entry || entry.data.visibilidad === 'oculto') {
+  return new Response('<p class="exp-denied">Expediente no encontrado.</p>', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+let requerido = entry.data.nivelMinimo as Nivel;
+if (Astro.locals.supabase) {
+  const { data: o } = await Astro.locals.supabase
+    .from('contenido_overrides')
+    .select('visibilidad, nivel_minimo')
+    .eq('coleccion', 'expedientes')
+    .eq('slug', slug)
+    .maybeSingle();
+  if (o?.nivel_minimo) requerido = o.nivel_minimo as Nivel;
+  if (o?.visibilidad === 'oculto') {
+    return new Response('<p class="exp-denied">Expediente no encontrado.</p>', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }
+}
+
+const nivel: Nivel = Astro.locals.perfil?.nivel ?? 'visitante';
+if (!nivelSuficiente(nivel, requerido)) {
+  return new Response('<p class="exp-denied">Acceso restringido. Este expediente requiere un nivel de acceso superior.</p>', { status: 403, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+const { Content } = await render(entry);
+---
+<Content />

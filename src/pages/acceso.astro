@@ -1,0 +1,72 @@
+---
+/**
+ * ACCESO AL ARCHIVO — página estática; el alta y el acceso se hacen desde
+ * el navegador con el cliente de Supabase (enlace por correo o Google).
+ * El intercambio del código por sesión ocurre en /auth/callback (servidor).
+ */
+import Layout from '../layouts/Layout.astro';
+import '../styles/cuenta.css';
+---
+
+<Layout title="Acceso al archivo — Boke Noir" description="Entra en el archivo de Boke Noir: registro gratuito con enlace por correo o con Google.">
+  <main class="cuenta" data-surface="papel">
+    <div class="cuenta-inner narrow">
+      <p class="eyebrow">Área de lectores</p>
+      <h1>Acceso <span>al archivo</span></h1>
+      <p class="lead">Sin contraseña. Te enviamos un enlace al correo y con él entras. La primera vez, la cuenta se crea sola.</p>
+
+      <form id="form-magic" novalidate>
+        <label for="email">Correo electrónico</label>
+        <input type="email" id="email" name="email" autocomplete="email" required placeholder="tu@correo.es" />
+        <button type="submit" class="btn-solid btn-wide" id="btn-magic">Enviarme el enlace</button>
+      </form>
+
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+      <div class="cuenta-heading">
+        <h2>O con tu cuenta</h2>
+      </div>
+      <p style="margin-top:1rem">
+        <button type="button" class="btn-line btn-wide" id="btn-google">Entrar con Google</button>
+      </p>
+
+      <p class="msg" style="margin-top:2rem">Al entrar aceptas la <a href="/privacidad">política de privacidad</a>. Puedes borrar tu cuenta cuando quieras desde tu archivo.</p>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import { createBrowserClient } from '@supabase/ssr';
+
+  const sb = createBrowserClient(import.meta.env.PUBLIC_SUPABASE_URL, import.meta.env.PUBLIC_SUPABASE_ANON_KEY);
+  const params = new URLSearchParams(location.search);
+  const next = params.get('next') && params.get('next')!.startsWith('/') ? params.get('next')! : '/archivo';
+  const redirectTo = `${location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+
+  const msg = document.getElementById('msg')!;
+  const show = (text: string, kind: 'ok' | 'error' | '' = '') => {
+    msg.textContent = text;
+    msg.className = `msg ${kind ? `is-${kind}` : ''}`;
+  };
+  if (params.get('error') === 'enlace') show('El enlace no es válido o ha caducado. Pide otro.', 'error');
+
+  // Si ya hay sesión, no tiene sentido quedarse aquí.
+  sb.auth.getSession().then(({ data }) => { if (data.session) location.replace(next); });
+
+  document.getElementById('form-magic')!.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const email = (document.getElementById('email') as HTMLInputElement).value.trim();
+    if (!email || !email.includes('@')) { show('Escribe un correo válido.', 'error'); return; }
+    const btn = document.getElementById('btn-magic') as HTMLButtonElement;
+    btn.disabled = true; btn.textContent = 'Enviando…';
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
+    btn.disabled = false; btn.textContent = 'Enviarme el enlace';
+    if (error) { show('No se ha podido enviar el enlace. Inténtalo de nuevo en un minuto.', 'error'); return; }
+    show('Enlace enviado. Revisa el correo (y la carpeta de spam) y ábrelo en este mismo navegador.', 'ok');
+  });
+
+  document.getElementById('btn-google')!.addEventListener('click', async () => {
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+    if (error) show('No se ha podido iniciar el acceso con Google.', 'error');
+  });
+</script>

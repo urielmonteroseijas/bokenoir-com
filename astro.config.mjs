@@ -1,9 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import vercel from '@astrojs/vercel';
 
 export default defineConfig({
   site: 'https://bokenoir.com',
   trailingSlash: 'never',
+  // Sitio estático por defecto; las rutas de cuenta, administración y
+  // contenido restringido declaran `prerender = false` y se sirven en Vercel.
+  output: 'static',
+  adapter: vercel(),
   devToolbar: {
     enabled: false,
   },

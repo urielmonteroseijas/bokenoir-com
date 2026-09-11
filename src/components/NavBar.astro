@@ -146,12 +146,25 @@ function isActive(item: NavItem): boolean {
       <div><p class="about-kicker">Área de lectores</p><h2 id="access-title"><span>Acceso al</span> <strong>archivo</strong></h2></div>
       <button class="about-close" type="button" id="access-close" aria-label="Cerrar acceso">×</button>
     </header>
-    <div class="about-content"><section>
-      <h3>El archivo público está abierto</h3>
-      <p>El acceso con cuenta todavía no está disponible. Mientras tanto, puedes explorar las historias, los expedientes y las fichas sin registrarte.</p>
-      <div class="access-options"><button disabled>Iniciar sesión</button><button disabled>Crear cuenta</button></div>
-      <a href="/expedientes">Explorar los expedientes</a>
-    </section></div>
+    <div class="about-content">
+      <section id="access-anon">
+        <p class="about-index">Visitante</p>
+        <h3>El archivo público está abierto</h3>
+        <p>Con una cuenta gratuita pasas a <em>Iniciado</em>: guardas tu actividad, dejas hipótesis y, si sigues las pistas, el archivo te abre expedientes clasificados. Sin contraseña: un enlace al correo.</p>
+        <div class="access-options"><a class="access-btn" href="/acceso">Entrar o crear cuenta</a></div>
+        <a href="/expedientes">Explorar los expedientes</a>
+      </section>
+      <section id="access-logged" hidden>
+        <p class="about-index" id="access-nivel">Iniciado</p>
+        <h3 id="access-alias">—</h3>
+        <p>Tu actividad cuenta. Cuantos más expedientes abras y más hipótesis dejes, más te enseña el archivo.</p>
+        <div class="access-options">
+          <a class="access-btn" href="/archivo">Tu archivo</a>
+          <a class="access-btn access-btn-admin" href="/admin" id="access-admin" hidden>Administración</a>
+        </div>
+        <form method="post" action="/api/salir" class="access-salir"><button type="submit">Cerrar sesión</button></form>
+      </section>
+    </div>
   </div>
 </dialog>
 
@@ -212,6 +225,26 @@ function isActive(item: NavItem): boolean {
     aboutDialog?.showModal();
     document.body.classList.add('dialog-open');
   }));
+
+  // Estado de sesión (solo se consulta si hay cookie de Supabase).
+  if (document.cookie.includes('-auth-token')) {
+    fetch('/api/yo', { credentials: 'same-origin' })
+      .then(r => (r.ok ? r.json() : null))
+      .then((data: { user: { alias: string | null; nivel: string; es_admin: boolean } | null } | null) => {
+        const u = data?.user;
+        if (!u) return;
+        const labels: Record<string, string> = { iniciado: 'Iniciado', complice: 'Cómplice', cronista: 'Cronista' };
+        document.getElementById('access-anon')?.setAttribute('hidden', '');
+        document.getElementById('access-logged')?.removeAttribute('hidden');
+        const alias = document.getElementById('access-alias');
+        if (alias) alias.textContent = u.alias ?? 'Lector';
+        const nivel = document.getElementById('access-nivel');
+        if (nivel) nivel.textContent = labels[u.nivel] ?? u.nivel;
+        if (u.es_admin) document.getElementById('access-admin')?.removeAttribute('hidden');
+        document.getElementById('access-trigger')?.classList.add('is-logged');
+      })
+      .catch(() => {});
+  }
 
   const accessDialog = document.getElementById('access-dialog') as HTMLDialogElement | null;
   document.getElementById('access-trigger')?.addEventListener('click', () => {
@@ -615,8 +648,19 @@ function isActive(item: NavItem): boolean {
   .mobile-only { display: none; }
   .seal-tooltip { display: none; position: absolute; top: calc(100% + 10px); left: 0; padding: 0.65rem; white-space: nowrap; background: var(--bg-surface); border: 1px solid var(--gold-line); color: var(--text-main); font: 0.75rem var(--font-body); }
   .brand-seal-button:hover .seal-tooltip, .brand-seal-button:focus-visible .seal-tooltip { display: block; }
-  .access-options { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
-  .access-options button { padding: 0.8rem 1rem; border: 1px solid var(--gold-line); background: transparent; color: var(--text-muted); opacity: 0.6; }
+  .access-options { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .access-btn {
+    display: inline-flex; align-items: center; padding: 0.8rem 1.1rem; margin: 0 !important;
+    border: 1px solid var(--green) !important; background: rgba(42, 133, 103, 0.08); color: var(--green-soft) !important;
+    font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none;
+  }
+  .access-btn:hover { background: var(--green); color: var(--bg-deep) !important; }
+  .access-btn-admin { border-color: var(--gold-line) !important; background: transparent; color: var(--gold) !important; }
+  .access-salir { margin-top: 1.25rem; }
+  .access-salir button { background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--gold-line); }
+  .access-salir button:hover { color: var(--gold); }
+  .utility-link.is-logged { position: relative; color: var(--gold); }
+  .utility-link.is-logged::after { content: ''; position: absolute; top: 9px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--green-soft); box-shadow: 0 0 6px var(--green-soft); }
 
   @media (max-width: 960px) {
     .navbar-inner { gap: 0.5rem; padding-inline: 1rem; }

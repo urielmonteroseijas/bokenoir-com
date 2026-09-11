@@ -40,12 +40,13 @@ const clasificados = expedientes.length - publicos;
 // existiendo para enlaces directos.
 const allCharacters = await getCollection('characters');
 const allNovels = await getCollection('novels');
+// Los clasificados también tienen panel, pero vacío: su contenido lo entrega
+// el servidor (/api/contenido/expedientes/<slug>) solo a quien tenga nivel.
 const docs = await Promise.all(
   expedientes
-    .filter(e => e.data.visibilidad === 'publico')
     .map(async e => ({
       e,
-      Content: (await render(e)).Content,
+      Content: e.data.visibilidad === 'publico' ? (await render(e)).Content : null,
       fichas: e.data.relatedFichas
         .map(slug => allCharacters.find(c => c.id === slug))
         .filter((c): c is CollectionEntry<'characters'> => c !== undefined),
@@ -53,6 +54,7 @@ const docs = await Promise.all(
     })),
 );
 const statusLabel: Record<string, string> = { abierto: 'Abierto', 'en-curso': 'En curso', cerrado: 'Cerrado' };
+const nivelLabel: Record<string, string> = { visitante: 'Visitante', iniciado: 'Iniciado', complice: 'Cómplice', cronista: 'Cronista' };
 const formatLabel: Record<string, string> = { diario: 'Diario', dossier: 'Dossier' };
 ---
 
@@ -123,17 +125,18 @@ const formatLabel: Record<string, string> = { diario: 'Diario', dossier: 'Dossie
             )}
             {era.items.map(e => (
               e.data.visibilidad === 'clasificado' ? (
-                <li class="exp exp-clasificado" aria-label={`Expediente clasificado: ${e.data.title}`}>
+                <li class="exp exp-clasificado" data-exp-gated={e.id} aria-label={`Expediente clasificado: ${e.data.title}`}>
                   <span class="exp-code">{e.data.caseCode}<br /><small>{e.data.decade ?? e.data.year}</small></span>
                   <div class="exp-body">
                     <p class="exp-tags">
                       <span class="tag tag-clasificado">Clasificado</span>
-                      {e.data.nivelAcceso && <span class="tag tag-nivel">Nivel · {e.data.nivelAcceso}</span>}
+                      <span class="tag tag-nivel">Nivel · {nivelLabel[e.data.nivelMinimo]}</span>
                     </p>
                     <h3 class="exp-title"><s>{e.data.title}</s></h3>
                     <p class="exp-summary">{e.data.summary}</p>
                   </div>
                   <span class="exp-action exp-locked" aria-hidden="true">Acceso restringido</span>
+                  <button type="button" class="exp-action exp-unlock" data-exp-open={e.id} aria-haspopup="dialog" aria-controls={`exp-dialog-${e.id}`} hidden>Abrir →</button>
                 </li>
               ) : (
                 <li class="exp">
@@ -166,8 +169,9 @@ const formatLabel: Record<string, string> = { diario: 'Diario', dossier: 'Dossie
     // como la línea de tiempo); así el número de la década queda visible.
     const eraIndex = byEra.findIndex(era => era.items.some(i => i.id === e.id));
     const side = eraIndex % 2 === 0 ? 'right' : 'left';
+    const gated = e.data.visibilidad !== 'publico';
     return (
-    <dialog class="exp-dialog" id={`exp-dialog-${e.id}`} data-surface="papel" data-side={side} aria-labelledby={`exp-dialog-title-${e.id}`}>
+    <dialog class="exp-dialog" id={`exp-dialog-${e.id}`} data-surface="papel" data-side={side} data-gated={gated ? 'true' : undefined} aria-labelledby={`exp-dialog-title-${e.id}`}>
       <article class="exp-panel">
         <!-- Cabecera fija y resumida -->
         <header class="exp-panel-head">
@@ -193,7 +197,7 @@ const formatLabel: Record<string, string> = { diario: 'Diario', dossier: 'Dossie
           )}
 
           <div class="exp-doc">
-            <Content />
+            {Content ? <Content /> : <p class="exp-loading">Recuperando el expediente del archivo…</p>}
           </div>
 
           {(fichas.length > 0 || filtracion) && (
@@ -206,7 +210,7 @@ const formatLabel: Record<string, string> = { diario: 'Diario', dossier: 'Dossie
 
         <!-- Pie fijo con las acciones -->
         <footer class="exp-panel-foot">
-          <a href={`/expedientes/${e.id}`}>Página completa del expediente →</a>
+          {gated ? <span class="exp-foot-note">Expediente clasificado · entregado a tu nivel de acceso</span> : <a href={`/expedientes/${e.id}`}>Página completa del expediente →</a>}
           <button type="button" data-exp-close>Cerrar y volver al cronograma</button>
         </footer>
       </article>
@@ -227,12 +231,65 @@ const formatLabel: Record<string, string> = { diario: 'Diario', dossier: 'Dossie
     if (d.open) d.close();
     clearHash();
   }
+  // Sesión del lector: qué clasificados puede abrir (lo decide el servidor,
+  // con overrides incluidos) y si hay que registrar actividad.
+  let haySesion = false;
+  const desbloqueados = new Set<string>();
+
+  async function cargarGated(d: HTMLDialogElement, id: string) {
+    if (d.dataset.loaded === 'true') return;
+    const doc = d.querySelector<HTMLElement>('.exp-doc');
+    if (!doc) return;
+    try {
+      const res = await fetch(`/api/contenido/expedientes/${encodeURIComponent(id)}`, { credentials: 'same-origin' });
+      doc.innerHTML = await res.text();
+      if (res.ok) d.dataset.loaded = 'true';
+    } catch {
+      doc.innerHTML = '<p class="exp-denied">No se ha podido recuperar el expediente. Inténtalo de nuevo.</p>';
+    }
+  }
+
+  function registrar(id: string) {
+    if (!haySesion) return;
+    fetch('/api/evento', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ tipo: 'expediente_abierto', ref: id }),
+      keepalive: true,
+    }).catch(() => {});
+  }
+
   function openExp(id: string) {
     const d = dialogs.get(id);
     if (!d || d.open) return;
+    if (d.dataset.gated === 'true' && !desbloqueados.has(id)) return;
     d.showModal();
     d.querySelector<HTMLElement>('.exp-panel-scroll')?.scrollTo(0, 0);
     history.replaceState(null, '', `#exp-${id}`);
+    if (d.dataset.gated === 'true') cargarGated(d, id);
+    registrar(id);
+  }
+
+  // Solo se consulta al servidor si hay cookie de sesión de Supabase.
+  if (document.cookie.includes('-auth-token')) {
+    fetch('/api/desbloqueos', { credentials: 'same-origin' })
+      .then(r => (r.ok ? r.json() : null))
+      .then((data: { nivel: string; slugs: string[] } | null) => {
+        if (!data) return;
+        haySesion = data.nivel !== 'visitante';
+        for (const slug of data.slugs) {
+          desbloqueados.add(slug);
+          const li = document.querySelector<HTMLElement>(`[data-exp-gated="${slug}"]`);
+          if (!li) continue;
+          li.classList.add('is-unlocked');
+          li.querySelector<HTMLElement>('.exp-locked')?.setAttribute('hidden', '');
+          li.querySelector<HTMLElement>('.exp-unlock')?.removeAttribute('hidden');
+        }
+        // Enlace directo a un clasificado ya desbloqueado
+        if (location.hash.startsWith('#exp-')) openFromHash();
+      })
+      .catch(() => {});
   }
 
   document.querySelectorAll<HTMLDialogElement>('dialog.exp-dialog').forEach(d => {
@@ -659,8 +716,15 @@ const formatLabel: Record<string, string> = { diario: 'Diario', dossier: 'Dossie
   }
   .exp-action:hover { background: var(--green); color: var(--bg-deep); }
 
-  /* Clasificado: tachado, sin enlace */
+  /* Clasificado: tachado, sin enlace. Desbloqueado por nivel: se abre. */
   .exp-clasificado { opacity: 0.85; }
+  .exp-clasificado.is-unlocked { opacity: 1; }
+  .exp-clasificado.is-unlocked .exp-title { color: var(--gold); }
+  .exp-clasificado.is-unlocked .exp-title s { text-decoration: none; }
+  .exp-clasificado.is-unlocked .tag-clasificado { color: var(--green); border-color: var(--green); border-style: solid; transform: none; }
+  .exp-unlock { cursor: pointer; background: transparent; }
+  .exp-loading, :global(.exp-denied) { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--text-muted); }
+  .exp-foot-note { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-faint); }
   .exp-clasificado .exp-title { color: var(--text-muted); }
   .exp-clasificado .exp-title s { text-decoration-color: var(--blood-soft); text-decoration-thickness: 2px; }
   .exp-clasificado .exp-summary { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.06em; color: var(--text-faint); }

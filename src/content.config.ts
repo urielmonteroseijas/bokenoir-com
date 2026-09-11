@@ -137,8 +137,12 @@ const expedientes = defineCollection({
      *   oculto      — no aparece en ningún sitio (borrador o spoiler).
      */
     visibilidad: z.enum(['publico', 'clasificado', 'oculto']).default('publico'),
-    /** Nivel de acceso que desbloquearía un clasificado (Iniciado · Cómplice · Cronista) */
-    nivelAcceso: z.string().optional(),
+    /**
+     * Nivel mínimo para leer el contenido. Un clasificado con nivelMinimo
+     * 'complice' se muestra tachado a visitantes e iniciados y se abre en
+     * el panel para cómplices y cronistas (entregado desde servidor).
+     */
+    nivelMinimo: z.enum(['visitante', 'iniciado', 'complice', 'cronista']).default('visitante'),
   }),
 });
 

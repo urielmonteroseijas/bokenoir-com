@@ -2,11 +2,10 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "astro-dev",
+      "name": "bokenoir-dev-4399",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
-      "port": 4321,
-      "autoPort": true
+      "runtimeArgs": ["run", "dev", "--", "--port", "4399"],
+      "port": 4399
     }
   ]
 }

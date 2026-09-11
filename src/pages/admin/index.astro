@@ -1,0 +1,207 @@
+---
+/**
+ * PANEL DE ADMINISTRACIÓN (solo perfiles con es_admin; el resto recibe 404).
+ * Usuarios y niveles, invitaciones, hipótesis, contenido con visibilidad
+ * efectiva (frontmatter + overrides) y métricas.
+ */
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { createSupabaseAdmin, NIVEL_LABEL } from '../../lib/supabase';
+import '../../styles/cuenta.css';
+
+export const prerender = false;
+
+const { perfil } = Astro.locals;
+if (!perfil?.es_admin) return new Response('No encontrado', { status: 404 });
+
+const admin = createSupabaseAdmin();
+const [{ data: perfiles }, { data: eventos }, { data: hipotesis }, { data: invitaciones }, { data: overrides }] = await Promise.all([
+  admin.from('perfiles').select('id, email, alias, nivel, es_admin, created_at').order('created_at', { ascending: false }),
+  admin.from('eventos').select('user_id, tipo, ref, created_at').order('created_at', { ascending: false }).limit(2000),
+  admin.from('hipotesis').select('id, user_id, texto, ref, estado, created_at').order('created_at', { ascending: false }).limit(200),
+  admin.from('invitaciones').select('codigo, nivel, usos, usos_max, created_at').order('created_at', { ascending: false }),
+  admin.from('contenido_overrides').select('coleccion, slug, visibilidad, nivel_minimo, updated_at'),
+]);
+
+const porUsuario = new Map<string, { exp: Set<string>; hip: number; ultimo: string | null }>();
+for (const e of eventos ?? []) {
+  const u = porUsuario.get(e.user_id) ?? { exp: new Set(), hip: 0, ultimo: null };
+  if (e.tipo === 'expediente_abierto') u.exp.add(e.ref);
+  if (!u.ultimo || e.created_at > u.ultimo) u.ultimo = e.created_at;
+  porUsuario.set(e.user_id, u);
+}
+for (const h of hipotesis ?? []) {
+  const u = porUsuario.get(h.user_id) ?? { exp: new Set(), hip: 0, ultimo: null };
+  u.hip += 1;
+  porUsuario.set(h.user_id, u);
+}
+const aliasDe = new Map((perfiles ?? []).map(p => [p.id, p.alias ?? p.email]));
+
+const expedientes = (await getCollection('expedientes')).sort((a, b) => (a.data.year ?? 0) - (b.data.year ?? 0));
+const ovMap = new Map((overrides ?? []).map(o => [`${o.coleccion}/${o.slug}`, o]));
+
+const hace7 = new Date(Date.now() - 7 * 864e5).toISOString();
+const kpis = {
+  usuarios: (perfiles ?? []).length,
+  complices: (perfiles ?? []).filter(p => p.nivel !== 'iniciado').length,
+  activos7: new Set((eventos ?? []).filter(e => e.created_at > hace7).map(e => e.user_id)).size,
+  hipotesis: (hipotesis ?? []).length,
+  pendientes: (hipotesis ?? []).filter(h => h.estado === 'recibida').length,
+};
+const ok = Astro.url.searchParams.get('ok');
+const error = Astro.url.searchParams.get('error');
+const fmt = (d: string) => new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+
+<Layout title="Administración — Boke Noir" description="Panel de administración del archivo.">
+  <main class="cuenta" data-surface="papel">
+    <div class="cuenta-inner">
+      <p class="eyebrow">Fuera de ficción · Solo administración</p>
+      <h1>Panel <span>del archivo</span></h1>
+      <p class="lead">Quién entra, hasta dónde llega y qué se puede leer. Los cambios de visibilidad se aplican al momento en el servidor; el sitio estático los refleja en el siguiente despliegue.</p>
+      {ok && <p class="msg is-ok" role="status">Cambio guardado.</p>}
+      {error && <p class="msg is-error" role="status">No se pudo aplicar el cambio ({error}).</p>}
+
+      <div class="kpis">
+        <div class="kpi"><strong>{kpis.usuarios}</strong><span>Lectores</span></div>
+        <div class="kpi"><strong>{kpis.complices}</strong><span>Cómplices o más</span></div>
+        <div class="kpi"><strong>{kpis.activos7}</strong><span>Activos 7 días</span></div>
+        <div class="kpi"><strong>{kpis.hipotesis}</strong><span>Hipótesis</span></div>
+        <div class="kpi"><strong>{kpis.pendientes}</strong><span>Sin leer</span></div>
+      </div>
+
+      <section id="usuarios" aria-labelledby="u-title">
+        <div class="cuenta-heading"><div><p class="eyebrow">Lectores</p><h2 id="u-title">Usuarios y niveles</h2></div><p>La progresión automática solo sube a Cómplice.<br />Cronista y administración, a mano.</p></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Alias</th><th>Correo</th><th>Alta</th><th>Exp.</th><th>Hip.</th><th>Última actividad</th><th>Nivel</th></tr></thead>
+            <tbody>
+              {(perfiles ?? []).map(p => {
+                const u = porUsuario.get(p.id);
+                return (
+                  <tr>
+                    <td>{p.alias ?? '—'}{p.es_admin && <span class="nivel-badge nivel-cronista" style="margin-left:.5rem">admin</span>}</td>
+                    <td class="muted">{p.email}</td>
+                    <td class="muted">{fmt(p.created_at)}</td>
+                    <td>{u?.exp.size ?? 0}</td>
+                    <td>{u?.hip ?? 0}</td>
+                    <td class="muted">{u?.ultimo ? fmt(u.ultimo) : '—'}</td>
+                    <td>
+                      <form method="post" action="/api/admin">
+                        <input type="hidden" name="accion" value="nivel" />
+                        <input type="hidden" name="id" value={p.id} />
+                        <select name="nivel" aria-label={`Nivel de ${p.alias ?? p.email}`}>
+                          {(['iniciado', 'complice', 'cronista'] as const).map(n => <option value={n} selected={p.nivel === n}>{NIVEL_LABEL[n]}</option>)}
+                        </select>
+                        {p.id !== perfil.id && <label style="display:flex;gap:.3rem;align-items:center"><input type="checkbox" name="es_admin" checked={p.es_admin} /> admin</label>}
+                        <button type="submit" class="btn-line">Guardar</button>
+                      </form>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="invitaciones" aria-labelledby="i-title">
+        <div class="cuenta-heading"><div><p class="eyebrow">Cronistas</p><h2 id="i-title">Invitaciones</h2></div></div>
+        <form method="post" action="/api/admin" style="margin-top:1rem; display:grid; grid-template-columns: 1fr auto auto auto; gap:.5rem; align-items:end">
+          <input type="hidden" name="accion" value="invitacion" />
+          <div><label for="codigo">Código (vacío = aleatorio)</label><input type="text" id="codigo" name="codigo" maxlength="32" /></div>
+          <div><label for="inv-nivel">Nivel</label><select id="inv-nivel" name="nivel"><option value="cronista">Cronista</option><option value="complice">Cómplice</option></select></div>
+          <div><label for="usos">Usos</label><input type="text" id="usos" name="usos_max" value="1" style="width:5rem" /></div>
+          <button type="submit" class="btn-solid">Crear</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Código</th><th>Nivel</th><th>Usos</th><th>Creada</th></tr></thead>
+            <tbody>
+              {(invitaciones ?? []).map(i => <tr><td>{i.codigo}</td><td>{NIVEL_LABEL[i.nivel as keyof typeof NIVEL_LABEL]}</td><td>{i.usos} / {i.usos_max}</td><td class="muted">{fmt(i.created_at)}</td></tr>)}
+              {(invitaciones ?? []).length === 0 && <tr><td colspan="4" class="muted">Sin invitaciones.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="hipotesis" aria-labelledby="h-title">
+        <div class="cuenta-heading"><div><p class="eyebrow">Complicidad</p><h2 id="h-title">Hipótesis de los lectores</h2></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lector</th><th>Sobre</th><th>Hipótesis</th><th>Fecha</th><th>Estado</th></tr></thead>
+            <tbody>
+              {(hipotesis ?? []).map(h => (
+                <tr>
+                  <td>{aliasDe.get(h.user_id) ?? '—'}</td>
+                  <td class="muted">{h.ref ?? '—'}</td>
+                  <td>{h.texto}</td>
+                  <td class="muted">{fmt(h.created_at)}</td>
+                  <td>
+                    <form method="post" action="/api/admin">
+                      <input type="hidden" name="accion" value="hipotesis" />
+                      <input type="hidden" name="id" value={h.id} />
+                      <select name="estado" aria-label="Estado">
+                        {['recibida', 'leida', 'destacada', 'descartada'].map(s => <option value={s} selected={h.estado === s}>{s}</option>)}
+                      </select>
+                      <button type="submit" class="btn-line">Ok</button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+              {(hipotesis ?? []).length === 0 && <tr><td colspan="5" class="muted">Todavía nadie se ha atrevido.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="contenido" aria-labelledby="c-title">
+        <div class="cuenta-heading"><div><p class="eyebrow">Archivo</p><h2 id="c-title">Expedientes y visibilidad</h2></div><p>El valor del fichero es el de partida.<br />Un override lo sustituye sin desplegar.</p></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Año</th><th>Expediente</th><th>Fichero</th><th>Override</th></tr></thead>
+            <tbody>
+              {expedientes.map(e => {
+                const o = ovMap.get(`expedientes/${e.id}`);
+                return (
+                  <tr>
+                    <td class="muted">{e.data.year ?? '—'}</td>
+                    <td>{e.data.title}<br /><small class="muted" style="font-family:var(--font-mono);font-size:.6rem;letter-spacing:.14em">{e.data.caseCode}</small></td>
+                    <td class="muted">{e.data.visibilidad} · {e.data.nivelMinimo}</td>
+                    <td>
+                      <form method="post" action="/api/admin">
+                        <input type="hidden" name="accion" value="override" />
+                        <input type="hidden" name="coleccion" value="expedientes" />
+                        <input type="hidden" name="slug" value={e.id} />
+                        <select name="visibilidad" aria-label="Visibilidad">
+                          <option value="" selected={!o?.visibilidad}>— fichero —</option>
+                          {['publico', 'clasificado', 'oculto'].map(v => <option value={v} selected={o?.visibilidad === v}>{v}</option>)}
+                        </select>
+                        <select name="nivel_minimo" aria-label="Nivel mínimo">
+                          <option value="" selected={!o?.nivel_minimo}>— fichero —</option>
+                          {['visitante', 'iniciado', 'complice', 'cronista'].map(n => <option value={n} selected={o?.nivel_minimo === n}>{n}</option>)}
+                        </select>
+                        <button type="submit" class="btn-line">Guardar</button>
+                      </form>
+                      {o && (
+                        <form method="post" action="/api/admin" style="margin-top:.35rem">
+                          <input type="hidden" name="accion" value="override-quitar" />
+                          <input type="hidden" name="coleccion" value="expedientes" />
+                          <input type="hidden" name="slug" value={e.id} />
+                          <button type="submit" class="btn-line">Quitar override</button>
+                        </form>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p style="margin-top:2.5rem"><a href="/archivo">← Tu archivo</a></p>
+    </div>
+  </main>
+</Layout>
