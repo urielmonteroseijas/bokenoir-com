@@ -8,12 +8,15 @@ interface Props {
   description?: string;
   /** Image relative to /public for OpenGraph (optional). */
   ogImage?: string;
+  /** Oculta el Footer global cuando la página integra su propio cierre (ej. portada en pantallas). */
+  hideFooter?: boolean;
 }
 
 const {
   title,
   description = 'Boke Noir — universo de novela negra malaguita. Tres novelas, cuatro protagonistas, una Costa del Sol que esconde más de lo que enseña.',
   ogImage,
+  hideFooter = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
@@ -50,6 +53,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString();
   <body>
     <NavBar />
     <slot />
-    <Footer />
+    {!hideFooter && <Footer />}
   </body>
 </html>
