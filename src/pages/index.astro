@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import Footer from '../components/Footer.astro';
 import ShowReader from '../components/ShowReader.astro';
 import { getPublicStories } from '../lib/stories';
 
@@ -13,7 +14,6 @@ const [allNovels, allCharacters, allExpedientes, stories] = await Promise.all([
 
 const publishedCount = allNovels.filter(n => n.data.status === 'publicada').length;
 const clasificadosCount = allExpedientes.filter(e => e.data.visibilidad === 'clasificado').length;
-const year = new Date().getFullYear();
 ---
 
 <Layout
@@ -232,21 +232,7 @@ const year = new Date().getFullYear();
         </div>
       </div>
 
-      <footer class="deck-footer" aria-label="Pie de página">
-        <div class="deck-footer-links">
-          <a href="/novelas">Novelas</a>
-          <a href="/historias">Historias</a>
-          <a href="/cronologia">Cronología</a>
-          <a href="/personajes">Personajes</a>
-          <a href="/la-mirada-de-eva">La Mirada de Eva</a>
-          <a href="/hipotesis">Hipótesis</a>
-          <a href="/genero">Manifiesto</a>
-          <a href="/privacidad">Privacidad</a>
-        </div>
-        <p class="deck-footer-copy">
-          ⌁ Obra de ficción de Uriel Montero Seijas · Cualquier parecido con la realidad forma parte del juego · © {year} Boke Noir
-        </p>
-      </footer>
+      <Footer flush={true} />
     </section>
   </main>
 
@@ -1022,43 +1008,6 @@ const year = new Date().getFullYear();
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--gold);
-  }
-
-  .deck-footer {
-    border-top: 1px solid var(--gold-line);
-    background: var(--bg-surface);
-    padding: 0.85rem 2rem 1rem;
-    text-align: center;
-  }
-
-  .deck-footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.45rem 1.35rem;
-    margin-bottom: 0.45rem;
-  }
-
-  .deck-footer-links a {
-    font-family: var(--font-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    text-decoration: none;
-    transition: color 0.2s ease;
-  }
-
-  .deck-footer-links a:hover {
-    color: var(--gold);
-  }
-
-  .deck-footer-copy {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.56rem;
-    letter-spacing: 0.1em;
-    color: var(--text-faint);
   }
 
   /* ---------- NAVEGADOR LATERAL DE PANTALLAS (SOLO ESCRITORIO) ---------- */

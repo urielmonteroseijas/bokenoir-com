@@ -1,141 +1,95 @@
 ---
+interface Props {
+  /** Sin margen superior cuando el pie cierra una vista monopantalla (portada o /novelas). */
+  flush?: boolean;
+}
+
+const { flush = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
-<footer>
-  <div class="footer-inner">
-    <div class="footer-col footer-marca">
-      <h4>Boke Noir</h4>
-      <p>
-        Novela negra, crónicas visuales y archivos criminales en Málaga y la Costa del Sol. Cada historia se puede abrir por separado.
-      </p>
-    </div>
+<footer class:list={['site-footer', { 'is-flush': flush }]} aria-label="Pie de página">
+  <nav class="site-footer-links" aria-label="Enlaces del pie de página">
+    <a href="/novelas">Novelas</a>
+    <a href="/historias">Historias</a>
+    <a href="/cronologia">Cronología</a>
+    <a href="/personajes">Personajes</a>
+    <a href="/la-mirada-de-eva">La Mirada de Eva</a>
+    <a href="/hipotesis">Hipótesis</a>
+    <a href="/genero">Manifiesto</a>
+    <a href="/contacto">Contacto</a>
+    <a href="/privacidad">Privacidad</a>
+    <a href="https://urielmonteroseijas.com" target="_blank" rel="noopener noreferrer">
+      Uriel Montero Seijas ↗
+    </a>
+    <a href="https://www.instagram.com/urielmonteroseijas/" target="_blank" rel="noopener noreferrer">
+      Instagram ↗
+    </a>
+  </nav>
 
-    <div class="footer-col">
-      <h4>Explorar</h4>
-      <ul>
-        <li><a href="/">Inicio</a></li>
-        <li><a href="/novelas">Novelas</a></li>
-        <li><a href="/historias">Historias</a></li>
-        <li><a href="/cronologia">Cronología</a></li>
-        <li><a href="/personajes">Personajes</a></li>
-        <li><a href="/hipotesis">Tablón de hipótesis</a></li>
-      </ul>
-    </div>
-
-    <div class="footer-col">
-      <h4>Proyecto y canales</h4>
-      <ul>
-        <li><a href="/la-mirada-de-eva">La Mirada de Eva</a></li>
-        <li><a href="/genero">Manifiesto del género</a></li>
-        <li><a href="/archivo">Mi archivo</a></li>
-        <li><a href="/contacto">Contacto</a></li>
-        <li><a href="/privacidad">Privacidad</a></li>
-        <li>
-          <a href="https://urielmonteroseijas.com" target="_blank" rel="noopener noreferrer">
-            Uriel Montero Seijas ↗
-          </a>
-        </li>
-        <li>
-          <a href="https://www.instagram.com/urielmonteroseijas/" target="_blank" rel="noopener noreferrer">
-            Instagram · @urielmonteroseijas ↗
-          </a>
-        </li>
-      </ul>
-    </div>
-  </div>
-
-  <p class="footer-disclaimer">
-    ⌁ Fuera de ficción — Boke Noir es una obra de Uriel Montero Seijas.
-    Cualquier parecido con la realidad forma parte del juego.
+  <p class="site-footer-copy">
+    ⌁ Obra de ficción de Uriel Montero Seijas · Cualquier parecido con la realidad forma parte del juego · © {year} Boke Noir
   </p>
-  <p class="footer-copy">© {year} Uriel Montero Seijas · Boke Noir</p>
 </footer>
 
 <style>
-  footer {
-    padding: 4rem 2rem 3rem;
+  .site-footer {
     border-top: 1px solid var(--gold-line);
     background: var(--bg-surface);
-    margin-top: var(--rhythm);
+    padding: 0.85rem 1.75rem 0.95rem;
+    text-align: center;
+    margin-top: clamp(2.5rem, 5vh, 4rem);
+    flex-shrink: 0;
   }
 
-  .footer-inner {
-    max-width: 72rem;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 3rem;
+  .site-footer.is-flush,
+  :global([data-surface='papel']) + .site-footer {
+    margin-top: 0;
   }
 
-  @media (max-width: 720px) {
-    .footer-inner {
-      grid-template-columns: 1fr;
-      gap: 2.25rem;
-    }
+  .site-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem 1.05rem;
+    max-width: 78rem;
+    margin: 0 auto 0.42rem;
   }
 
-  .footer-col h4 {
+  .site-footer-links a {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 500;
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    letter-spacing: 0.32em;
-    color: var(--gold);
-    margin: 0 0 1rem;
-  }
-
-  .footer-marca p {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 0.95rem;
-    color: var(--text-muted);
-    line-height: 1.55;
-    max-width: 24rem;
-    margin: 0;
-  }
-
-  .footer-col ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.55rem;
-  }
-
-  .footer-col a {
-    font-family: var(--font-body);
-    font-size: 0.88rem;
     color: var(--text-muted);
     text-decoration: none;
+    white-space: nowrap;
     transition: color 0.2s ease;
   }
 
-  .footer-col a:hover {
+  .site-footer-links a:hover {
     color: var(--gold);
   }
 
-  .footer-disclaimer {
+  .site-footer-copy {
+    margin: 0 auto;
     max-width: 72rem;
-    margin: 3rem auto 0;
-    padding-top: 1.5rem;
-    border-top: 1px solid rgba(217, 162, 78, 0.12);
     font-family: var(--font-mono);
-    font-size: 0.68rem;
-    line-height: 1.6;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-    text-align: center;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    line-height: 1.45;
+    color: var(--text-faint);
   }
 
-  .footer-copy {
-    max-width: 72rem;
-    margin: 1rem auto 0;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.16em;
-    color: var(--text-faint);
-    text-transform: uppercase;
-    text-align: center;
+  @media (max-width: 640px) {
+    .site-footer {
+      padding: 1.25rem 1.25rem 1.4rem;
+    }
+
+    .site-footer-links {
+      gap: 0.55rem 0.95rem;
+      margin-bottom: 0.65rem;
+    }
   }
 </style>

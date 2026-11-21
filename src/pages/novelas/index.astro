@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import Footer from '../../components/Footer.astro';
 import NovelCard from '../../components/NovelCard.astro';
 
 const novels = (await getCollection('novels')).sort(
@@ -11,24 +12,29 @@ const novels = (await getCollection('novels')).sort(
 <Layout
   title="Novelas — Boke Noir"
   description="Las novelas del universo Boke Noir: Las Reglas de la Noche, La Sota de Corazones y La Pequeña Fenicia. Sinopsis, muestras de lectura y enlaces."
+  hideFooter={true}
 >
-  <main class="novelas-page">
-    <header class="page-head">
-      <p class="eyebrow">El núcleo editorial</p>
-      <h1 class="display-title">
-        <span class="gold">Las</span> <span class="light">novelas</span>
-      </h1>
-      <p class="lead">
-        Dos novelas publicadas y una tercera en desarrollo — abre cualquier ficha para leer la muestra directa en el ShowReader.
-      </p>
-    </header>
+  <div class="novelas-shell">
+    <main class="novelas-page">
+      <header class="page-head">
+        <p class="eyebrow">El núcleo editorial</p>
+        <h1 class="display-title">
+          <span class="gold">Las</span> <span class="light">novelas</span>
+        </h1>
+        <p class="lead">
+          Dos novelas publicadas y una tercera en desarrollo — abre cualquier ficha para leer la muestra directa en el ShowReader.
+        </p>
+      </header>
 
-    <div class="grid">
-      {novels.map(novel => (
-        <NovelCard novel={novel} variant="grid" />
-      ))}
-    </div>
-  </main>
+      <div class="grid">
+        {novels.map(novel => (
+          <NovelCard novel={novel} variant="grid" />
+        ))}
+      </div>
+    </main>
+
+    <Footer flush={true} />
+  </div>
 </Layout>
 
 <style>
@@ -36,56 +42,86 @@ const novels = (await getCollection('novels')).sort(
     padding-top: var(--nav-height);
   }
 
+  .novelas-shell {
+    min-height: var(--slide-height);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
   .novelas-page {
-    padding: clamp(1rem, 2.2vh, 2.5rem) 2rem 2rem;
+    flex: 1;
+    width: 100%;
     max-width: 78rem;
     margin: 0 auto;
-    min-height: var(--slide-height);
+    padding: clamp(0.9rem, 2vh, 2.25rem) 2rem clamp(1.1rem, 2.2vh, 2.25rem);
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
 
+  /* Vista monopantalla en escritorio: todo visible de un golpe sin barra de scroll */
+  @media (min-width: 1024px) and (min-height: 620px) {
+    :global(html),
+    :global(body) {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .novelas-shell {
+      height: var(--slide-height);
+      max-height: var(--slide-height);
+      overflow: hidden;
+    }
+
+    .novelas-page {
+      min-height: 0;
+      padding: clamp(0.55rem, 1.4vh, 1.75rem) 2rem;
+    }
+  }
+
   .page-head {
     text-align: center;
     max-width: 54rem;
-    margin: 0 auto clamp(1.1rem, 2.4vh, 2.25rem);
+    margin: 0 auto clamp(0.85rem, 2vh, 2rem);
   }
 
   .page-head .eyebrow {
-    margin-bottom: 0.35rem;
+    font-size: clamp(0.7rem, 1vw, 0.85rem);
+    margin-bottom: 0.25rem;
   }
 
   .page-head .display-title {
-    font-size: clamp(1.95rem, 3.8vw, 3.1rem);
+    font-size: clamp(1.85rem, 3.4vw, 3rem);
+    margin: 0;
   }
 
   .lead {
     font-family: var(--font-display);
     font-style: italic;
-    font-size: clamp(0.92rem, 1.35vw, 1.08rem);
+    font-size: clamp(0.88rem, 1.25vw, 1.04rem);
     color: var(--text-muted);
-    line-height: 1.45;
-    margin: 0.5rem auto 0;
+    line-height: 1.42;
+    margin: 0.35rem auto 0;
   }
 
   .grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(1.25rem, 2.8vw, 2.5rem);
-    max-width: 64rem;
+    max-width: 68rem;
     width: 100%;
     margin: 0 auto;
   }
 
   @media (max-width: 780px) {
     .novelas-page {
-      padding-inline: 1.25rem;
+      padding: 1.75rem 1.25rem 2.5rem;
       justify-content: flex-start;
     }
     .grid {
       grid-template-columns: 1fr;
-      gap: 2.75rem;
+      gap: 2.5rem;
       max-width: 19rem;
     }
   }

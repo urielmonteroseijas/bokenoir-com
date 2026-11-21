@@ -144,9 +144,9 @@ const ctaLabel = status === 'publicada' ? 'Leer muestra y ficha →' : 'Ver avan
 
   /* Variante "grid" — tarjeta del índice con portadas 2:3 limpias y texto holgado */
   .card-grid {
-    --cover-h: min(42svh, 21rem);
+    --cover-h: min(40svh, 20rem);
     width: 100%;
-    max-width: 18rem;
+    max-width: 19.5rem;
     margin-inline: auto;
     align-items: center;
     text-align: center;
@@ -171,8 +171,8 @@ const ctaLabel = status === 'publicada' ? 'Leer muestra y ficha →' : 'Ver avan
     gap: 0.5rem;
   }
   .card-grid .eyebrow-mini { font-size: 0.58rem; }
-  .card-grid .title { font-size: 1.22rem; }
-  .card-grid .tagline { font-size: 0.86rem; }
+  .card-grid .title { font-size: 1.2rem; }
+  .card-grid .tagline { font-size: 0.85rem; }
 
   /* Variante "compact" — tarjeta de "Otras novelas" en ficha individual */
   .card-compact { gap: 0.65rem; }
@@ -181,13 +181,24 @@ const ctaLabel = status === 'publicada' ? 'Leer muestra y ficha →' : 'Ver avan
   .card-compact .tagline { font-size: 0.82rem; }
   .card-compact .status { font-size: 0.48rem; padding: 0.12rem 0.38rem; }
 
-  @media (max-height: 760px) and (min-width: 781px) {
+  @media (max-height: 780px) and (min-width: 781px) {
     .card-grid {
-      gap: 0.65rem;
-      --cover-h: min(37svh, 15.5rem);
+      gap: 0.55rem;
+      --cover-h: min(33svh, 14.25rem);
     }
-    .card-grid .title { font-size: 1.12rem; }
-    .card-grid .tagline { font-size: 0.8rem; }
-    .card-grid .card-cta { padding-top: 0.4rem; }
+    .card-grid .meta-row { margin-bottom: 0.25rem; }
+    .card-grid .title { font-size: 1.1rem; margin-bottom: 0.25rem; }
+    .card-grid .tagline { font-size: 0.79rem; line-height: 1.36; }
+    .card-grid .card-cta { padding-top: 0.35rem; }
+  }
+
+  @media (max-height: 670px) and (min-width: 781px) {
+    .card-grid {
+      gap: 0.48rem;
+      --cover-h: min(31svh, 13rem);
+    }
+    .card-grid .title { font-size: 1.04rem; }
+    .card-grid .tagline { font-size: 0.76rem; }
+    .card-grid .card-cta { font-size: 0.54rem; padding-top: 0.28rem; }
   }
 </style>
