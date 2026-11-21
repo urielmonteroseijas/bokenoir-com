@@ -8,12 +8,16 @@ summary: 'Tres corrientes que no tenían nada que ver entre sí: un régimen que
 eyebrow: 'Años 60 · Antecedentes'
 cover: '/images/secuencias/la-tormenta-perfecta/06-la-tormenta.jpg'
 relatedFiltracion: 'la-pequena-fenicia'
-relatedFichas: []
+relatedFichas:
+  - mario-salazar
 order: 1
 year: 1960
 decade: '1959 – 1962'
 secuencia: 'la-tormenta-perfecta'
 visibilidad: 'publico'
+storyKind: 'cronica'
+novelOrigin: 'Crónica histórica del universo · no pertenece a ninguna novela'
+arc: 'origen-1962'
 ---
 
 > ▢ **DOSSIER PROVISIONAL.** Versión escrita de la secuencia gráfica del mismo nombre. Pendiente de validación y reescritura por el autor. Los hechos históricos son exactos; la ficción lleva siempre un nombre del universo.

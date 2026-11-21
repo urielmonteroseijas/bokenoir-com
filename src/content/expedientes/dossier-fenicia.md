@@ -10,6 +10,7 @@ relatedFiltracion: 'la-pequena-fenicia'
 relatedFichas:
   - ray-salazar
   - natalia-clemente
+  - mario-salazar
 order: 2
 year: 2026
 decade: 'Dossier transversal · 1960 – 2026'
@@ -22,7 +23,7 @@ decade: 'Dossier transversal · 1960 – 2026'
 ### 1960 - 1970 · La Cimentación del Capital
 ![Especulación inmobiliaria de los 60 en Marbella](/images/archivo/canaan-60s.png)
 
-*   **Hecho Clave:** Mauricio Salazar inicia la adquisición masiva de terrenos agrícolas en Marbella antes del boom turístico.
+*   **Hecho Clave:** Mario Salazar inicia la adquisición masiva de terrenos agrícolas en Marbella antes del boom turístico.
 *   **Detalles:** Negocios no documentados con capitales procedentes del protectorado y del norte de África. La administración local otorga las primeras licencias de obras sin control financiero.
 *   **Anotación CNI:** Se sientan las bases financieras de la fortuna Salazar mediante la recalificación de fincas rústicas a urbanizables de lujo.
 
@@ -49,6 +50,6 @@ decade: 'Dossier transversal · 1960 – 2026'
 ### 2020 · El Retorno y la Vigilancia Activa
 ![Vigilancia policial en Puerto Banús](/images/archivo/canaan-20s.png)
 
-*   **Hecho Clave:** Fallecimiento de Mauricio Salazar y regreso inmediato de Ray Salazar a la Costa del Sol para asumir la herencia.
+*   **Hecho Clave:** Fallecimiento de Mario Salazar y regreso inmediato de Ray Salazar a la Costa del Sol para asumir la herencia.
 *   **Detalles:** Apertura de la investigación policial coordinada por la inspectora Natalia Clemente de la UDEV de Málaga tras detectarse transferencias masivas de criptoactivos hacia cuentas locales.
 *   **Anotación CNI:** El tablero tradicional despierta. Los apellidos antiguos exigen su parte del nuevo capital digital. La tensión en la costa es máxima. Expediente abierto y en seguimiento.

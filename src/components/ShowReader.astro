@@ -82,6 +82,7 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
         </div>
         <div class="reader-controls">
           <button class="btn-reader-index" type="button" aria-expanded="false" aria-controls={`reader-toc-${bookId}`}>Índice</button>
+          <button class="btn-reader-mode" type="button" aria-pressed="false" title="Cambiar entre lectura con scroll continuo y modo páginas">Páginas</button>
           <button class="btn-control btn-theme-toggle" type="button" aria-label="Cambiar fondo de lectura" title="Cambiar fondo de lectura">◐</button>
           <div class="reader-type-tools">
             <button class="btn-control btn-settings-toggle" type="button" aria-expanded="false" aria-controls={`reader-type-menu-${bookId}`}>Aa</button>
@@ -1361,11 +1362,22 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     .reader-legacy-footer .footer-progress-wrapper .reader-progress-label { display: inline; min-width: 3.8rem; font-size: .52rem; }
     .reader-legacy-footer .reader-progress-bar-container { display: none; }
   }
+  .btn-reader-mode { min-height: 2.65rem; padding: 0 .85rem; border: 1px solid var(--sr-border); border-radius: 3px; background: transparent; color: var(--sr-text-muted); font: .65rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+  .btn-reader-mode:hover, .btn-reader-mode[aria-pressed="true"] { color: var(--sr-gold); border-color: var(--sr-gold); }
+  .sr-screen-reader.mode-scroll .reader-pager { overflow-x: hidden; overflow-y: auto; scroll-snap-type: none; scrollbar-width: thin; scrollbar-color: var(--sr-gold) transparent; }
+  .sr-screen-reader.mode-scroll .reader-pager::-webkit-scrollbar { display: block; width: 8px; }
+  .sr-screen-reader.mode-scroll .reader-pager::-webkit-scrollbar-track { background: transparent; }
+  .sr-screen-reader.mode-scroll .reader-pager::-webkit-scrollbar-thumb { background: var(--sr-gold-dim); border: 1px solid var(--sr-border); border-radius: 4px; }
+  .sr-screen-reader.mode-scroll .reader-pager::-webkit-scrollbar-thumb:hover { background: var(--sr-gold); }
+  .sr-screen-reader.mode-scroll .reader-content { height: auto; min-height: 100%; column-count: auto; column-width: auto; column-gap: 0; column-rule: none; padding: 1.75rem clamp(1.5rem, 4vw, 4rem) 4.5rem; }
+  .sr-screen-reader.mode-scroll .reader-content p { break-inside: auto; }
+  .sr-screen-reader.mode-scroll .reader-provenance { position: static; max-width: 42.5rem; margin: 1.5rem auto 0; padding: 0 clamp(1.5rem, 4vw, 4rem); box-sizing: content-box; font-size: .64rem; letter-spacing: .04em; text-align: left; pointer-events: auto; }
+  @media (max-width: 600px) {
+    .btn-reader-mode { min-height: 2.4rem; padding-inline: .5rem; font-size: .56rem; }
+    .sr-screen-reader.mode-scroll .reader-content { padding: 1.25rem 1.25rem 3.5rem; }
+    .sr-screen-reader.mode-scroll .reader-provenance { margin: 1.1rem 1.25rem 0; padding: 0; }
+  }
 </style>
-
-<!-- ==========================================
-     SCRIPTS DE CLIENTE (VANILLA JS STATE MACHINE)
-     ========================================== -->
 <script is:inline define:vars={{ bookId, book }}>
   const dialog = document.getElementById(`showreader-dialog-${bookId}`);
   if (dialog) {
@@ -1377,6 +1389,7 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     let currentPageIndex = 0;
     let fontSize = 20;
     let theme = 'light';
+    let readingMode = 'scroll';
     let fontFamily = 'serif';
     let lineHeight = 'normal';
     let pageWidth = 'normal';
@@ -1389,8 +1402,13 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     
     // Carga de estado desde localStorage
     const storageKey = `showreader-${bookId}`;
+    const modeStorageKey = 'showreader-reading-mode';
     function loadSavedProgress() {
       try {
+        const globalMode = localStorage.getItem(modeStorageKey);
+        if (globalMode === 'scroll' || globalMode === 'paged') {
+          readingMode = globalMode;
+        }
         const saved = localStorage.getItem(storageKey);
         if (saved) {
           const data = JSON.parse(saved);
@@ -1410,6 +1428,9 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
           readerScrollTop = Math.max(0, Number(data.scrollTop) || 0);
           readerScrollLeft = Math.max(0, Number(data.scrollLeft) || 0);
           contentAnchorIndex = Math.max(0, Number(data.paragraphIndex) || 0);
+          if (!globalMode && (data.readingMode === 'scroll' || data.readingMode === 'paged')) {
+            readingMode = data.readingMode;
+          }
           
           // Compatibilidad retrospectiva
           if (data.theme) {
@@ -1431,12 +1452,14 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     
     function saveProgress() {
       try {
+        localStorage.setItem(modeStorageKey, readingMode);
         localStorage.setItem(storageKey, JSON.stringify({
           blockIndex: currentBlockIndex,
           sceneIndex: currentSceneIndex,
           pageIndex: currentPageIndex,
           fontSize,
           theme,
+          readingMode,
           isDarkTheme: theme === 'dark',
           fontFamily,
           lineHeight,
@@ -1567,14 +1590,27 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       
       const fontSizeLabel = dialog.querySelector('.current-font-size');
       if (fontSizeLabel) fontSizeLabel.textContent = `${fontSize}px`;
+
+      const readerScreen = dialog.querySelector('.sr-screen-reader');
+      if (readerScreen instanceof HTMLElement) {
+        readerScreen.classList.toggle('mode-scroll', readingMode === 'scroll');
+      }
+      const modeBtn = dialog.querySelector('.btn-reader-mode');
+      if (modeBtn instanceof HTMLButtonElement) {
+        const isPaged = readingMode === 'paged';
+        modeBtn.textContent = isPaged ? 'Scroll' : 'Páginas';
+        modeBtn.setAttribute('aria-pressed', String(isPaged));
+        modeBtn.title = isPaged ? 'Cambiar a lectura con scroll continuo' : 'Cambiar a lectura por páginas';
+      }
     }
     
-    // Lector Inmersivo — Motor de paginación por columnas CSS
+    // Lector Inmersivo — Motor de paginación por columnas CSS / scroll vertical
     let totalScenePages = 1;
     let lastRenderedSceneId = null;
     let renderedSceneId = null;
     
     function calculateColumnPages() {
+      if (readingMode === 'scroll') return 1;
       const pager = dialog.querySelector('.reader-pager');
       const content = dialog.querySelector('.reader-content');
       if (!(pager instanceof HTMLElement) || !(content instanceof HTMLElement)) return 1;
@@ -1594,6 +1630,10 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       const pager = dialog.querySelector('.reader-pager');
       const content = dialog.querySelector('.reader-content');
       if (!(pager instanceof HTMLElement) || !(content instanceof HTMLElement)) return;
+      if (readingMode === 'scroll') {
+        pager.scrollTo({ top: readerScrollTop, left: 0, behavior: 'instant' });
+        return;
+      }
       const style = getComputedStyle(content);
       const advance = (parseFloat(style.columnWidth) || pager.clientWidth) + (parseFloat(style.columnGap) || 0);
       pager.scrollTo({ left: Math.max(0, pageIdx * advance), behavior: 'instant' });
@@ -1603,9 +1643,16 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     function captureReadingPosition() {
       const pager = dialog.querySelector('.reader-pager');
       if (!(pager instanceof HTMLElement)) return;
+      const paragraphs = [...dialog.querySelectorAll('.reader-content p')];
+      if (readingMode === 'scroll') {
+        readerScrollTop = pager.scrollTop;
+        const topEdge = pager.getBoundingClientRect().top + 24;
+        const index = paragraphs.findIndex(paragraph => paragraph.getBoundingClientRect().bottom > topEdge);
+        if (index >= 0) contentAnchorIndex = index;
+        return;
+      }
       readerScrollLeft = pager.scrollLeft;
       const leftEdge = pager.getBoundingClientRect().left + 18;
-      const paragraphs = [...dialog.querySelectorAll('.reader-content p')];
       const index = paragraphs.findIndex(paragraph => paragraph.getBoundingClientRect().right > leftEdge);
       if (index >= 0) contentAnchorIndex = index;
     }
@@ -1615,6 +1662,18 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       const paragraphs = [...dialog.querySelectorAll('.reader-content p')];
       if (!(pager instanceof HTMLElement) || !paragraphs.length) return;
       const paragraph = paragraphs[Math.min(index, paragraphs.length - 1)];
+      if (readingMode === 'scroll') {
+        if (index <= 0) {
+          pager.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        } else {
+          const offset = Math.max(0, paragraph.getBoundingClientRect().top - pager.getBoundingClientRect().top + pager.scrollTop - 24);
+          pager.scrollTo({ top: offset, left: 0, behavior: 'instant' });
+        }
+        readerScrollTop = pager.scrollTop;
+        currentPageIndex = 0;
+        captureReadingPosition();
+        return;
+      }
       const content = dialog.querySelector('.reader-content');
       if (content instanceof HTMLElement) {
         const style = getComputedStyle(content);
@@ -1644,9 +1703,15 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       }
       const dateEl = dialog.querySelector('.active-reader-date');
       const isPacto = scene.id === 'la-reunion';
-      if (dateEl) dateEl.textContent = isPacto
-        ? (window.matchMedia('(max-width: 600px)').matches ? 'MÁLAGA · DIC. 1962' : scene.location)
-        : '';
+      if (dateEl) {
+        if (isPacto) {
+          dateEl.textContent = window.matchMedia('(max-width: 600px)').matches ? 'MÁLAGA · DIC. 1962' : scene.location;
+        } else if (book.kind === 'episode' || book.kind === 'collection') {
+          dateEl.textContent = [scene.location, scene.title].filter(Boolean).join(' · ');
+        } else {
+          dateEl.textContent = '';
+        }
+      }
       const illustrationPanel = dialog.querySelector('.reader-art-panel');
       const illustrationImage = dialog.querySelector('.active-reader-illustration');
       const illustrationToggle = dialog.querySelector('.btn-illustration-toggle');
@@ -1715,7 +1780,9 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       }
       const provenance = dialog.querySelector('.reader-provenance');
       if (provenance instanceof HTMLElement) {
-        const note = scene.id === 'la-reunion' ? (book.provenance || 'Este episodio forma parte de La Pequeña Fenicia, novela en desarrollo.') : '';
+        const note = scene.id === 'la-reunion'
+          ? (book.provenance || 'Este episodio forma parte de La Pequeña Fenicia, novela en desarrollo.')
+          : (book.provenance || '');
         provenance.textContent = note;
         provenance.hidden = !note;
       }
@@ -1742,17 +1809,42 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     
     function updateProgressUI(block) {
       if (!block) block = getActiveBlock();
-      
-      const progressPercent = Math.round(((currentPageIndex + 1) / totalScenePages) * 100);
+      const pager = dialog.querySelector('.reader-pager');
+      const isScrollMode = readingMode === 'scroll';
+
+      let progressPercent = Math.round(((currentPageIndex + 1) / Math.max(1, totalScenePages)) * 100);
+      if (isScrollMode && pager instanceof HTMLElement) {
+        const totalHeight = Math.max(1, pager.scrollHeight);
+        const maxScroll = Math.max(0, totalHeight - pager.clientHeight);
+        if (maxScroll <= 4) {
+          progressPercent = 100;
+        } else {
+          const viewed = Math.min(totalHeight, pager.scrollTop + pager.clientHeight);
+          progressPercent = Math.max(1, Math.min(100, Math.round((viewed / totalHeight) * 100)));
+        }
+      }
       
       const sceneNumber = book.blocks.slice(0, currentBlockIndex).reduce((count, current) => count + current.scenes.length, 0) + currentSceneIndex + 1;
-      const sceneTotal = book.blocks.reduce((count, current) => count + current.scenes.length, 0);
+      const sceneTotal = Math.max(1, book.blocks.reduce((count, current) => count + current.scenes.length, 0));
+      const overallPercent = Math.max(
+        1,
+        Math.min(100, Math.round((((sceneNumber - 1) + progressPercent / 100) / sceneTotal) * 100)),
+      );
+
       const progressLabel = dialog.querySelector('.reader-progress-label');
-      if (progressLabel) progressLabel.textContent = `PÁG. ${currentPageIndex + 1} / ${totalScenePages}`;
+      if (progressLabel) {
+        if (isScrollMode) {
+          progressLabel.textContent = sceneTotal > 1 ? `ESCENA ${sceneNumber} / ${sceneTotal}` : `LECTURA · ${progressPercent}%`;
+        } else {
+          progressLabel.textContent = `PÁG. ${currentPageIndex + 1} / ${totalScenePages}`;
+        }
+      }
       const readerFooter = dialog.querySelector('.reader-legacy-footer');
-      if (readerFooter instanceof HTMLElement) readerFooter.hidden = sceneTotal <= 1 && totalScenePages <= 1;
+      if (readerFooter instanceof HTMLElement) {
+        readerFooter.hidden = !isScrollMode && sceneTotal <= 1 && totalScenePages <= 1;
+      }
       const progressBar = dialog.querySelector('.reader-progress-bar');
-      if (progressBar) progressBar.style.width = `${Math.round((sceneNumber / sceneTotal) * 100)}%`;
+      if (progressBar) progressBar.style.width = `${overallPercent}%`;
       
       const blockLabel = block.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
       const percentageLabel = dialog.querySelector('.reader-percentage-label');
@@ -1761,11 +1853,13 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       // Botón Anterior
       const prevBtn = dialog.querySelector('.btn-prev-page');
       if (prevBtn) {
-        prevBtn.disabled = (currentPageIndex === 0 && currentSceneIndex === 0 && currentBlockIndex === 0);
+        prevBtn.disabled = isScrollMode
+          ? (currentSceneIndex === 0 && currentBlockIndex === 0)
+          : (currentPageIndex === 0 && currentSceneIndex === 0 && currentBlockIndex === 0);
       }
       const prevLabel = dialog.querySelector('.reader-prev-label');
       if (prevLabel) {
-        prevLabel.textContent = currentPageIndex > 0
+        prevLabel.textContent = !isScrollMode && currentPageIndex > 0
           ? 'ANTERIOR'
           : currentSceneIndex > 0
             ? 'ANTERIOR ESCENA'
@@ -1777,11 +1871,13 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       // Botón Siguiente
       const nextBtn = dialog.querySelector('.btn-next-page');
       if (nextBtn) {
-        nextBtn.disabled = (currentPageIndex === totalScenePages - 1 && currentSceneIndex === block.scenes.length - 1 && currentBlockIndex === book.blocks.length - 1);
+        nextBtn.disabled = isScrollMode
+          ? (currentSceneIndex === block.scenes.length - 1 && currentBlockIndex === book.blocks.length - 1)
+          : (currentPageIndex === totalScenePages - 1 && currentSceneIndex === block.scenes.length - 1 && currentBlockIndex === book.blocks.length - 1);
       }
       const nextLabel = dialog.querySelector('.reader-next-label');
       if (nextLabel) {
-        const pageEnded = currentPageIndex === totalScenePages - 1;
+        const pageEnded = isScrollMode || currentPageIndex === totalScenePages - 1;
         const sceneEnded = currentSceneIndex === block.scenes.length - 1;
         const bookEnded = currentBlockIndex === book.blocks.length - 1;
         nextLabel.textContent = !pageEnded ? 'SIGUIENTE'
@@ -1889,18 +1985,57 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       });
     });
     
+    // Alternar modo Scroll continuo / Páginas
+    dialog.querySelector('.btn-reader-mode')?.addEventListener('click', () => {
+      captureReadingPosition();
+      const anchorIndex = contentAnchorIndex;
+      readingMode = readingMode === 'scroll' ? 'paged' : 'scroll';
+      recalculateAndNavigate(anchorIndex);
+    });
+
+    // Progreso en tiempo real con scroll vertical + rueda del ratón en modo páginas
+    const pagerEl = dialog.querySelector('.reader-pager');
+    if (pagerEl instanceof HTMLElement) {
+      let scrollSaveTimer;
+      pagerEl.addEventListener('scroll', () => {
+        if (readingMode !== 'scroll') return;
+        readerScrollTop = pagerEl.scrollTop;
+        updateProgressUI();
+        clearTimeout(scrollSaveTimer);
+        scrollSaveTimer = setTimeout(() => {
+          captureReadingPosition();
+          saveProgress();
+        }, 180);
+      }, { passive: true });
+
+      let lastWheelTurn = 0;
+      pagerEl.addEventListener('wheel', (event) => {
+        if (readingMode !== 'paged') return;
+        const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+        if (Math.abs(delta) < 12) return;
+        event.preventDefault();
+        const now = Date.now();
+        if (now - lastWheelTurn < 320) return;
+        lastWheelTurn = now;
+        if (delta > 0) dialog.querySelector('.btn-next-page')?.click();
+        else dialog.querySelector('.btn-prev-page')?.click();
+      }, { passive: false });
+    }
+
     // Lector: Página Anterior
     dialog.querySelector('.btn-prev-page')?.addEventListener('click', () => {
-      if (currentPageIndex > 0) {
+      if (readingMode === 'paged' && currentPageIndex > 0) {
         currentPageIndex--;
         navigateToColumnPage(currentPageIndex);
         updateProgressUI();
         saveProgress();
       } else if (currentSceneIndex > 0) {
-        // Retroceder a la última página de la escena anterior
+        // Retroceder a la escena anterior
         currentSceneIndex--;
+        readerScrollTop = 0;
+        contentAnchorIndex = 0;
         lastRenderedSceneId = null;
-        currentPageIndex = 999; // Se ajustará al máximo en updateReaderScreen
+        currentPageIndex = readingMode === 'paged' ? 999 : 0;
         updateReaderScreen();
         saveProgress();
       } else if (currentBlockIndex > 0) {
@@ -1908,8 +2043,10 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
         currentBlockIndex--;
         const prevBlock = getActiveBlock();
         currentSceneIndex = prevBlock.scenes.length - 1;
+        readerScrollTop = 0;
+        contentAnchorIndex = 0;
         lastRenderedSceneId = null;
-        currentPageIndex = 999; // Se ajustará al máximo en updateReaderScreen
+        currentPageIndex = readingMode === 'paged' ? 999 : 0;
         updateReaderScreen();
         saveProgress();
       }
@@ -1917,17 +2054,19 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     
     // Lector: Página Siguiente
     dialog.querySelector('.btn-next-page')?.addEventListener('click', () => {
-      if (currentPageIndex < totalScenePages - 1) {
+      if (readingMode === 'paged' && currentPageIndex < totalScenePages - 1) {
         currentPageIndex++;
         navigateToColumnPage(currentPageIndex);
         updateProgressUI();
         saveProgress();
       } else {
-        // Avanzar a la primera página de la escena siguiente
+        // Avanzar a la escena siguiente
         const block = getActiveBlock();
         if (currentSceneIndex < block.scenes.length - 1) {
           currentSceneIndex++;
           currentPageIndex = 0;
+          readerScrollTop = 0;
+          contentAnchorIndex = 0;
           lastRenderedSceneId = null;
           updateReaderScreen();
           saveProgress();
@@ -1936,6 +2075,8 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
           currentBlockIndex++;
           currentSceneIndex = 0;
           currentPageIndex = 0;
+          readerScrollTop = 0;
+          contentAnchorIndex = 0;
           lastRenderedSceneId = null;
           updateReaderScreen();
           saveProgress();
@@ -2149,10 +2290,20 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     dialog.addEventListener('keydown', (e) => {
       const activeScreen = dialog.querySelector('.sr-screen.active').getAttribute('data-screen');
       if (activeScreen === 'reader') {
-        if (e.key === 'ArrowRight') {
-          dialog.querySelector('.btn-next-page')?.click();
-        } else if (e.key === 'ArrowLeft') {
-          dialog.querySelector('.btn-prev-page')?.click();
+        if (readingMode === 'paged') {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault();
+            dialog.querySelector('.btn-next-page')?.click();
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+            e.preventDefault();
+            dialog.querySelector('.btn-prev-page')?.click();
+          }
+        } else {
+          if (e.key === 'ArrowRight') {
+            dialog.querySelector('.btn-next-page')?.click();
+          } else if (e.key === 'ArrowLeft') {
+            dialog.querySelector('.btn-prev-page')?.click();
+          }
         }
       } else if (activeScreen === 'scene-card') {
         if (e.key === 'ArrowRight') {
@@ -2163,25 +2314,31 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       }
     });
     
-    // Soporte para gestos táctiles (Swipe)
+    // Soporte para gestos táctiles (Swipe solo en modo páginas o ficha de escena)
     let touchstartX = 0;
+    let touchstartY = 0;
     let touchendX = 0;
+    let touchendY = 0;
     
     dialog.addEventListener('touchstart', (e) => {
       touchstartX = e.changedTouches[0].screenX;
-    });
+      touchstartY = e.changedTouches[0].screenY;
+    }, { passive: true });
     
     dialog.addEventListener('touchend', (e) => {
       touchendX = e.changedTouches[0].screenX;
+      touchendY = e.changedTouches[0].screenY;
       handleGesture();
-    });
+    }, { passive: true });
     
     function handleGesture() {
       const activeScreen = dialog.querySelector('.sr-screen.active').getAttribute('data-screen');
-      const diff = touchstartX - touchendX;
+      if (activeScreen === 'reader' && readingMode === 'scroll') return;
+      const diffX = touchstartX - touchendX;
+      const diffY = touchstartY - touchendY;
       
-      if (Math.abs(diff) > 50) {
-        if (diff > 0) {
+      if (Math.abs(diffX) > 50 && Math.abs(diffX) > Math.abs(diffY) * 1.2) {
+        if (diffX > 0) {
           if (activeScreen === 'reader') {
             dialog.querySelector('.btn-next-page')?.click();
           } else if (activeScreen === 'scene-card') {

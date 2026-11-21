@@ -8,12 +8,15 @@ summary: 'Torremolinos se convierte en la ciudad más libre de Europa, y la libe
 eyebrow: 'Años 60 · Torremolinos'
 cover: null
 relatedFiltracion: 'la-pequena-fenicia'
-relatedFichas: []
-order: 3
+relatedFichas:
+  - mario-salazar
+order: 4
 year: 1963
 decade: '1963 – 1969'
 secuencia: 'la-ciudad-de-la-libertad'
 visibilidad: 'publico'
+storyKind: 'cronica'
+arc: 'anos-60'
 ---
 
 > ▢ **DOSSIER PROVISIONAL.** Versión escrita de la secuencia gráfica del mismo nombre. Pendiente de validación y reescritura por el autor. El Rubio aparece solo como cabecilla; nada de lo que viene después.

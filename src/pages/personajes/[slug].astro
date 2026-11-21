@@ -3,6 +3,8 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import CharacterCard from '../../components/CharacterCard.astro';
+import ShowReader from '../../components/ShowReader.astro';
+import { buildShowReaderBookForStory, getPublicStories } from '../../lib/stories';
 
 export const getStaticPaths = (async () => {
   const characters = await getCollection('characters');
@@ -31,6 +33,11 @@ const novelsAppearingIn = data.novels
 const otherCharacters = (await getCollection('characters'))
   .filter(c => c.id !== character.id)
   .sort((a, b) => a.data.order - b.data.order);
+
+const bioStory = data.bioStorySlug
+  ? (await getPublicStories()).find(s => s.slug === data.bioStorySlug)
+  : undefined;
+const bioReaderBook = bioStory ? buildShowReaderBookForStory(bioStory) : null;
 
 const isSilhouette = data.portraitMode === 'silhouette';
 const description = `${data.name} — ${data.tag}`;
@@ -116,9 +123,30 @@ const hasRegistro = !!data.clasificacion || !!data.estado || !!data.ultimaPosici
               <a class="chip" href={`/novelas/${n.id}`}>{n.data.title}</a>
             ))}
           </div>
-          {data.canal && (
+          {(data.canal || bioStory) && (
             <div class="hero-actions">
-              <a class="hero-cta" href={data.canal}>{data.canalLabel ?? 'Abrir canal'} →</a>
+              {bioStory ? (
+                <>
+                  <a class="hero-cta" href={`/historias/${bioStory.slug}`}>
+                    Leer biografía ampliada →
+                  </a>
+                  {bioReaderBook && (
+                    <button
+                      type="button"
+                      class="hero-cta-ghost"
+                      data-open-showreader={bioReaderBook.bookId}
+                      aria-haspopup="dialog"
+                      aria-controls={`showreader-dialog-${bioReaderBook.bookId}`}
+                    >
+                      Abrir en modo lector
+                    </button>
+                  )}
+                </>
+              ) : (
+                data.canal && (
+                  <a class="hero-cta" href={data.canal}>{data.canalLabel ?? 'Abrir canal'} →</a>
+                )
+              )}
             </div>
           )}
         </div>
@@ -135,6 +163,27 @@ const hasRegistro = !!data.clasificacion || !!data.estado || !!data.ultimaPosici
         <div class="biografia-body">
           <Content />
         </div>
+        {bioStory && (
+          <aside class="bio-extended-card">
+            <p class="bio-extended-eyebrow">Biografía ampliada · {bioStory.era}</p>
+            <h3>{bioStory.title}</h3>
+            <p>{bioStory.summary}</p>
+            <div class="bio-extended-actions">
+              <a class="hero-cta" href={`/historias/${bioStory.slug}`}>Leer biografía completa →</a>
+              {bioReaderBook && (
+                <button
+                  type="button"
+                  class="hero-cta-ghost"
+                  data-open-showreader={bioReaderBook.bookId}
+                  aria-haspopup="dialog"
+                  aria-controls={`showreader-dialog-${bioReaderBook.bookId}`}
+                >
+                  Abrir en modo lector
+                </button>
+              )}
+            </div>
+          </aside>
+        )}
       </section>
 
       {data.chips.length > 0 && (
@@ -207,6 +256,8 @@ const hasRegistro = !!data.clasificacion || !!data.estado || !!data.ultimaPosici
       )}
     </main>
   </div>
+
+  {bioReaderBook && <ShowReader bookId={bioReaderBook.bookId} bookOverride={bioReaderBook} />}
 </Layout>
 
 <style>
@@ -405,6 +456,12 @@ const hasRegistro = !!data.clasificacion || !!data.estado || !!data.ultimaPosici
     background: rgba(217, 162, 78, 0.1);
   }
 
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
   .hero-cta {
     display: inline-flex;
     align-items: center;
@@ -418,11 +475,73 @@ const hasRegistro = !!data.clasificacion || !!data.estado || !!data.ultimaPosici
     font-size: 0.68rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
+    cursor: pointer;
   }
 
   .hero-cta:hover {
     background: var(--green-soft);
     border-color: var(--green-soft);
+  }
+
+  .hero-cta-ghost {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.85rem 1.3rem;
+    background: transparent;
+    border: 1px solid var(--gold-line);
+    border-radius: 2px;
+    color: var(--gold);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+
+  .hero-cta-ghost:hover {
+    border-color: var(--gold);
+    background: rgba(217, 162, 78, 0.08);
+    color: var(--gold-soft);
+  }
+
+  .bio-extended-card {
+    max-width: var(--max-line);
+    margin: 2.25rem auto 0;
+    padding: 1.5rem 1.75rem;
+    border: 1px solid var(--gold-line);
+    border-left: 3px solid var(--gold);
+    border-radius: 3px;
+    background: var(--bg-surface);
+  }
+
+  .bio-extended-eyebrow {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .bio-extended-card h3 {
+    margin: 0 0 0.55rem;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    color: var(--gold);
+  }
+
+  .bio-extended-card p:not(.bio-extended-eyebrow) {
+    margin: 0 0 1.25rem;
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+
+  .bio-extended-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
   .char-section {

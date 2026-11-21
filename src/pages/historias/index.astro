@@ -1,31 +1,117 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import ShowReader from '../../components/ShowReader.astro';
 import { getPublicStories } from '../../lib/stories';
 
-const stories = await getPublicStories();
-const cronicas = stories.filter(s => s.kind === 'cronica');
-const presente = stories.filter(s => s.kind === 'diario' || s.kind === 'dossier');
+const [stories, allNovels] = await Promise.all([
+  getPublicStories(),
+  getCollection('novels'),
+]);
+
+const publishedNovels = allNovels
+  .filter(n => n.data.status === 'publicada')
+  .sort((a, b) => a.data.order - b.data.order);
+
+const triada = stories.filter(s => s.arc === 'origen-1962');
+const triadaSlugs = new Set(triada.map(s => s.slug));
+const cronicas = stories.filter(s => !triadaSlugs.has(s.slug) && (s.kind === 'cronica' || s.kind === 'relato' || s.kind === 'biografia'));
+const presente = stories.filter(s => !triadaSlugs.has(s.slug) && (s.kind === 'diario' || s.kind === 'dossier'));
 const comics = stories.filter(s => s.kind === 'comic');
 ---
 
 <Layout
   title="Historias — Boke Noir"
-  description="Crónicas visuales de la Costa del Sol desde 1960, diarios del Detective y relatos derivados del universo Boke Noir."
+  description="Crónicas históricas, relatos inéditos, biografías y archivos derivados del universo Boke Noir en la Costa del Sol."
 >
   <main class="historias-page">
     <header class="page-head">
-      <p class="eyebrow">Relatos y crónicas derivadas</p>
+      <p class="eyebrow">Crónicas, relatos y biografías</p>
       <h1 class="display-title">
         <span class="gold">Las</span> <span class="light">historias</span>
       </h1>
       <div class="ornament-line"></div>
       <p class="lead">
-        Piezas breves que expanden el universo Boke Noir. Cada historia puede leerse por separado en tres o cinco minutos, sin orden obligatorio.
+        Piezas sueltas que cruzan sesenta y cinco años de la Costa del Sol. Cada historia se lee por separado en tres o cinco minutos, en web o en el modo lector.
       </p>
+
+      <nav class="filter-bar" aria-label="Filtrar historias por bloque">
+        <button type="button" class="filter-pill is-active" data-filter="all">Todas ({stories.length})</button>
+        <button type="button" class="filter-pill" data-filter="triada">Tríada 1959–1962 ({triada.length})</button>
+        <button type="button" class="filter-pill" data-filter="cronicas">Crónicas 1963–2009 ({cronicas.length})</button>
+        <button type="button" class="filter-pill" data-filter="presente">Presente ({presente.length + comics.length})</button>
+      </nav>
     </header>
 
+    <!-- ============================================================
+         01 · TRÍADA FUNDACIONAL (1959–1962)
+         ============================================================ -->
+    {triada.length > 0 && (
+      <section class="group" data-group="triada" aria-labelledby="triada-title">
+        <div class="group-head">
+          <div>
+            <p class="group-kicker">Empieza aquí · 1959 – 1962</p>
+            <h2 id="triada-title">La tríada fundacional</h2>
+          </div>
+          <p class="group-note">
+            Tres puertas distintas al origen de la Costa del Sol: contexto histórico real, la primera escena de <em>La Pequeña Fenicia</em> y la biografía de Mario Salazar.
+          </p>
+        </div>
+
+        <div class="cards-grid triada-grid">
+          {triada.map(story => (
+            <article class="story-card story-card-triad">
+              {story.cover && (
+                <a class="card-media" href={`/historias/${story.slug}`}>
+                  <img
+                    src={story.cover}
+                    alt={story.title}
+                    class={`shot-t-${story.tratamiento}`}
+                    style={story.kind === 'biografia' ? 'object-position: center 22%' : undefined}
+                    loading="eager"
+                  />
+                </a>
+              )}
+              <div class="card-body">
+                <p class="card-meta">
+                  <span class={`kind-badge kind-${story.kind}`}>{story.kindLabel}</span>
+                  <span>{story.era}</span>
+                </p>
+                <h3><a href={`/historias/${story.slug}`}>{story.title}</a></h3>
+                {story.novelOrigin && <p class="card-origin">{story.novelOrigin}</p>}
+                <p class="card-summary">{story.summary}</p>
+                <div class="card-actions">
+                  {story.slug === 'el-pacto' ? (
+                    <>
+                      <button
+                        type="button"
+                        class="card-btn-reader"
+                        data-open-showreader="el-pacto"
+                        aria-haspopup="dialog"
+                        aria-controls="showreader-dialog-el-pacto"
+                      >
+                        Leer en ShowReader →
+                      </button>
+                      <a class="card-cta-subtle" href={`/historias/${story.slug}`}>Ver ficha</a>
+                    </>
+                  ) : (
+                    <a class="card-cta" href={`/historias/${story.slug}`}>
+                      {story.kind === 'biografia' ? 'Leer biografía →' : 'Leer crónica →'}
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- ============================================================
+         02 · CÓMICS CANÓNICOS (cuando existan publicados)
+         ============================================================ -->
     {comics.length > 0 && (
-      <section class="group" aria-labelledby="comics-title">
+      <section class="group" data-group="presente" aria-labelledby="comics-title">
         <div class="group-head">
           <div>
             <p class="group-kicker">Novela gráfica · casos autoconclusivos</p>
@@ -35,14 +121,17 @@ const comics = stories.filter(s => s.kind === 'comic');
         </div>
         <div class="cards-grid">
           {comics.map(story => (
-            <a class="story-card" href={`/historias/${story.slug}`}>
+            <a class="story-card story-card-link" href={`/historias/${story.slug}`}>
               {story.cover && (
                 <div class="card-media">
                   <img src={story.cover} alt={story.title} loading="lazy" />
                 </div>
               )}
               <div class="card-body">
-                <p class="card-meta">{story.eyebrow}</p>
+                <p class="card-meta">
+                  <span class="kind-badge kind-comic">{story.kindLabel}</span>
+                  <span>{story.eyebrow}</span>
+                </p>
                 <h3>{story.title}</h3>
                 <p class="card-summary">{story.summary}</p>
                 <span class="card-cta">Leer episodio →</span>
@@ -53,18 +142,23 @@ const comics = stories.filter(s => s.kind === 'comic');
       </section>
     )}
 
-    <section class="group" aria-labelledby="cronicas-title">
+    <!-- ============================================================
+         03 · CRÓNICAS SUELTAS DE LA COSTA (1963–2009)
+         ============================================================ -->
+    <section class="group" data-group="cronicas" aria-labelledby="cronicas-title">
       <div class="group-head">
         <div>
-          <p class="group-kicker">1959 – 2009 · Fotografía 35mm y crónica negra</p>
-          <h2 id="cronicas-title">Crónicas de la Costa</h2>
+          <p class="group-kicker">1963 – 2009 · Camino hacia La Pequeña Fenicia</p>
+          <h2 id="cronicas-title">Crónicas sueltas de la Costa</h2>
         </div>
-        <p class="group-note">Cómo se levantó el pacto de la Costa del Sol antes de que empiecen las novelas.</p>
+        <p class="group-note">
+          Flashbacks y décadas sueltas que conducen a la tercera novela (en desarrollo). Al final de cada lectura puedes dejar tus hipótesis en el archivo.
+        </p>
       </div>
 
       <div class="cards-grid">
         {cronicas.map(story => (
-          <a class="story-card" href={`/historias/${story.slug}`}>
+          <a class="story-card story-card-link" href={`/historias/${story.slug}`}>
             {story.cover && (
               <div class="card-media">
                 <img
@@ -77,8 +171,9 @@ const comics = stories.filter(s => s.kind === 'comic');
             )}
             <div class="card-body">
               <p class="card-meta">
+                <span class={`kind-badge kind-${story.kind}`}>{story.kindLabel}</span>
                 <span>{story.era}</span>
-                <span>· {story.hasVisuals ? `Crónica ilustrada (${story.visualCount})` : 'Crónica'}</span>
+                {story.hasVisuals && <span>· {story.visualCount} láminas</span>}
               </p>
               <h3>{story.title}</h3>
               <p class="card-summary">{story.summary}</p>
@@ -89,21 +184,25 @@ const comics = stories.filter(s => s.kind === 'comic');
       </div>
     </section>
 
+    <!-- ============================================================
+         04 · ARCHIVOS DEL PRESENTE (puente a las novelas publicadas)
+         ============================================================ -->
     {presente.length > 0 && (
-      <section class="group" aria-labelledby="presente-title">
+      <section class="group" data-group="presente" aria-labelledby="presente-title">
         <div class="group-head">
           <div>
             <p class="group-kicker">Presente · cuadernos y dossiers</p>
             <h2 id="presente-title">Archivos del presente</h2>
           </div>
-          <p class="group-note">Entradas del cuaderno del Detective y seguimiento de sociedades activas.</p>
+          <p class="group-note">Entradas del cuaderno del Detective y seguimiento de sociedades activas que conectan con las novelas.</p>
         </div>
 
         <div class="cards-grid cards-grid-two">
           {presente.map(story => (
-            <a class="story-card" href={`/historias/${story.slug}`}>
+            <a class="story-card story-card-link" href={`/historias/${story.slug}`}>
               <div class="card-body">
                 <p class="card-meta">
+                  <span class={`kind-badge kind-${story.kind}`}>{story.kindLabel}</span>
                   <span>{story.caseCode ?? story.eyebrow}</span>
                   <span>· {story.era}</span>
                 </p>
@@ -117,6 +216,36 @@ const comics = stories.filter(s => s.kind === 'comic');
       </section>
     )}
 
+    <!-- ============================================================
+         05 · PUENTE DUAL: NOVELAS PUBLICADAS + FEEDBACK FENICIA
+         ============================================================ -->
+    <section class="bridge-panel" aria-label="Continúa en las novelas o aporta feedback">
+      <div class="bridge-col">
+        <p class="group-kicker">Ya disponibles</p>
+        <h2>Entra en las novelas publicadas</h2>
+        <p class="bridge-text">
+          Si estas historias te dejan con ganas de novela negra larga en la Costa del Sol, las dos primeras entregas ya se pueden leer hoy.
+        </p>
+        <div class="bridge-novels">
+          {publishedNovels.map(novel => (
+            <a class="bridge-novel-link" href={`/novelas/${novel.id}`}>
+              <span>Novela {novel.data.order} · {novel.data.year}</span>
+              <strong>{novel.data.title} →</strong>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="bridge-col bridge-col-feedback">
+        <p class="group-kicker">Tercera novela · En desarrollo</p>
+        <h2>Opina sobre La Pequeña Fenicia</h2>
+        <p class="bridge-text">
+          Las crónicas de 1959 a 2009 sostienen los sesenta y cinco años de memoria de la tercera novela. ¿Qué hilo te intriga más? ¿Qué sospechas que ocurrió fuera del acta?
+        </p>
+        <a class="bridge-feedback-cta" href="/hipotesis">Ir al Tablón de Hipótesis →</a>
+      </div>
+    </section>
+
     <aside class="eva-strip" aria-label="La Mirada de Eva">
       <div>
         <p class="group-kicker">Espacio independiente de ficción</p>
@@ -126,7 +255,24 @@ const comics = stories.filter(s => s.kind === 'comic');
       <a class="eva-strip-cta" href="/la-mirada-de-eva">Entrar en La Mirada de Eva →</a>
     </aside>
   </main>
+
+  <ShowReader bookId="el-pacto" />
 </Layout>
+
+<script>
+  const pills = [...document.querySelectorAll<HTMLButtonElement>('.filter-pill[data-filter]')];
+  const groups = [...document.querySelectorAll<HTMLElement>('.group[data-group]')];
+
+  pills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      const target = pill.dataset.filter ?? 'all';
+      pills.forEach(p => p.classList.toggle('is-active', p === pill));
+      groups.forEach(g => {
+        g.hidden = target !== 'all' && g.dataset.group !== target;
+      });
+    });
+  });
+</script>
 
 <style>
   :global(body) {
@@ -136,15 +282,15 @@ const comics = stories.filter(s => s.kind === 'comic');
   .historias-page {
     max-width: 78rem;
     margin: 0 auto;
-    padding: clamp(2.5rem, 6vh, 4.5rem) 2rem 2rem;
+    padding: clamp(2.5rem, 6vh, 4.5rem) 2rem 2.5rem;
     display: flex;
     flex-direction: column;
-    gap: 4.5rem;
+    gap: 4rem;
   }
 
   .page-head {
     text-align: center;
-    max-width: 46rem;
+    max-width: 48rem;
     margin: 0 auto;
   }
 
@@ -157,10 +303,47 @@ const comics = stories.filter(s => s.kind === 'comic');
     color: var(--text-muted);
   }
 
+  .filter-bar {
+    margin-top: 1.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem;
+  }
+
+  .filter-pill {
+    padding: 0.5rem 0.95rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 2px;
+    background: rgba(21, 17, 15, 0.7);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--gold);
+    color: var(--gold-soft);
+  }
+
+  .filter-pill.is-active {
+    border-color: var(--green);
+    background: var(--green);
+    color: var(--bg-deep);
+  }
+
   .group {
     display: flex;
     flex-direction: column;
     gap: 1.75rem;
+  }
+
+  .group[hidden] {
+    display: none;
   }
 
   .group-head {
@@ -183,19 +366,24 @@ const comics = stories.filter(s => s.kind === 'comic');
   }
 
   .group-head h2,
+  .bridge-panel h2,
   .eva-strip h2 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.65rem, 3vw, 2.25rem);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
     color: var(--gold);
   }
 
   .group-note {
     margin: 0;
-    max-width: 28rem;
+    max-width: 30rem;
     font-size: 0.9rem;
     color: var(--text-muted);
     line-height: 1.5;
+  }
+
+  .group-note em {
+    color: var(--gold-soft);
   }
 
   .cards-grid {
@@ -220,6 +408,11 @@ const comics = stories.filter(s => s.kind === 'comic');
     transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
   }
 
+  .story-card-triad {
+    border-color: var(--gold-line);
+    box-shadow: var(--shadow-card-soft);
+  }
+
   .story-card:hover {
     border-color: var(--gold);
     transform: translateY(-3px);
@@ -227,7 +420,8 @@ const comics = stories.filter(s => s.kind === 'comic');
   }
 
   .card-media {
-    aspect-ratio: 16 / 9;
+    display: block;
+    aspect-ratio: 16 / 10;
     overflow: hidden;
     border-bottom: 1px solid rgba(217, 162, 78, 0.2);
     background: var(--bg-deep);
@@ -260,12 +454,33 @@ const comics = stories.filter(s => s.kind === 'comic');
     margin: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    align-items: center;
+    gap: 0.45rem;
     font-family: var(--font-mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.16em;
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .kind-badge {
+    padding: 0.14rem 0.45rem;
+    border-radius: 2px;
+    border: 1px solid var(--gold-line);
+    color: var(--gold-soft);
+    font-weight: 500;
+  }
+
+  .kind-relato {
+    border-color: var(--green-line);
+    color: var(--green-soft);
+    background: rgba(42, 133, 103, 0.12);
+  }
+
+  .kind-biografia {
+    border-color: rgba(196, 98, 118, 0.5);
     color: var(--blood-soft);
+    background: rgba(139, 34, 56, 0.12);
   }
 
   .story-card h3 {
@@ -276,11 +491,67 @@ const comics = stories.filter(s => s.kind === 'comic');
     color: var(--gold);
   }
 
+  .story-card h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .story-card h3 a:hover {
+    color: var(--gold-soft);
+  }
+
+  .card-origin {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+  }
+
   .card-summary {
     margin: 0;
     font-size: 0.89rem;
     line-height: 1.55;
     color: var(--text-muted);
+  }
+
+  .card-actions {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .card-btn-reader {
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--green);
+    border-radius: 2px;
+    background: var(--green);
+    color: var(--bg-deep);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .card-btn-reader:hover {
+    background: var(--green-soft);
+  }
+
+  .card-cta-subtle {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold-line);
   }
 
   .card-cta {
@@ -291,6 +562,96 @@ const comics = stories.filter(s => s.kind === 'comic');
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--green-soft);
+    text-decoration: none;
+  }
+
+  /* ---------- PUENTE DUAL ---------- */
+  .bridge-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .bridge-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.75rem 2rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 3px;
+    background: var(--bg-surface);
+  }
+
+  .bridge-col-feedback {
+    border-color: var(--green-line);
+    background: linear-gradient(180deg, rgba(21, 17, 15, 0.92), rgba(14, 24, 20, 0.78));
+  }
+
+  .bridge-text {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .bridge-novels {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .bridge-novel-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid rgba(217, 162, 78, 0.28);
+    border-radius: 2px;
+    text-decoration: none;
+    color: inherit;
+    background: rgba(10, 8, 7, 0.55);
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .bridge-novel-link:hover {
+    border-color: var(--gold);
+    background: rgba(217, 162, 78, 0.08);
+  }
+
+  .bridge-novel-link span {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .bridge-novel-link strong {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    color: var(--gold);
+  }
+
+  .bridge-feedback-cta {
+    margin-top: auto;
+    align-self: flex-start;
+    padding: 0.75rem 1.2rem;
+    border: 1px solid var(--green);
+    border-radius: 2px;
+    background: var(--green);
+    color: var(--bg-deep);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: background 0.2s ease;
+  }
+
+  .bridge-feedback-cta:hover {
+    background: var(--green-soft);
   }
 
   .eva-strip {
@@ -331,8 +692,12 @@ const comics = stories.filter(s => s.kind === 'comic');
   }
 
   @media (max-width: 960px) {
-    .cards-grid {
+    .cards-grid,
+    .bridge-panel {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bridge-panel {
+      grid-template-columns: 1fr;
     }
   }
 
@@ -341,7 +706,8 @@ const comics = stories.filter(s => s.kind === 'comic');
       padding-inline: 1.25rem;
     }
     .cards-grid,
-    .cards-grid-two {
+    .cards-grid-two,
+    .bridge-novels {
       grid-template-columns: 1fr;
     }
   }

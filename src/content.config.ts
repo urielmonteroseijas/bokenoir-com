@@ -46,6 +46,10 @@ const characters = defineCollection({
     canal: z.string().optional(),
     /** Texto del CTA al canal (e.g. "Entra en Contramarea") */
     canalLabel: z.string().optional(),
+    /** Época del personaje para separar archivo histórico y presente en /personajes */
+    era: z.enum(['presente', 'historico']).default('presente'),
+    /** Slug de la biografía ampliada en /historias/[slug] */
+    bioStorySlug: z.string().optional(),
     /** Perfil público editorial; opcional para dejar que cada personaje madure a su ritmo. */
     profile: z.object({
       theme: z.enum(['paper', 'night', 'sunlit', 'archive']).default('paper'),
@@ -182,6 +186,21 @@ const expedientes = defineCollection({
     nivelMinimo: z.enum(['visitante', 'iniciado', 'complice', 'cronista']).default('visitante'),
     /** Secuencia gráfica asociada (slug de la colección `secuencias`) */
     secuencia: z.string().optional(),
+    /** Tipología editorial visible en /historias y /cronologia */
+    storyKind: z.enum(['cronica', 'relato', 'biografia', 'diario', 'dossier']).optional(),
+    /** Nota breve de procedencia respecto a las novelas (p. ej. "Primera escena de La Pequeña Fenicia") */
+    novelOrigin: z.string().optional(),
+    /** Arco editorial al que pertenece (p. ej. "origen-1962", "anos-60") */
+    arc: z.string().optional(),
+    /** Introducción opcional en vídeo/audio (<30 s) narrada por el Boquerón */
+    boqueronIntro: z
+      .object({
+        hook: z.string(),
+        duration: z.string().optional(),
+        video: z.string().optional(),
+        audio: z.string().optional(),
+      })
+      .optional(),
     /** Pregunta abierta opcional para el Tablón de Hipótesis al pie de la historia. */
     preguntaAbierta: z.string().optional(),
   }),

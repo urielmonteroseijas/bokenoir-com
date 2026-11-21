@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import NovelCard from '../components/NovelCard.astro';
+import ShowReader from '../components/ShowReader.astro';
 import { getPublicStories } from '../lib/stories';
 
 const allNovels = (await getCollection('novels')).sort(
@@ -21,8 +22,8 @@ const featuredStory =
 
 const quickPicks = [
   stories.find(s => s.slug === 'el-pacto'),
+  stories.find(s => s.slug === 'mario-salazar'),
   stories.find(s => s.slug === 'diario-reglas-01'),
-  stories.find(s => s.slug === 'la-costa-nostra'),
 ].filter((s): s is NonNullable<typeof s> => Boolean(s && s.slug !== featuredStory?.slug));
 ---
 
@@ -32,9 +33,9 @@ const quickPicks = [
 >
   <main class="home">
     <!-- ============================================================
-         01 · HERO CINEMATOGRÁFICO
+         01 · HERO CINEMATOGRÁFICO (pantalla completa)
          ============================================================ -->
-    <section class="hero-cine" data-surface="noche">
+    <section id="inicio" class="hero-cine home-screen" data-surface="noche">
       <div class="hero-cine-bg">
         <img src="/images/hero/costa-noir-hero.png" alt="Marbella de noche en la Costa del Sol" />
         <div class="hero-cine-scrim"></div>
@@ -51,24 +52,35 @@ const quickPicks = [
           <span class="bn-gold">BOKE</span><span class="bn-light">NOIR</span>
         </h1>
         <p class="hero-cine-sub">
-          Novelas, crónicas visuales y archivos criminales entre Málaga y Marbella. Cada historia se puede abrir por separado.
+          Novelas, crónicas visuales y archivos criminales entre Málaga y Marbella. Todo empezó en un sótano de 1962.
         </p>
         <div class="hero-cine-cta">
-          <a
+          <button
+            type="button"
             class="hero-btn hero-btn-primary"
-            href={featuredStory ? `/historias/${featuredStory.slug}` : '/historias'}
+            data-open-showreader="el-pacto"
+            aria-haspopup="dialog"
+            aria-controls="showreader-dialog-el-pacto"
           >
-            Leer una historia ahora →
-          </a>
+            Leer «El pacto» →
+          </button>
           <a class="hero-btn hero-btn-ghost" href="/novelas">Explorar las novelas</a>
         </div>
+        <p class="hero-cine-hint">
+          Málaga, 1962 · Crónica inédita · 3 min en modo lector
+        </p>
       </div>
+
+      <a class="hero-scroll-cue" href="#historias" aria-label="Bajar a Historias del archivo">
+        <span>Seguir bajando</span>
+        <span class="cue-arrow" aria-hidden="true">↓</span>
+      </a>
     </section>
 
     <!-- ============================================================
          02 · HISTORIAS DESTACADAS (puerta rápida en 3 minutos)
          ============================================================ -->
-    <section class="home-section home-stories" aria-labelledby="stories-title">
+    <section id="historias" class="home-section home-stories home-screen" aria-labelledby="stories-title">
       <div class="section-header">
         <p class="eyebrow">Empieza en tres minutos</p>
         <h2 id="stories-title" class="display-title">
@@ -117,8 +129,8 @@ const quickPicks = [
           {quickPicks.map(story => (
             <a class="story-card" href={`/historias/${story.slug}`}>
               <p class="story-meta">
-                <span>{story.era}</span>
-                <span>· {story.kind === 'diario' ? 'Diario' : story.hasVisuals ? 'Crónica ilustrada' : 'Crónica'}</span>
+                <span>{story.kindLabel}</span>
+                <span>· {story.era}</span>
               </p>
               <h3>{story.title}</h3>
               <p>{story.summary}</p>
@@ -136,7 +148,7 @@ const quickPicks = [
     <!-- ============================================================
          03 · LAS NOVELAS (el núcleo editorial)
          ============================================================ -->
-    <section class="home-section home-novels" aria-labelledby="novels-title">
+    <section id="novelas" class="home-section home-novels home-screen" aria-labelledby="novels-title">
       <div class="section-header">
         <p class="eyebrow">El núcleo editorial</p>
         <h2 id="novels-title" class="display-title">
@@ -162,7 +174,7 @@ const quickPicks = [
     <!-- ============================================================
          04 · EXPLORA EL UNIVERSO (red limpia sin nodos rotos)
          ============================================================ -->
-    <section class="home-section home-network" aria-labelledby="network-title">
+    <section id="universo" class="home-section home-network home-screen" aria-labelledby="network-title">
       <div class="section-header">
         <p class="eyebrow">Todo está relacionado</p>
         <h2 id="network-title" class="display-title">
@@ -182,7 +194,7 @@ const quickPicks = [
         <a class="net-card" href="/personajes">
           <span class="net-meta">{String(allCharacters.length).padStart(2, '0')} fichas activas</span>
           <h3>Personajes</h3>
-          <p>El Detective sin nombre, Abigaíl Pérez, Ray Salazar, Natalia Clemente y Eva Hernández.</p>
+          <p>El Detective, Abigaíl Pérez, Ray Salazar, Natalia Clemente, Eva Hernández y el archivo histórico de Mario Salazar.</p>
           <span class="net-cta">Ver las fichas →</span>
         </a>
 
@@ -205,7 +217,7 @@ const quickPicks = [
     <!-- ============================================================
          05 · CIERRE · NIVEL DE ACCESO (Supabase)
          ============================================================ -->
-    <section class="home-section home-close" aria-labelledby="close-title">
+    <section id="acceso" class="home-section home-close home-screen" aria-labelledby="close-title">
       <div class="close-inner">
         <p class="eyebrow">Nivel de acceso</p>
         <h2 id="close-title" class="display-title">
@@ -222,10 +234,55 @@ const quickPicks = [
         </div>
       </div>
     </section>
+
+    <nav class="screen-rail" aria-label="Pantallas de la portada">
+      <a href="#inicio" class="rail-dot is-active" data-rail-target="inicio" aria-label="01 · Inicio">
+        <span class="rail-label">Inicio</span>
+      </a>
+      <a href="#historias" class="rail-dot" data-rail-target="historias" aria-label="02 · Historias">
+        <span class="rail-label">Historias</span>
+      </a>
+      <a href="#novelas" class="rail-dot" data-rail-target="novelas" aria-label="03 · Novelas">
+        <span class="rail-label">Novelas</span>
+      </a>
+      <a href="#universo" class="rail-dot" data-rail-target="universo" aria-label="04 · Universo">
+        <span class="rail-label">Universo</span>
+      </a>
+      <a href="#acceso" class="rail-dot" data-rail-target="acceso" aria-label="05 · Acceso">
+        <span class="rail-label">Acceso</span>
+      </a>
+    </nav>
   </main>
+
+  <ShowReader bookId="el-pacto" />
 </Layout>
 
+<script>
+  const screens = [...document.querySelectorAll<HTMLElement>('.home-screen[id]')];
+  const dots = [...document.querySelectorAll<HTMLAnchorElement>('.rail-dot[data-rail-target]')];
+
+  if (screens.length > 0 && dots.length > 0 && 'IntersectionObserver' in window) {
+    const byId = new Map(dots.map(d => [d.dataset.railTarget, d]));
+    const observer = new IntersectionObserver(
+      entries => {
+        const visible = entries
+          .filter(e => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!visible?.target.id) return;
+        dots.forEach(d => d.classList.remove('is-active'));
+        byId.get(visible.target.id)?.classList.add('is-active');
+      },
+      { threshold: [0.35, 0.6] },
+    );
+    screens.forEach(s => observer.observe(s));
+  }
+</script>
+
 <style>
+  :global(html) {
+    scroll-behavior: smooth;
+  }
+
   :global(body) {
     padding-top: var(--nav-height);
   }
@@ -235,10 +292,24 @@ const quickPicks = [
     flex-direction: column;
   }
 
+  .home-screen {
+    scroll-margin-top: var(--nav-height);
+  }
+
+  @media (min-width: 1024px) and (min-height: 760px) {
+    :global(html) {
+      scroll-snap-type: y proximity;
+    }
+
+    .home-screen {
+      scroll-snap-align: start;
+    }
+  }
+
   /* ---------- 01 · HERO ---------- */
   .hero-cine {
     position: relative;
-    min-height: min(84svh, 52rem);
+    min-height: var(--slide-height);
     display: flex;
     align-items: center;
     isolation: isolate;
@@ -408,7 +479,49 @@ const quickPicks = [
     text-decoration: none;
     border-radius: 2px;
     border: 1px solid transparent;
+    cursor: pointer;
     transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .hero-cine-hint {
+    margin: 1.15rem 0 0;
+    max-width: 34rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    line-height: 1.6;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-shadow: 0 1px 10px rgba(10, 8, 7, 0.95);
+  }
+
+  .hero-scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 1.35rem;
+    transform: translateX(-50%);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-muted);
+    text-shadow: 0 1px 8px rgba(10, 8, 7, 0.95);
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+
+  .hero-scroll-cue:hover {
+    color: var(--gold);
+    transform: translate(-50%, 2px);
+  }
+
+  .cue-arrow {
+    font-size: 0.85rem;
+    color: var(--gold-dim);
   }
 
   .hero-btn-primary,
@@ -440,27 +553,36 @@ const quickPicks = [
     background: rgba(217, 162, 78, 0.08);
   }
 
-  /* ---------- SECCIONES EDITORIALES ---------- */
+  /* ---------- SECCIONES EDITORIALES (pantallas completas) ---------- */
   .home-section {
     width: 100%;
     max-width: 78rem;
     margin: 0 auto;
-    padding: clamp(4.5rem, 10vh, 7.5rem) 2rem 0;
+    min-height: var(--slide-height);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(2.75rem, 5vh, 4.25rem) 2rem;
+    border-bottom: 1px solid rgba(217, 162, 78, 0.1);
+  }
+
+  .home-section :global(.section-header) {
+    margin-bottom: clamp(1.75rem, 3.2vh, 2.75rem);
   }
 
   .section-lead {
-    margin: 1.5rem auto 0;
+    margin: 1.1rem auto 0;
     max-width: 40rem;
     font-family: var(--font-display);
     font-style: italic;
-    font-size: 1.05rem;
-    line-height: 1.6;
+    font-size: 1.02rem;
+    line-height: 1.55;
     color: var(--text-muted);
   }
 
   .section-foot {
     text-align: center;
-    margin-top: 0.5rem;
+    margin-top: 1.5rem;
   }
 
   /* ---------- 02 · HISTORIAS ---------- */
@@ -477,7 +599,8 @@ const quickPicks = [
   .featured-media {
     display: block;
     position: relative;
-    min-height: 18rem;
+    min-height: 14rem;
+    max-height: 18rem;
     background: var(--bg-deep);
     overflow: hidden;
   }
@@ -671,7 +794,68 @@ const quickPicks = [
 
   /* ---------- 05 · CIERRE ---------- */
   .home-close {
-    padding-bottom: 2rem;
+    border-bottom: none;
+  }
+
+  /* ---------- NAVEGADOR LATERAL DE PANTALLAS (solo escritorio amplio) ---------- */
+  .screen-rail {
+    display: none;
+  }
+
+  @media (min-width: 1240px) {
+    .screen-rail {
+      position: fixed;
+      right: 1.4rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .rail-dot {
+      position: relative;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-line);
+      background: rgba(10, 8, 7, 0.7);
+      text-decoration: none;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .rail-dot:hover,
+    .rail-dot.is-active {
+      background: var(--gold);
+      border-color: var(--gold);
+      transform: scale(1.25);
+    }
+
+    .rail-label {
+      position: absolute;
+      right: 1.25rem;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 0.2rem 0.5rem;
+      border: 1px solid var(--gold-line);
+      border-radius: 2px;
+      background: rgba(10, 8, 7, 0.92);
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .rail-dot:hover .rail-label,
+    .rail-dot:focus-visible .rail-label {
+      opacity: 1;
+    }
   }
 
   .close-inner {

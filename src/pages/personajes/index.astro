@@ -3,14 +3,16 @@ import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import CharacterCard from '../../components/CharacterCard.astro';
 
-const characters = (await getCollection('characters')).sort(
+const allCharacters = (await getCollection('characters')).sort(
   (a, b) => a.data.order - b.data.order,
 );
+const presente = allCharacters.filter(c => c.data.era !== 'historico');
+const historicos = allCharacters.filter(c => c.data.era === 'historico');
 ---
 
 <Layout
   title="Personajes — Boke Noir"
-  description="Fichas de quienes habitan el universo Boke Noir en la Costa del Sol."
+  description="Fichas de quienes habitan el universo Boke Noir en la Costa del Sol, del presente de las novelas al archivo histórico de los años 60."
 >
   <main class="personajes-page">
     <header class="page-head">
@@ -24,11 +26,37 @@ const characters = (await getCollection('characters')).sort(
       </p>
     </header>
 
-    <div class="grid">
-      {characters.map(character => (
-        <CharacterCard character={character} variant="grid" />
-      ))}
-    </div>
+    <section class="era-group" aria-labelledby="presente-chars">
+      <div class="group-head">
+        <div>
+          <p class="group-kicker">Años 20 · Las novelas</p>
+          <h2 id="presente-chars">Presente de la costa</h2>
+        </div>
+        <p class="group-note">Protagonistas y testigos activos entre Málaga y Marbella.</p>
+      </div>
+      <div class="grid">
+        {presente.map(character => (
+          <CharacterCard character={character} variant="grid" />
+        ))}
+      </div>
+    </section>
+
+    {historicos.length > 0 && (
+      <section class="era-group" aria-labelledby="hist-chars">
+        <div class="group-head">
+          <div>
+            <p class="group-kicker">Archivo histórico · 1941 – 1999</p>
+            <h2 id="hist-chars">Los nombres del pasado</h2>
+          </div>
+          <p class="group-note">Quienes levantaron el tablero de la Costa del Sol antes de las novelas publicadas. Cada ficha enlaza a su biografía ampliada.</p>
+        </div>
+        <div class="grid grid-hist">
+          {historicos.map(character => (
+            <CharacterCard character={character} variant="grid" />
+          ))}
+        </div>
+      </section>
+    )}
   </main>
 </Layout>
 
@@ -38,15 +66,18 @@ const characters = (await getCollection('characters')).sort(
   }
 
   .personajes-page {
-    padding: clamp(2.5rem, 6vh, 4.5rem) 2rem 2rem;
+    padding: clamp(2.5rem, 6vh, 4.5rem) 2rem 3rem;
     max-width: 78rem;
     margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
   }
 
   .page-head {
     text-align: center;
-    max-width: 42rem;
-    margin: 0 auto clamp(2.5rem, 5vh, 3.75rem);
+    max-width: 44rem;
+    margin: 0 auto;
   }
 
   .lead {
@@ -58,6 +89,46 @@ const characters = (await getCollection('characters')).sort(
     margin: 1.5rem auto 0;
   }
 
+  .era-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.75rem 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--gold-line);
+  }
+
+  .group-kicker {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .group-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    color: var(--gold);
+  }
+
+  .group-note {
+    margin: 0;
+    max-width: 30rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
   /* Grid responsive sin desbordamiento horizontal en escritorio */
   .grid {
     display: grid;
@@ -66,11 +137,16 @@ const characters = (await getCollection('characters')).sort(
     width: 100%;
   }
 
+  .grid-hist {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 280px));
+  }
+
   @media (max-width: 600px) {
     .personajes-page {
       padding-inline: 1.25rem;
     }
-    .grid {
+    .grid,
+    .grid-hist {
       grid-template-columns: 1fr;
     }
   }

@@ -31,7 +31,7 @@ spoilerNote: |
   para ray.show.
 ---
 
-**Rey de las criptomonedas**. Veinte años haciendo dinero en *Nueva York*. Nieto del empresario <span class="redacted">Mauricio Salazar</span> que se enriqueció en la **Costa del Sol** entre los sesenta y los setenta — una fortuna construida en una época en la que nadie hacía demasiadas preguntas.
+**Rey de las criptomonedas**. Veinte años haciendo dinero en *Nueva York*. Nieto del empresario <span class="redacted">Mario Salazar</span> que se enriqueció en la **Costa del Sol** entre los sesenta y los setenta — una fortuna construida en una época en la que nadie hacía demasiadas preguntas.
 
 Vuelve a casa. Le esperan una herencia que no pidió, <span class="redacted">el control oculto de Canaan Investments</span>, una ciudad que ha cambiado más de lo que recordaba, y unos cuantos apellidos que nunca se fueron del todo.
 

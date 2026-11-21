@@ -3,8 +3,14 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import ComicReader from '../../components/ComicReader.astro';
+import ShowReader from '../../components/ShowReader.astro';
 import HypothesisPrompt from '../../components/HypothesisPrompt.astro';
-import { getPublicStories, type PublicStory } from '../../lib/stories';
+import {
+  buildShowReaderBookForStory,
+  getPublicStories,
+  publicAssetExists,
+  type PublicStory,
+} from '../../lib/stories';
 
 export const getStaticPaths = (async () => {
   const stories = await getPublicStories();
@@ -42,10 +48,24 @@ const relatedNovel = story.relatedNovel
   ? allNovels.find(n => n.id === story.relatedNovel)
   : undefined;
 
+const publishedNovels = allNovels
+  .filter(n => n.data.status === 'publicada')
+  .sort((a, b) => a.data.order - b.data.order);
+
 const hasSlides = story.slides.length > 0;
 const hasProse = story.proseParagraphs.length > 0;
 const hasComic = story.kind === 'comic' && story.comicPanels.length > 0;
 const showContextBlock = Boolean(ExpContent && (hasSlides || hasProse) && story.slug !== 'el-pacto');
+const readerBook = buildShowReaderBookForStory(story);
+
+const boqueronVideo =
+  story.boqueronIntro?.video && publicAssetExists(story.boqueronIntro.video)
+    ? story.boqueronIntro.video
+    : null;
+const boqueronAudio =
+  story.boqueronIntro?.audio && publicAssetExists(story.boqueronIntro.audio)
+    ? story.boqueronIntro.audio
+    : null;
 ---
 
 <Layout
@@ -66,14 +86,46 @@ const showContextBlock = Boolean(ExpContent && (hasSlides || hasProse) && story.
     </nav>
 
     <header class="story-head">
-      <p class="story-eyebrow">
-        {story.eyebrow}
-        {story.caseCode && <> · <span>{story.caseCode}</span></>}
-      </p>
+      <div class="story-badges">
+        <span class={`story-kind-badge kind-${story.kind}`}>{story.kindLabel}</span>
+        {story.caseCode && <span class="story-code">{story.caseCode}</span>}
+        {story.novelOrigin && <span class="story-origin-pill">{story.novelOrigin}</span>}
+      </div>
       <h1 class="story-title">{story.title}</h1>
       <p class="story-era">{story.era}</p>
       <p class="story-lead">{story.summary}</p>
+      {readerBook && (
+        <div class="story-head-actions">
+          <button
+            type="button"
+            class="story-reader-btn"
+            data-open-showreader={readerBook.bookId}
+            aria-haspopup="dialog"
+            aria-controls={`showreader-dialog-${readerBook.bookId}`}
+          >
+            Abrir en modo lector →
+          </button>
+          <span class="story-reader-hint">Scroll continuo o páginas, tamaño ajustable e ilustraciones</span>
+        </div>
+      )}
     </header>
+
+    <!-- Intro del Boquerón (<30 s) — se activa en cuanto exista vídeo/audio asociado -->
+    {story.boqueronIntro && (boqueronVideo || boqueronAudio) && (
+      <aside class="boqueron-intro" aria-label="Introducción en voz en off">
+        <div class="boqueron-meta">
+          <span class="boqueron-kicker">Intro en voz en off · El Boquerón {story.boqueronIntro.duration ? `(${story.boqueronIntro.duration})` : ''}</span>
+          <p class="boqueron-hook">«{story.boqueronIntro.hook}»</p>
+        </div>
+        {boqueronVideo ? (
+          <video controls playsinline preload="metadata" poster="/images/branding/sello_boke_noir.png">
+            <source src={boqueronVideo} type="video/mp4" />
+          </video>
+        ) : (
+          boqueronAudio && <audio controls preload="metadata" src={boqueronAudio}></audio>
+        )}
+      </aside>
+    )}
 
     <!-- 1. Formato Cómic (casos canónicos en viñetas) -->
     {hasComic && (
@@ -127,9 +179,15 @@ const showContextBlock = Boolean(ExpContent && (hasSlides || hasProse) && story.
       </div>
     )}
 
-    <!-- 4. Formato Diario / Dossier en markdown -->
+    <!-- 4. Formato Biografía / Diario / Dossier en markdown -->
     {!hasComic && !hasSlides && !hasProse && ExpContent && (
       <div class="story-body story-markdown">
+        {story.kind === 'biografia' && story.cover && (
+          <figure class="bio-portrait-frame">
+            <img src={story.cover} alt={`Retrato de archivo: ${story.title}`} class={`shot-t-${story.tratamiento}`} />
+            <figcaption>Archivo histórico Boke Noir · nunca de frente ante una cámara</figcaption>
+          </figure>
+        )}
         <ExpContent />
       </div>
     )}
@@ -161,7 +219,33 @@ const showContextBlock = Boolean(ExpContent && (hasSlides || hasProse) && story.
       </aside>
     )}
 
-    <!-- Tablón de hipótesis contextual -->
+    <!-- Cierre editorial A: Invitación a las novelas ya publicadas -->
+    {publishedNovels.length > 0 && (
+      <section class="published-bridge" aria-labelledby="published-bridge-title">
+        <div class="published-bridge-head">
+          <p class="published-bridge-eyebrow">Novelas ya disponibles</p>
+          <h2 id="published-bridge-title">¿Quieres entrar en las novelas publicadas?</h2>
+          <p>
+            Mientras las crónicas de 1959 a 2009 arman el pasado de <em>La Pequeña Fenicia</em>, estas dos novelas independientes ya están completas con muestra gratuita en el lector.
+          </p>
+        </div>
+        <div class="published-bridge-grid">
+          {publishedNovels.map(novel => (
+            <a class="published-card" href={`/novelas/${novel.id}`}>
+              <img src={novel.data.cover} alt={`Portada de ${novel.data.title}`} loading="lazy" />
+              <div class="published-card-body">
+                <span>Novela {novel.data.order} · {novel.data.year}</span>
+                <h3>{novel.data.title}</h3>
+                <p>{novel.data.tagline}</p>
+                <strong>Ver ficha y leer muestra →</strong>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Cierre editorial B: Cuaderno abierto de feedback (La Pequeña Fenicia / Tablón de Hipótesis) -->
     <HypothesisPrompt
       refSlug={story.slug}
       refLabel={story.title}
@@ -186,6 +270,8 @@ const showContextBlock = Boolean(ExpContent && (hasSlides || hasProse) && story.
       )}
     </nav>
   </article>
+
+  {readerBook && <ShowReader bookId={readerBook.bookId} bookOverride={readerBook} />}
 </Layout>
 
 <script>
@@ -285,6 +371,46 @@ const showContextBlock = Boolean(ExpContent && (hasSlides || hasProse) && story.
     font-size: clamp(1.08rem, 2vw, 1.32rem);
     line-height: 1.55;
     color: var(--text-muted);
+  }
+
+  .story-head-actions {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.25rem;
+  }
+
+  .story-reader-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.78rem 1.3rem;
+    border: 1px solid var(--green);
+    border-radius: 2px;
+    background: var(--green);
+    color: var(--bg-deep);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .story-reader-btn:hover {
+    background: var(--green-soft);
+    border-color: var(--green-soft);
+    box-shadow: 0 0 20px rgba(42, 133, 103, 0.3);
+  }
+
+  .story-reader-hint {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
   }
 
   /* ---------- SECUENCIA 35MM ---------- */
@@ -551,6 +677,223 @@ const showContextBlock = Boolean(ExpContent && (hasSlides || hasProse) && story.
     font-family: var(--font-display);
     font-size: 1.15rem;
     color: var(--gold);
+  }
+
+  .story-badges {
+    margin: 0 0 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .story-kind-badge {
+    padding: 0.18rem 0.52rem;
+    border-radius: 2px;
+    border: 1px solid var(--gold-line);
+    color: var(--gold-soft);
+    background: rgba(217, 162, 78, 0.08);
+  }
+
+  .story-kind-badge.kind-relato {
+    border-color: var(--green-line);
+    color: var(--green-soft);
+    background: rgba(42, 133, 103, 0.14);
+  }
+
+  .story-kind-badge.kind-biografia {
+    border-color: rgba(196, 98, 118, 0.5);
+    color: var(--blood-soft);
+    background: rgba(139, 34, 56, 0.12);
+  }
+
+  .story-code {
+    color: var(--text-faint);
+  }
+
+  .story-origin-pill {
+    color: var(--green-soft);
+    border-left: 1px solid rgba(217, 162, 78, 0.25);
+    padding-left: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+
+  .boqueron-intro {
+    margin: 0 0 2.5rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 3px;
+    background: var(--bg-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .boqueron-kicker {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+  }
+
+  .boqueron-hook {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--gold-soft);
+  }
+
+  .boqueron-intro video,
+  .boqueron-intro audio {
+    width: 100%;
+    border-radius: 2px;
+  }
+
+  .bio-portrait-frame {
+    float: right;
+    width: min(17rem, 42%);
+    margin: 0.25rem 0 1.5rem 2rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-card-soft);
+  }
+
+  .bio-portrait-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .bio-portrait-frame figcaption {
+    padding: 0.55rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    border-top: 1px solid rgba(217, 162, 78, 0.18);
+  }
+
+  .published-bridge {
+    margin-top: 3.5rem;
+    padding: 1.75rem 1.9rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 3px;
+    background: linear-gradient(180deg, rgba(21, 17, 15, 0.9), rgba(10, 8, 7, 0.72));
+  }
+
+  .published-bridge-eyebrow {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .published-bridge-head h2 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+    color: var(--gold);
+  }
+
+  .published-bridge-head p:not(.published-bridge-eyebrow) {
+    margin: 0 0 1.35rem;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .published-bridge-head em {
+    color: var(--gold-soft);
+  }
+
+  .published-bridge-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .published-card {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    padding: 0.9rem;
+    border: 1px solid rgba(217, 162, 78, 0.25);
+    border-radius: 2px;
+    background: rgba(10, 8, 7, 0.55);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .published-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .published-card img {
+    width: 100%;
+    height: auto;
+    border-radius: 2px;
+  }
+
+  .published-card-body span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .published-card-body h3 {
+    margin: 0.2rem 0 0.3rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--gold);
+  }
+
+  .published-card-body p {
+    margin: 0 0 0.45rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+
+  .published-card-body strong {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+  }
+
+  @media (max-width: 720px) {
+    .bio-portrait-frame {
+      float: none;
+      width: min(17rem, 100%);
+      margin: 0 auto 1.75rem;
+    }
+    .published-bridge-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 640px) {

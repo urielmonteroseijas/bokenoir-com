@@ -39,6 +39,14 @@ const nivelLabel: Record<string, string> = {
   complice: 'Cómplice',
   cronista: 'Cronista',
 };
+
+const kindLabels: Record<string, string> = {
+  cronica: 'Crónica',
+  relato: 'Relato',
+  biografia: 'Biografía',
+  diario: 'Diario',
+  dossier: 'Dossier',
+};
 ---
 
 <Layout
@@ -118,7 +126,9 @@ const nivelLabel: Record<string, string> = {
                     </span>
                     <div class="exp-body">
                       <p class="exp-tags">
-                        <span class="tag">{e.data.format === 'diario' ? 'Diario' : 'Crónica / Dossier'}</span>
+                        <span class={`tag tag-kind-${e.data.storyKind ?? (e.data.format === 'diario' ? 'diario' : 'cronica')}`}>
+                          {kindLabels[e.data.storyKind ?? (e.data.format === 'diario' ? 'diario' : e.data.secuencia ? 'cronica' : 'dossier')] ?? 'Crónica'}
+                        </span>
                         <span class="tag tag-class">{e.data.clasificacion}</span>
                       </p>
                       <h3 class="exp-title">{e.data.title}</h3>
@@ -402,6 +412,16 @@ const nivelLabel: Record<string, string> = {
   }
 
   .tag-class {
+    color: var(--blood-soft);
+  }
+
+  .tag-kind-relato {
+    border-color: var(--green-line);
+    color: var(--green-soft);
+  }
+
+  .tag-kind-biografia {
+    border-color: rgba(196, 98, 118, 0.5);
     color: var(--blood-soft);
   }
 
