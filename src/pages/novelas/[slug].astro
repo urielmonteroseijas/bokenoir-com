@@ -7,7 +7,7 @@ import NovelCard from '../../components/NovelCard.astro';
 import ShowReader from '../../components/ShowReader.astro';
 import HypothesisPrompt from '../../components/HypothesisPrompt.astro';
 import { showreaderBooks } from '../../data/showreaderData';
-import { openQuestionFor } from '../../lib/stories';
+import { getPublicStories, openQuestionFor } from '../../lib/stories';
 
 export const getStaticPaths = (async () => {
   const novels = await getCollection('novels');
@@ -25,20 +25,35 @@ const { novel } = Astro.props;
 const { Content } = await render(novel);
 const data = novel.data;
 
-const allCharacters = await getCollection('characters');
+const [allCharacters, allNovels, allStories] = await Promise.all([
+  getCollection('characters'),
+  getCollection('novels'),
+  getPublicStories(),
+]);
+
 const protagonists = data.protagonists
   .map(slug => allCharacters.find(c => c.id === slug))
   .filter((c): c is CollectionEntry<'characters'> => c !== undefined)
   .sort((a, b) => a.data.order - b.data.order);
 
-const otherNovels = (await getCollection('novels'))
+const otherNovels = allNovels
   .filter(n => n.id !== novel.id)
   .sort((a, b) => a.data.order - b.data.order);
+
+const relatedStories =
+  novel.id === 'la-pequena-fenicia'
+    ? allStories.filter(s => s.arc === 'origen-1962')
+    : allStories.filter(s => s.relatedNovel === novel.id);
 
 const readerBook = showreaderBooks.find(b => b.bookId === novel.id);
 const description = `${data.title} — ${data.tagline} · Universo Boke Noir.`;
 const statusLabel = data.status === 'publicada' ? 'Publicada' : 'En desarrollo';
 const question = openQuestionFor(novel.id, data.preguntaAbierta);
+const fichaParts = [
+  data.ficha?.idioma,
+  data.ficha?.formatos?.length ? data.ficha.formatos.join(' · ') : undefined,
+  data.ficha?.isbn ? `ISBN ${data.ficha.isbn}` : undefined,
+].filter((item): item is string => Boolean(item));
 
 function getYouTubeEmbedUrl(url: string | null | undefined): string | null {
   if (!url) return null;
@@ -73,11 +88,13 @@ const embedUrl = getYouTubeEmbedUrl(data.youtubeTeaser);
     <header class="hero-split">
       <div class="hero-cover">
         <img src={data.cover} alt={`Portada de ${data.title}`} />
-        <span class={`status status-${data.status}`}>{statusLabel}</span>
       </div>
 
       <div class="hero-info">
-        <p class="hero-eyebrow">Novela {data.order} · {data.year}</p>
+        <div class="hero-eyebrow-row">
+          <p class="hero-eyebrow">Novela {data.order} · {data.year}</p>
+          <span class={`status status-${data.status}`}>{statusLabel}</span>
+        </div>
         <h1 class="hero-title">{data.title}</h1>
         {data.subtitle && <p class="hero-subtitle">{data.subtitle}</p>}
         <blockquote class="hero-tagline">{data.tagline}</blockquote>
@@ -104,7 +121,7 @@ const embedUrl = getYouTubeEmbedUrl(data.youtubeTeaser);
               aria-haspopup="dialog"
               aria-controls={`showreader-dialog-${novel.id}`}
             >
-              {data.status === 'publicada' ? 'Leer muestra ahora →' : 'Leer introducción disponible →'}
+              {data.status === 'publicada' ? 'Leer muestra en ShowReader →' : 'Leer «El pacto» (escena 1) →'}
             </button>
           )}
 
@@ -113,11 +130,15 @@ const embedUrl = getYouTubeEmbedUrl(data.youtubeTeaser);
               Edición Amazon ↗
             </a>
           ) : (
-            <a class="hero-cta hero-cta-secondary" href="/cronologia">
-              Explorar antecedentes →
+            <a class="hero-cta hero-cta-secondary" href="/historias">
+              Ver crónicas de origen →
             </a>
           )}
         </div>
+
+        {fichaParts.length > 0 && (
+          <p class="hero-ficha">{fichaParts.join(' · ')}</p>
+        )}
       </div>
     </header>
 
@@ -180,6 +201,42 @@ const embedUrl = getYouTubeEmbedUrl(data.youtubeTeaser);
           <div class="protagonistas-grid">
             {protagonists.map(p => (
               <CharacterCard character={p} variant="compact" />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- HISTORIAS DEL ARCHIVO RELACIONADAS -->
+      {relatedStories.length > 0 && (
+        <section class="novel-section">
+          <div class="section-header">
+            <p class="eyebrow">
+              {novel.id === 'la-pequena-fenicia' ? 'Tríada fundacional · 1959–1962' : 'Del archivo relacionado'}
+            </p>
+            <h2 class="display-title">
+              {novel.id === 'la-pequena-fenicia' ? (
+                <>
+                  <span class="gold">Antes</span> <span class="light">de la novela</span>
+                </>
+              ) : (
+                <>
+                  <span class="gold">Historias</span> <span class="light">conectadas</span>
+                </>
+              )}
+            </h2>
+            <div class="ornament-line"></div>
+          </div>
+          <div class={`related-stories-grid ${relatedStories.length === 1 ? 'related-stories-single' : ''}`}>
+            {relatedStories.map(story => (
+              <a class="related-story-card" href={`/historias/${story.slug}`}>
+                <p class="related-story-meta">
+                  <span>{story.kindLabel}</span>
+                  <span>· {story.era}</span>
+                </p>
+                <h3>{story.title}</h3>
+                <p>{story.summary}</p>
+                <span class="related-story-cta">Abrir lectura →</span>
+              </a>
             ))}
           </div>
         </section>
@@ -277,17 +334,22 @@ const embedUrl = getYouTubeEmbedUrl(data.youtubeTeaser);
     height: auto;
   }
 
+  .hero-eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin: 0 0 0.9rem;
+  }
+
   .status {
-    position: absolute;
-    top: 0.9rem;
-    right: 0.9rem;
     font-family: var(--font-mono);
     font-size: 0.58rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    padding: 0.3rem 0.65rem;
+    padding: 0.22rem 0.6rem;
     border-radius: 2px;
-    background: rgba(10, 8, 7, 0.86);
+    background: rgba(10, 8, 7, 0.75);
   }
 
   .status-publicada {
@@ -302,11 +364,20 @@ const embedUrl = getYouTubeEmbedUrl(data.youtubeTeaser);
 
   .hero-eyebrow {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
-    letter-spacing: 0.28em;
+    letter-spacing: 0.26em;
     color: var(--blood-soft);
-    margin: 0 0 1rem;
+    margin: 0;
+  }
+
+  .hero-ficha {
+    margin: 1.15rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faint);
   }
 
   .hero-title {
@@ -496,6 +567,73 @@ const embedUrl = getYouTubeEmbedUrl(data.youtubeTeaser);
     margin: 0 auto;
   }
 
+  .related-stories-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+    max-width: 60rem;
+    margin: 0 auto;
+  }
+
+  .related-stories-single {
+    grid-template-columns: minmax(0, 34rem);
+    justify-content: center;
+  }
+
+  .related-story-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.35rem 1.45rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 3px;
+    background: var(--bg-surface);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .related-story-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .related-story-meta {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .related-story-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--gold);
+  }
+
+  .related-story-card p:not(.related-story-meta) {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .related-story-cta {
+    margin-top: auto;
+    padding-top: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+  }
+
   .novel-hypothesis-wrap {
     max-width: 52rem;
     margin: 0 auto;
@@ -520,9 +658,10 @@ const embedUrl = getYouTubeEmbedUrl(data.youtubeTeaser);
       max-width: 15rem;
       margin: 0 auto;
     }
-    .otras-grid {
+    .otras-grid,
+    .related-stories-grid {
       grid-template-columns: 1fr;
-      max-width: 18rem;
+      max-width: 24rem;
     }
   }
 </style>

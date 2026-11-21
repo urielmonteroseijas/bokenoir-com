@@ -9,6 +9,7 @@ amazonUrl: null
 protagonists:
   - ray-salazar
   - natalia-clemente
+  - mario-salazar
 order: 3
 spoilerNote: |
   Sinopsis PROVISIONAL elíptica — la novela está en borrador.

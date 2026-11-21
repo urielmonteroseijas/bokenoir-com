@@ -18,9 +18,8 @@ const novels = (await getCollection('novels')).sort(
       <h1 class="display-title">
         <span class="gold">Las</span> <span class="light">novelas</span>
       </h1>
-      <div class="ornament-line"></div>
       <p class="lead">
-        Tres novelas que comparten escenario, cicatrices y consecuencias en la Costa del Sol. Puedes empezar por cualquiera y abrir la muestra directamente desde su ficha.
+        Dos novelas publicadas y una tercera en desarrollo — abre cualquier ficha para leer la muestra directa en el ShowReader.
       </p>
     </header>
 
@@ -38,41 +37,55 @@ const novels = (await getCollection('novels')).sort(
   }
 
   .novelas-page {
-    padding: clamp(2.5rem, 6vh, 4.5rem) 2rem 2rem;
+    padding: clamp(1rem, 2.2vh, 2.5rem) 2rem 2rem;
     max-width: 78rem;
     margin: 0 auto;
+    min-height: var(--slide-height);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .page-head {
     text-align: center;
-    max-width: 44rem;
-    margin: 0 auto clamp(2.5rem, 6vh, 4rem);
+    max-width: 54rem;
+    margin: 0 auto clamp(1.1rem, 2.4vh, 2.25rem);
+  }
+
+  .page-head .eyebrow {
+    margin-bottom: 0.35rem;
+  }
+
+  .page-head .display-title {
+    font-size: clamp(1.95rem, 3.8vw, 3.1rem);
   }
 
   .lead {
     font-family: var(--font-display);
     font-style: italic;
-    font-size: clamp(1rem, 1.7vw, 1.2rem);
+    font-size: clamp(0.92rem, 1.35vw, 1.08rem);
     color: var(--text-muted);
-    line-height: 1.6;
-    margin: 1.5rem auto 0;
+    line-height: 1.45;
+    margin: 0.5rem auto 0;
   }
 
   .grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1.5rem, 3vw, 3rem);
-    max-width: 58rem;
+    gap: clamp(1.25rem, 2.8vw, 2.5rem);
+    max-width: 64rem;
+    width: 100%;
     margin: 0 auto;
   }
 
   @media (max-width: 780px) {
     .novelas-page {
       padding-inline: 1.25rem;
+      justify-content: flex-start;
     }
     .grid {
       grid-template-columns: 1fr;
-      gap: 3rem;
+      gap: 2.75rem;
       max-width: 19rem;
     }
   }

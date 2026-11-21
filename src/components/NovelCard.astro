@@ -4,8 +4,8 @@ import type { CollectionEntry } from 'astro:content';
 interface Props {
   novel: CollectionEntry<'novels'>;
   /**
-   * "grid": tarjeta del índice (cover grande aspect 2:3 + eyebrow + título + frase gancho).
-   * "compact": tarjeta de la sección "Otras novelas" en una ficha individual (más pequeña).
+   * "grid": tarjeta del índice (cover 2:3 a todo color + meta con estado + título + frase + CTA).
+   * "compact": tarjeta de la sección "Otras novelas" en una ficha individual.
    */
   variant?: 'grid' | 'compact';
 }
@@ -15,18 +15,22 @@ const { title, year, status, tagline, cover, order } = novel.data;
 
 const href = `/novelas/${novel.id}`;
 const statusLabel = status === 'publicada' ? 'Publicada' : 'En desarrollo';
+const ctaLabel = status === 'publicada' ? 'Leer muestra y ficha →' : 'Ver avances y opinar →';
 ---
 
 <a class={`card card-${variant}`} href={href}>
   <div class="cover">
     <img src={cover} alt={`Portada de ${title}`} />
-    <span class={`status status-${status}`}>{statusLabel}</span>
   </div>
 
   <div class="info">
-    <p class="eyebrow-mini">Novela {order} · {year}</p>
+    <div class="meta-row">
+      <p class="eyebrow-mini">Novela {order} · {year}</p>
+      <span class={`status status-${status}`}>{statusLabel}</span>
+    </div>
     <h3 class="title">{title}</h3>
     <p class="tagline">{tagline}</p>
+    {variant === 'grid' && <span class="card-cta">{ctaLabel}</span>}
   </div>
 </a>
 
@@ -34,48 +38,67 @@ const statusLabel = status === 'publicada' ? 'Publicada' : 'En desarrollo';
   .card {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.85rem;
     text-decoration: none;
     color: inherit;
-    transition: transform 0.4s ease;
+    transition: transform 0.35s ease;
   }
   .card:hover { transform: translateY(-4px); }
 
   .cover {
     border-radius: 4px;
     overflow: hidden;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
-    filter: grayscale(0.5) contrast(1.05);
-    transition: filter 0.5s ease, box-shadow 0.4s ease;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(217, 162, 78, 0.22);
+    transition: box-shadow 0.35s ease, transform 0.35s ease;
     position: relative;
-    line-height: 0; /* elimina hueco bajo el <img> */
+    line-height: 0;
   }
   .card:hover .cover {
-    filter: grayscale(0) contrast(1);
     box-shadow:
-      0 16px 50px rgba(0, 0, 0, 0.8),
-      0 0 30px rgba(217, 162, 78, 0.2);
+      0 16px 46px rgba(0, 0, 0, 0.82),
+      0 0 0 1px var(--gold),
+      0 0 28px rgba(217, 162, 78, 0.22);
   }
 
-  /* La imagen manda sus proporciones nativas — no recortamos. */
   .cover img {
     width: 100%;
     height: auto;
     display: block;
   }
 
-  .status {
-    position: absolute;
-    top: 0.85rem;
-    right: 0.85rem;
+  .info {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0.15rem;
+    flex: 1;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .eyebrow-mini {
     font-family: var(--font-mono);
-    font-size: 0.55rem;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    padding: 0.25rem 0.55rem;
+    color: var(--blood-soft);
+    margin: 0;
+  }
+
+  .status {
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.14rem 0.45rem;
     border-radius: 2px;
-    background: rgba(10, 8, 7, 0.8);
-    backdrop-filter: blur(4px);
+    background: rgba(10, 8, 7, 0.65);
+    white-space: nowrap;
   }
   .status-publicada {
     color: var(--green-soft);
@@ -86,24 +109,12 @@ const statusLabel = status === 'publicada' ? 'Publicada' : 'En desarrollo';
     border: 1px solid var(--gold-line);
   }
 
-  .info {
-    padding: 0 0.25rem;
-  }
-
-  .eyebrow-mini {
-    font-family: var(--font-mono);
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: var(--blood-soft);
-    margin: 0 0 0.4rem;
-  }
-
   .title {
     font-family: var(--font-display);
     font-weight: 700;
     color: var(--gold);
-    margin: 0 0 0.5rem;
-    line-height: 1.15;
+    margin: 0 0 0.35rem;
+    line-height: 1.12;
     letter-spacing: -0.005em;
   }
 
@@ -116,18 +127,33 @@ const statusLabel = status === 'publicada' ? 'Publicada' : 'En desarrollo';
     line-height: 1.4;
   }
 
-  /* Variante "grid" — tarjeta destacada del índice.
-     Las portadas son 2:3. La altura disponible fija el ancho de la tarjeta
-     entera (--cover-h × 2/3), así el marco es siempre 2:3 y la portada se
-     muestra completa, sin recortes, aunque haya que hacerla más pequeña. */
+  .card-cta {
+    margin-top: auto;
+    padding-top: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+    transition: color 0.2s ease;
+  }
+
+  .card:hover .card-cta {
+    color: var(--gold);
+  }
+
+  /* Variante "grid" — tarjeta del índice con portadas 2:3 limpias y texto holgado */
   .card-grid {
-    --cover-h: min(46svh, 25rem);
+    --cover-h: min(42svh, 21rem);
     width: 100%;
-    max-width: calc(var(--cover-h) * 2 / 3);
+    max-width: 18rem;
     margin-inline: auto;
+    align-items: center;
+    text-align: center;
   }
   .card-grid .cover {
-    width: 100%;
+    width: calc(var(--cover-h) * 2 / 3);
+    max-width: 100%;
     aspect-ratio: 2 / 3;
   }
   .card-grid .cover img {
@@ -136,19 +162,32 @@ const statusLabel = status === 'publicada' ? 'Publicada' : 'En desarrollo';
     object-fit: contain;
     background: var(--bg-surface);
   }
-  .card-grid .eyebrow-mini { font-size: 0.65rem; }
-  .card-grid .title { font-size: 1.25rem; }
-  .card-grid .tagline { font-size: 0.95rem; }
+  .card-grid .info {
+    width: 100%;
+    align-items: center;
+  }
+  .card-grid .meta-row {
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .card-grid .eyebrow-mini { font-size: 0.58rem; }
+  .card-grid .title { font-size: 1.22rem; }
+  .card-grid .tagline { font-size: 0.86rem; }
 
   /* Variante "compact" — tarjeta de "Otras novelas" en ficha individual */
-  .card-compact { gap: 0.75rem; }
-  .card-compact .eyebrow-mini { font-size: 0.58rem; margin-bottom: 0.3rem; }
-  .card-compact .title { font-size: 1.05rem; margin-bottom: 0.35rem; }
+  .card-compact { gap: 0.65rem; }
+  .card-compact .eyebrow-mini { font-size: 0.55rem; }
+  .card-compact .title { font-size: 1.05rem; margin-bottom: 0.25rem; }
   .card-compact .tagline { font-size: 0.82rem; }
-  .card-compact .status { font-size: 0.5rem; padding: 0.2rem 0.45rem; }
+  .card-compact .status { font-size: 0.48rem; padding: 0.12rem 0.38rem; }
 
-  @media (max-height: 820px) and (min-width: 721px) {
-    .card-grid { gap: 0.65rem; --cover-h: min(34svh, 20rem); }
-    .card-grid .tagline { font-size: 0.82rem; }
+  @media (max-height: 760px) and (min-width: 781px) {
+    .card-grid {
+      gap: 0.65rem;
+      --cover-h: min(37svh, 15.5rem);
+    }
+    .card-grid .title { font-size: 1.12rem; }
+    .card-grid .tagline { font-size: 0.8rem; }
+    .card-grid .card-cta { padding-top: 0.4rem; }
   }
 </style>
