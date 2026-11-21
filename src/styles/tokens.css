@@ -305,6 +305,7 @@ html {
   scroll-padding-top: var(--nav-height);
   max-width: 100%;
   overflow-x: clip;
+  scrollbar-gutter: stable;
 }
 
 body {
