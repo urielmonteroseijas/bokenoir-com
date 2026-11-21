@@ -3,11 +3,15 @@
  * EXPEDIENTES · Cronología por épocas.
  * La columna vertebral del universo son las décadas anteriores a las novelas
  * (El pacto · La Costa Nostra · Jet Set · Perestroika · La Gran Fenicia).
- * Cada época es una pantalla de papel; dentro, sus expedientes en lista.
+ * Cada época es una pantalla de noche; dentro, sus expedientes en lista.
+ * Expediente = galería: cada capítulo gráfico (colección `secuencias`) tiene
+ * su dossier con el mismo slug, y cada dossier abre su galería desde el pie.
  * Los clasificados se listan tachados con sello y nivel de acceso, sin página.
  */
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import ShowReader from '../../components/ShowReader.astro';
+import { canonChronologyBook } from '../../lib/sequenceReader';
 
 const eras = [
   { dec: 1960, label: 'Años 60', title: 'El pacto', lead: 'Una habitación sin ventanas y dos condiciones.' },
@@ -40,6 +44,16 @@ const clasificados = expedientes.length - publicos;
 // existiendo para enlaces directos.
 const allCharacters = await getCollection('characters');
 const allNovels = await getCollection('novels');
+// Secuencias gráficas ligadas a expedientes de esta cronología
+const secuencias = (await getCollection('secuencias')).filter(
+  s => s.data.visibilidad === 'publico' && expedientes.some(e => e.data.secuencia === s.id),
+);
+const readerForExpediente = (e: (typeof expedientes)[number]) => {
+  const sequence = secuencias.find(s => s.id === e.data.secuencia);
+  return e.id === 'el-pacto' || sequence ? 'cronologia-boke-noir' : undefined;
+};
+const chronologyCover = '/images/branding/sello_boke_noir.png';
+const chronologyBook = canonChronologyBook(secuencias, chronologyCover);
 // Los clasificados también tienen panel, pero vacío: su contenido lo entrega
 // el servidor (/api/contenido/expedientes/<slug>) solo a quien tenga nivel.
 const docs = await Promise.all(
@@ -148,11 +162,19 @@ const formatLabel: Record<string, string> = { diario: 'Diario', dossier: 'Dossie
                       <span class={`tag tag-status status-${e.data.status}`}><span class="led"></span>{statusLabel[e.data.status]}</span>
                     </p>
                     <h3 class="exp-title">
-                      <button type="button" class="exp-open" data-exp-open={e.id} aria-haspopup="dialog" aria-controls={`exp-dialog-${e.id}`}>{e.data.title}</button>
+                      {readerForExpediente(e) ? (
+                        <button type="button" class="exp-open" data-open-showreader={readerForExpediente(e)} data-reader-item={e.id === 'el-pacto' ? 'episodio-fundacional' : e.data.secuencia} data-expediente={e.id} aria-haspopup="dialog" aria-controls={`showreader-dialog-${readerForExpediente(e)}`}>{e.data.title}</button>
+                      ) : (
+                        <button type="button" class="exp-open" data-exp-open={e.id} aria-haspopup="dialog" aria-controls={`exp-dialog-${e.id}`}>{e.data.title}</button>
+                      )}
                     </h3>
                     <p class="exp-summary">{e.data.summary}</p>
                   </div>
-                  <button type="button" class="exp-action" data-exp-open={e.id} aria-haspopup="dialog" aria-controls={`exp-dialog-${e.id}`}>Abrir →</button>
+                  {readerForExpediente(e) ? (
+                    <button type="button" class="exp-action" data-exp-open={e.id} aria-haspopup="dialog" aria-controls={`exp-dialog-${e.id}`}>Contexto →</button>
+                  ) : (
+                    <button type="button" class="exp-action" data-exp-open={e.id} aria-haspopup="dialog" aria-controls={`exp-dialog-${e.id}`}>Abrir →</button>
+                  )}
                 </li>
               )
             ))}
@@ -170,6 +192,7 @@ const formatLabel: Record<string, string> = { diario: 'Diario', dossier: 'Dossie
     const eraIndex = byEra.findIndex(era => era.items.some(i => i.id === e.id));
     const side = eraIndex % 2 === 0 ? 'right' : 'left';
     const gated = e.data.visibilidad !== 'publico';
+    const secuenciaRelacionada = e.data.secuencia ? secuencias.find(s => s.id === e.data.secuencia) : undefined;
     return (
     <dialog class="exp-dialog" id={`exp-dialog-${e.id}`} data-surface="papel" data-side={side} data-gated={gated ? 'true' : undefined} aria-labelledby={`exp-dialog-title-${e.id}`}>
       <article class="exp-panel">
@@ -197,35 +220,48 @@ const formatLabel: Record<string, string> = { diario: 'Diario', dossier: 'Dossie
           )}
 
           <div class="exp-doc">
-            {Content ? <Content /> : <p class="exp-loading">Recuperando el expediente del archivo…</p>}
+            {e.id === 'el-pacto' ? (
+              <p>Episodio fundacional del canon ficticio de Boke Noir. El relato completo se lee en el visor; este panel conserva la fecha, la imagen y las conexiones del expediente.</p>
+            ) : Content ? <Content /> : <p class="exp-loading">Recuperando el expediente del archivo…</p>}
           </div>
+
+          {e.id === 'el-pacto' && e.data.cover && (
+            <p class="exp-panel-related"><a href={e.data.cover} target="_blank" rel="noopener noreferrer">Ver imagen completa de El pacto ↗</a></p>
+          )}
 
           {(fichas.length > 0 || filtracion) && (
             <p class="exp-panel-related">
-              {filtracion && <a href={`/filtraciones/${filtracion.id}`}>Filtración · {filtracion.data.title}</a>}
-              {fichas.map(f => <a href={`/fichas/${f.id}`}>Ficha · {f.data.name}</a>)}
+              {filtracion && <a href={`/filtraciones/${filtracion.id}`}>Novela · {filtracion.data.title}</a>}
+              {fichas.map(f => <a href={`/fichas/${f.id}`}>Personaje · {f.data.name}</a>)}
             </p>
           )}
         </div>
 
         <!-- Pie fijo con las acciones -->
         <footer class="exp-panel-foot">
-          {gated ? <span class="exp-foot-note">Expediente clasificado · entregado a tu nivel de acceso</span> : <a href={`/expedientes/${e.id}`}>Página completa del expediente →</a>}
+          <span class="exp-foot-links">
+            {gated ? <span class="exp-foot-note">Expediente clasificado · entregado a tu nivel de acceso</span> : <a href={`/expedientes/${e.id}`}>Página completa del expediente →</a>}
+            {secuenciaRelacionada && <a class="exp-foot-seq" href="/#episodios">También en Episodios →</a>}
+            {e.id === 'el-pacto' && <a class="exp-foot-seq" href="/#episodios">Leer El pacto desde Episodios →</a>}
+          </span>
           <button type="button" data-exp-close>Cerrar y volver al cronograma</button>
         </footer>
       </article>
     </dialog>
     );
   })}
+  <ShowReader bookId="cronologia-boke-noir" bookOverride={chronologyBook} />
 </Layout>
 
 <script>
   // Abrir cada expediente en su panel sin abandonar la época. El hash
-  // (#exp-<id>) permite enlazar directamente a un expediente abierto.
+  // (#contexto-<id>) diferencia el panel del enlace al episodio (#exp-<id>).
   const dialogs = new Map<string, HTMLDialogElement>();
 
   function clearHash() {
-    if (location.hash.startsWith('#exp-')) history.replaceState(null, '', location.pathname + location.search);
+    if (location.hash.startsWith('#exp-') || location.hash.startsWith('#contexto-')) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
   }
   function closeExp(d: HTMLDialogElement) {
     if (d.open) d.close();
@@ -266,7 +302,7 @@ const formatLabel: Record<string, string> = { diario: 'Diario', dossier: 'Dossie
     if (d.dataset.gated === 'true' && !desbloqueados.has(id)) return;
     d.showModal();
     d.querySelector<HTMLElement>('.exp-panel-scroll')?.scrollTo(0, 0);
-    history.replaceState(null, '', `#exp-${id}`);
+    history.replaceState(null, '', `#contexto-${id}`);
     if (d.dataset.gated === 'true') cargarGated(d, id);
     registrar(id);
   }
@@ -304,17 +340,28 @@ const formatLabel: Record<string, string> = { diario: 'Diario', dossier: 'Dossie
     b.addEventListener('click', () => openExp(b.dataset.expOpen ?? ''));
   });
 
-  // Enlace directo (#exp-<id>): situar la época en pantalla y abrir el panel.
+  // Enlaces compartidos (#exp-<id>) abren el relato en el visor común.
+  // #contexto-<id> abre expresamente el panel documental.
   function openFromHash() {
-    if (!location.hash.startsWith('#exp-')) return;
-    const id = location.hash.slice(5);
+    const isContext = location.hash.startsWith('#contexto-');
+    if (!isContext && !location.hash.startsWith('#exp-')) return;
+    const id = location.hash.slice(isContext ? 10 : 5);
     const era = document.querySelector<HTMLElement>(`[data-exp-open="${id}"]`)?.closest('section');
     if (era) {
       const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 0;
       const navPx = nav * parseFloat(getComputedStyle(document.documentElement).fontSize);
       window.scrollTo({ top: era.offsetTop - navPx, behavior: 'instant' as ScrollBehavior });
     }
-    openExp(id);
+    const episodeButton = document.querySelector<HTMLButtonElement>(`[data-expediente="${id}"][data-open-showreader]`);
+    if (isContext) {
+      openExp(id);
+    } else if (id === 'el-pacto') {
+      document.querySelector<HTMLButtonElement>('[data-expediente="el-pacto"][data-open-showreader]')?.click();
+    } else if (episodeButton) {
+      episodeButton.click();
+    } else {
+      openExp(id);
+    }
   }
   if (document.readyState === 'complete') openFromHash();
   else window.addEventListener('load', openFromHash, { once: true });
@@ -725,6 +772,13 @@ const formatLabel: Record<string, string> = { diario: 'Diario', dossier: 'Dossie
   .exp-unlock { cursor: pointer; background: transparent; }
   .exp-loading, :global(.exp-denied) { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--text-muted); }
   .exp-foot-note { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-faint); }
+  .exp-foot-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; }
+  .exp-foot-seq {
+    background: transparent; border: 0; padding: 0; cursor: pointer;
+    font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--gold); border-bottom: 1px solid var(--gold-line);
+  }
+  .exp-foot-seq:hover { border-color: var(--gold); }
   .exp-clasificado .exp-title { color: var(--text-muted); }
   .exp-clasificado .exp-title s { text-decoration-color: var(--blood-soft); text-decoration-thickness: 2px; }
   .exp-clasificado .exp-summary { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.06em; color: var(--text-faint); }

@@ -1,0 +1,117 @@
+# ============================================================
+# SECUENCIA 2 · EL PACTO (diciembre de 1962)
+# Versión gráfica anterior retirada del acceso público: la lectura canónica
+# actual vive en src/data/showreaderData.ts.
+# Las circunstancias que convierten a Mario Salazar en figura clave del
+# entramado criminal de la Costa del Sol: la OAS como fuerza de choque y
+# una dictadura que antepone el interés económico al ideológico o moral.
+# Imágenes en /public/images/secuencias/el-pacto/ (3:2).
+# Salazar NUNCA muestra el rostro. Sin Ray, sin Ferdinand, sin Bahía.
+# ============================================================
+title: 'El Pacto'
+eyebrow: 'Secuencia 2 · 1962'
+era: 'Diciembre de 1962'
+intro: 'La reunión en la que un empresario discreto se convierte en el hombre del que dependen todos los demás.'
+expediente: 'el-pacto'
+visibilidad: 'oculto'
+nivelMinimo: 'visitante'
+tratamiento: 'bn'
+slides:
+  - titulo: 'Una habitación sin ventanas'
+    anio: 'Diciembre de 1962'
+    texto: >-
+      Málaga, bajos del Gobierno Civil. Una mesa de caoba que no pertenece a ese sótano y una
+      lámpara que ilumina lo justo. Un teniente coronel de infantería, veterano de la guerra,
+      con cicatriz, guante negro y bastón, entra sin saludar. Frente a él, una docena de hombres
+      que hablan francés y árabe. Y un español de paisano que no dice nada.
+    imagen: '/images/secuencias/el-pacto/01-habitacion.jpg'
+    alt: 'Sótano del Gobierno Civil de Málaga: mesa de caoba, lámpara baja y hombres sentados'
+    descripcion: >-
+      Interior en blanco y negro, sótano sin ventanas de un edificio oficial español de los años
+      sesenta. Mesa larga de caoba con ceniceros llenos; lámpara baja que ilumina solo la mesa;
+      humo denso. En primer término, de espaldas y desenfocado, un oficial con guante negro en la
+      mano apoyada en un bastón. Al fondo, una docena de hombres sentados con trajes arrugados.
+      Ningún rostro nítido. Estética de película negra española.
+
+  - titulo: 'El enlace'
+    anio: '1962'
+    texto: >-
+      El español de paisano es el único al que el oficial llama por el apellido: Salazar.
+      Empresario malagueño, terrenos en la costa, contactos en el Gobierno Civil y una
+      discreción que roza la invisibilidad. No se le conoce ninguna fotografía en los
+      periódicos de la época. En las pocas que existen aparece siempre igual: sombrero, abrigo
+      y la cara donde no llega la luz.
+    imagen: '/images/secuencias/el-pacto/02-salazar.jpg'
+    alt: 'Mario Salazar junto a un coche negro, el sombrero cubriéndole el rostro'
+    descripcion: >-
+      Fotografía nocturna en blanco y negro, Málaga 1962, junto a un coche negro en una calle
+      húmeda cerca del puerto. Un hombre de unos treinta y cinco años, traje cruzado, abrigo y
+      sombrero fedora de ala ancha inclinado: el ala y la sombra le cubren por completo el
+      rostro; solo se ven la mandíbula y el cigarrillo. Luz de farola lateral. Es Mario Salazar:
+      nunca se le ve la cara.
+
+  - titulo: 'Dos condiciones'
+    anio: 'Diciembre de 1962'
+    texto: >-
+      El oficial las dicta y nadie las discute. Primera: todo el dinero que ganen se reinvierte
+      aquí, en esta costa. Segunda: nada de violencia, sin excepciones. Salazar responde de ellos;
+      ellos responden ante Salazar. Y cierra con la frase que en el archivo se cita como acta
+      fundacional: «Bienvenidos a España; bienvenidos a 1963».
+    imagen: '/images/secuencias/el-pacto/03-condiciones.jpg'
+    alt: 'Dos manos se estrechan sobre la mesa de caoba; un folio con dos líneas escritas'
+    descripcion: >-
+      Primer plano en blanco y negro sobre la mesa de caoba: dos manos que se estrechan, una con
+      guante negro de cuero y bocamanga de uniforme, la otra con puño de camisa blanca y gemelo.
+      Debajo, un folio mecanografiado con solo dos líneas numeradas, un cenicero de cristal con
+      colillas y una copa de coñac. Luz dura desde arriba, fondo negro. Sin rostros.
+
+  - titulo: 'La fuerza de choque'
+    anio: '1963'
+    texto: >-
+      Lo que Salazar recibe esa noche no es una plantilla: es un ejército pequeño. Hombres que
+      han hecho una guerra colonial y una guerra secreta, que saben de armas, de fronteras y de
+      cómo se hace desaparecer un problema. En un año no queda en la costa nadie que le
+      discuta un terreno, una licencia o un porcentaje. No hace falta disparar. Basta con que
+      se sepa quién está detrás.
+    imagen: '/images/secuencias/el-pacto/04-fuerza-de-choque.jpg'
+    alt: 'Cuatro hombres de traje esperando junto a un Citroën negro frente a una obra de la costa'
+    descripcion: >-
+      Fotografía en blanco y negro, 1963, carretera de la costa junto a una obra con andamios.
+      Cuatro hombres de traje oscuro y gafas de sol, de pie e inmóviles junto a un Citroën Tiburón
+      negro, mirando hacia la cámara sin expresión; uno con la mano dentro de la chaqueta. Al
+      fondo, un capataz con casco que baja la mirada. Encuadre a media distancia, luz de mediodía
+      dura, sombras cortas.
+
+  - titulo: 'El interés por encima'
+    anio: '1963 – 1965'
+    texto: >-
+      El régimen que fusila a sus enemigos por las ideas acoge sin preguntar a unos hombres que
+      llegan con las manos manchadas. No es incoherencia: es prioridad. La costa tiene que
+      levantarse, las divisas tienen que entrar y el orden se garantiza mejor con un solo
+      responsable que con muchos. Lo ideológico, lo moral y lo criminal quedan por debajo de la
+      cuenta de resultados. Ese es el trasfondo, y no ha cambiado.
+    imagen: '/images/secuencias/el-pacto/05-el-interes.jpg'
+    alt: 'Despacho oficial con un mapa de la costa cubierto de sellos y un ministro de espaldas'
+    descripcion: >-
+      Fotografía en blanco y negro, 1964, despacho oficial español: mesa enorme con un mapa de la
+      Costa del Sol cubierto de sellos de tinta y anotaciones; un hombre de espaldas con traje
+      y brillantina firma documentos; en la pared, un retrato oficial enmarcado, desenfocado, y
+      una bandera. Un ordenanza al fondo con una bandeja. Luz de ventana lateral, humo de puro.
+
+  - titulo: 'Lo que sostiene el archivo'
+    anio: '1962 – hoy'
+    texto: >-
+      Sesenta años después, el pacto sigue vigente aunque nadie lo haya vuelto a firmar. La
+      fortuna Salazar, la franquicia tolerada y la regla de no disparar nacen en aquel sótano.
+      Cuando se rompe la segunda condición, que se rompe, es cuando empiezan las novelas.
+    imagen: '/images/secuencias/el-pacto/06-hoy.jpg'
+    tratamiento: 'limpio'
+    alt: 'Mario Salazar, anciano, de espaldas ante una cristalera con la bahía de Málaga al fondo'
+    descripcion: >-
+      Fotografía en color, actual, despacho en penumbra con una gran cristalera: la bahía de
+      Málaga al atardecer, el puerto y las grúas. En primer plano, de espaldas y a contraluz,
+      la silueta de un hombre muy anciano con bastón y sombrero, apoyado en el cristal. La
+      figura queda completamente en sombra: es Mario Salazar hoy, y sigue sin verse su rostro.
+    ref:
+      label: 'Seguir: La Ciudad de la Libertad'
+      href: '#seq-la-ciudad-de-la-libertad-1'

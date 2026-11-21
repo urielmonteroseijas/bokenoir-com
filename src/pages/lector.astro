@@ -23,7 +23,7 @@ const description = "Entra en el Lector Interactivo (Show Reader) del Universo B
     <div class="books-grid">
       {showreaderBooks.map(book => {
         const isUpcoming = book.bookId === 'la-pequena-fenicia';
-        const label = isUpcoming ? 'Borrador Secreto' : 'Muestra Disponible';
+        const label = isUpcoming ? 'Novela en desarrollo · introducción disponible' : 'Lectura disponible';
         const statusClass = isUpcoming ? 'status-upcoming' : 'status-available';
         
         return (
@@ -41,7 +41,7 @@ const description = "Entra en el Lector Interactivo (Show Reader) del Universo B
                 class={`btn-launch-reader ${isUpcoming ? 'btn-launch-secret' : 'btn-launch-standard'}`}
                 onclick={`window.dispatchEvent(new CustomEvent('open-showreader-${book.bookId}'))`}
               >
-                {isUpcoming ? 'Inspeccionar Borrador' : 'Abrir en Lector'}
+                {isUpcoming ? 'Abrir índice de lecturas' : 'Abrir en Lector'}
               </button>
             </div>
           </article>

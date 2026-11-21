@@ -272,11 +272,11 @@
 
 /* Viñeta por sección: en páginas mixtas la viñeta global se apaga y
    cada sección noche pinta la suya. */
-[data-surface='noche'] {
+[data-surface='noche']:not(dialog) {
   position: relative;
   isolation: isolate;
 }
-[data-surface='noche']::after {
+[data-surface='noche']:not(dialog)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -356,6 +356,12 @@ body::after {
     transparent 55%,
     rgba(0, 0, 0, 0.45) 100%
   );
+}
+
+/* Con cualquier diálogo modal abierto, la página de fondo no se desplaza:
+   ni barra de fondo ni rueda que atraviese el modal. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 /* Páginas con papel: sin viñeta global (ensucia los bordes claros) y

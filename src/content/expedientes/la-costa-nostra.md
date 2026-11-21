@@ -10,9 +10,10 @@ cover: '/images/archivo/canaan-60s.png'
 relatedFiltracion: 'la-pequena-fenicia'
 relatedFichas:
   - ray-salazar
-order: 3
+order: 4
 year: 1970
-decade: 'Años 70 · La Costa Nostra'
+decade: '1970 – 1975'
+secuencia: 'la-costa-nostra'
 visibilidad: 'publico'
 ---
 

@@ -10,9 +10,10 @@ cover: '/images/archivo/canaan-80s.png'
 relatedFiltracion: 'la-pequena-fenicia'
 relatedFichas:
   - ray-salazar
-order: 4
+order: 6
 year: 1980
-decade: 'Años 80 · Jet Set'
+decade: '1982 – 1989'
+secuencia: 'jet-set'
 visibilidad: 'publico'
 ---
 

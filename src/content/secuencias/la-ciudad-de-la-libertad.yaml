@@ -1,0 +1,101 @@
+# ============================================================
+# SECUENCIA 3 · LA CIUDAD DE LA LIBERTAD (años 60)
+# El auge turístico: Torremolinos como centro internacional con más
+# libertad que cualquier democracia. Aparece El Rubio. Salazar crece
+# apoyado en su posición. Spoiler-safe: El Rubio solo como cabecilla.
+# ============================================================
+title: 'La Ciudad de la Libertad'
+eyebrow: 'Secuencia 3 · Años 60'
+era: '1963 – 1969'
+intro: 'Un pueblo de pescadores se convierte en la ciudad más libre de Europa, y la libertad también se cobra.'
+expediente: 'la-ciudad-de-la-libertad'
+visibilidad: 'publico'
+nivelMinimo: 'visitante'
+tratamiento: 'desvaido'
+slides:
+  - titulo: 'La costa que llegaba'
+    anio: '1963 – 1966'
+    texto: >-
+      El turismo lo cambia todo en tres veranos. Hoteles en primera línea, licencias a ritmo de
+      temporada, divisas que entran en efectivo y salen convertidas en ladrillo. Los hombres del
+      pacto abren negocios con nombres franceses y cumplen las dos condiciones con una pulcritud
+      casi administrativa. La costa aprende a vivir del turismo y de lo que el turismo tapa.
+    imagen: '/images/secuencias/la-ciudad-de-la-libertad/01-la-costa.jpg'
+    tratamiento: 'limpio'
+    alt: 'Torremolinos, 1965: hoteles en construcción junto a la playa y turistas'
+    descripcion: >-
+      Fotografía en color desvaído de mediados de los sesenta, Torremolinos: playa con sombrillas
+      de caña, turistas nórdicos en bañador, y detrás dos hoteles altos en construcción con grúas;
+      un Seat 600 y un Mercedes negro aparcados en la arena; un cartel pintado a mano con un
+      nombre francés de bar. Colores lavados tipo Kodachrome antiguo, ligero viñeteado.
+
+  - titulo: 'Más libre que una democracia'
+    anio: '1965 – 1969'
+    texto: >-
+      En una dictadura católica, Torremolinos es la excepción tolerada. Bares que no cierran,
+      parejas que en Madrid serían un delito, artistas y millonarios de medio mundo, y una
+      policía que mira hacia la playa. La ciudad se vende como la más libre de Europa y lo es,
+      mientras la libertad deje divisas. El día que deje de dejarlas, se acabará de golpe.
+    imagen: '/images/secuencias/la-ciudad-de-la-libertad/02-la-libertad.jpg'
+    tratamiento: 'limpio'
+    alt: 'Terraza de noche en el Pasaje Begoña de Torremolinos, 1968, gente bailando bajo farolillos'
+    descripcion: >-
+      Fotografía en color de finales de los sesenta, noche, un pasaje estrecho de Torremolinos
+      lleno de bares con farolillos y neones; gente muy diversa bailando en la calle, vestidos
+      cortos, camisas estampadas, un hombre con turbante, una pareja de mujeres cogidas de la
+      mano; al fondo, un guardia civil que mira hacia otro lado. Colores saturados, flash y
+      desenfoque de movimiento.
+
+  - titulo: 'El Rubio'
+    anio: '1964 – 1967'
+    texto: >-
+      Donde hay turistas hay carteras, y donde hay carteras hay chavales que las roban. En
+      Torremolinos manda un grupo de rateros que obedece a un chico de Málaga al que todos
+      llaman por el color del pelo. Es rápido, es listo y es más violento de lo que conviene.
+      Salazar lo sabe. Aun así, lo recluta: los hombres del pacto envejecen y necesita manos
+      nuevas que no vengan de fuera.
+    imagen: '/images/secuencias/la-ciudad-de-la-libertad/03-el-rubio.jpg'
+    tratamiento: 'bn'
+    alt: 'Un grupo de jóvenes en un callejón de Torremolinos de noche; delante, uno rubio'
+    descripcion: >-
+      Fotografía en blanco y negro, noche, callejón de Torremolinos hacia 1966 con luz de neón
+      de un bar al fondo. Cuatro o cinco jóvenes de entre dieciséis y veinte años, camisas
+      abiertas, uno sentado en una Vespa. Delante, un chico rubio de pelo revuelto, mirada
+      desafiante a cámara, cigarrillo en la comisura. Grano fuerte, flash directo, estética de
+      foto policial o de reportaje de sucesos.
+
+  - titulo: 'Crecer desde la posición'
+    anio: '1966 – 1969'
+    texto: >-
+      Salazar no necesita robar: le basta con estar donde se firma. Cada hotel pasa por un
+      terreno suyo, cada licencia por un despacho amigo, cada divisa por una caja que él
+      conoce. Su política es sencilla y no tiene nada de brillante: cobrar por existir, reinvertir
+      todo aquí y no aparecer nunca en una fotografía. En cinco años es el hombre más rico de
+      una costa donde nadie sabe cómo es su cara.
+    imagen: '/images/secuencias/la-ciudad-de-la-libertad/04-la-posicion.jpg'
+    tratamiento: 'bn'
+    alt: 'Inauguración de un hotel: autoridades cortando una cinta; al fondo, un hombre con sombrero de espaldas'
+    descripcion: >-
+      Fotografía de prensa en blanco y negro, 1967, inauguración de un hotel de Torremolinos:
+      autoridades con traje y sotana cortando una cinta, fotógrafos con flash, palmeras. En el
+      extremo del encuadre, apartado y de espaldas, un hombre con sombrero fedora y abrigo claro
+      que se aleja hacia un coche. Es Mario Salazar: nunca se le ve la cara.
+
+  - titulo: 'El fin de la fiesta'
+    anio: '1969 – 1971'
+    texto: >-
+      La libertad de Torremolinos termina como empezó: por decreto. Redadas, cierres, listas
+      de nombres. La ciudad que había sido la más libre de Europa vuelve a ser un pueblo con
+      hoteles. Los turistas se van más al oeste, hacia Marbella, y con ellos el dinero. Salazar
+      ya está allí. Otros están a punto de llegar.
+    imagen: '/images/secuencias/la-ciudad-de-la-libertad/05-el-fin.jpg'
+    tratamiento: 'bn'
+    alt: 'Furgón policial y bar precintado de madrugada en Torremolinos, 1971'
+    descripcion: >-
+      Fotografía en blanco y negro, madrugada, 1971, un bar de Torremolinos con la persiana
+      bajada y un precinto de papel cruzado en la puerta; un furgón policial gris aparcado
+      delante y dos agentes de espaldas; en el suelo, confeti y una copa rota. Luz de farola
+      fría, grano medio, encuadre de reportero que llega tarde.
+    ref:
+      label: 'Seguir: La Costa Nostra'
+      href: '#seq-la-costa-nostra-1'

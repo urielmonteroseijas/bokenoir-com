@@ -1,0 +1,98 @@
+# ============================================================
+# SECUENCIA 6 · JET SET (los felices ochenta)
+# La Costa del Sol salta a las revistas. Celia Salazar, "La Princesa de
+# Marbella". La verja de Gibraltar se abre y llegan las organizaciones
+# británicas e irlandesas. Salazar como rey en la sombra.
+# ============================================================
+title: 'Jet Set'
+eyebrow: 'Secuencia 6 · Años 80'
+era: '1982 – 1989'
+intro: 'La costa se hace famosa. Es la mejor tapadera que ha tenido nunca: nadie mira el dinero cuando puede mirar a quien lo gasta.'
+expediente: 'jet-set'
+visibilidad: 'publico'
+nivelMinimo: 'visitante'
+tratamiento: 'desvaido'
+slides:
+  - titulo: 'El escaparate'
+    anio: '1982 – 1985'
+    texto: >-
+      Marbella sale en las revistas todas las semanas. Puerto Banús se llena de yates que cambian
+      de dueño sin tocar el agua, y a las fiestas van los mismos de siempre: aristócratas sin
+      castillo, playboys con apellido, cantantes, un jeque. Viven de fiesta en fiesta y, sin
+      saberlo o sabiéndolo, viven del dinero de quienes nunca salen en la foto.
+    imagen: '/images/secuencias/jet-set/01-el-escaparate.jpg'
+    tratamiento: 'limpio'
+    alt: 'Fiesta en cubierta de un yate en Puerto Banús, 1984, champán y fotógrafos'
+    descripcion: >-
+      Fotografía en color de revista del corazón, 1984, cubierta de un yate en Puerto Banús de
+      noche: gente elegante con hombreras, champán, un hombre con chaqueta blanca riendo, una
+      mujer con collar de perlas, fotógrafos con flash en el muelle. Colores saturados, brillo
+      de flash, ligera sobreexposición.
+
+  - titulo: 'La Princesa de Marbella'
+    anio: '1983 – 1988'
+    texto: >-
+      Entre toda esa gente hay una mujer a la que las revistas llaman la Princesa de Marbella.
+      Se llama Celia Salazar. No tiene título ni lo necesita: es la hija del hombre que nadie
+      ve, el rey en la sombra de la costa, y donde ella entra se abren las puertas que a otros
+      les cuestan años. Es guapa, es lista y es la única cara pública que la familia se permite.
+    imagen: '/images/secuencias/jet-set/02-la-princesa.jpg'
+    tratamiento: 'limpio'
+    alt: 'Celia Salazar bajando de un descapotable ante fotógrafos, Marbella 1985'
+    descripcion: >-
+      Fotografía en color de paparazzi, 1985, Marbella de noche: una mujer de unos veinticinco
+      años, morena, vestido blanco de tirantes y gafas de sol pese a ser de noche, bajando de un
+      descapotable ante una fila de fotógrafos; sonríe sin mirar a cámara. Detrás, un portero de
+      discoteca aparta a la gente. Flash directo, colores intensos, encuadre inclinado.
+
+  - titulo: 'El rey en la sombra'
+    anio: '1985'
+    texto: >-
+      Mientras su hija posa, Mario Salazar sigue sin aparecer en ninguna fotografía. Es la
+      regla de la casa desde 1962 y es lo que le ha mantenido vivo y rico. Dicen que asiste a
+      las fiestas y se va antes de que llegue la prensa; dicen que está en todas las mesas sin
+      sentarse en ninguna. Nadie que lo haya visto lo describe igual.
+    imagen: '/images/secuencias/jet-set/03-el-rey.jpg'
+    tratamiento: 'limpio'
+    alt: 'Terraza de villa de noche; un hombre mayor de espaldas mirando las luces de Marbella'
+    descripcion: >-
+      Fotografía en color, 1985, terraza de una villa sobre Marbella de noche: en primer plano,
+      de espaldas y a contraluz de las luces de la ciudad, un hombre mayor con chaqueta clara y
+      sombrero panamá, una copa en la mano; al fondo y abajo, las luces del puerto y una fiesta
+      lejana. Es Mario Salazar: nunca se le ve la cara. Tonos azules y dorados, larga exposición.
+
+  - titulo: 'La verja se abre'
+    anio: '1982 – 1985'
+    texto: >-
+      En 1982 se abre a pie la verja de Gibraltar y en 1985 del todo. Con la verja se abre
+      también una puerta que llevaba trece años cerrada: la del dinero que necesita cruzar
+      una frontera sin que le pregunten. Y por la costa aparecen acentos nuevos, ingleses e
+      irlandeses, que en su país ya no pueden vivir y que aquí, de momento, nadie reclama.
+    imagen: '/images/secuencias/jet-set/04-la-verja.jpg'
+    tratamiento: 'limpio'
+    alt: 'La verja de Gibraltar abriéndose; coches y gente cruzando, 1985'
+    descripcion: >-
+      Fotografía de prensa en color desvaído, febrero de 1985, la verja de Gibraltar abierta:
+      una cola de coches y peatones cruzando bajo el arco, un guardia civil y un policía
+      gibraltareño uno frente a otro, el Peñón al fondo, banderas. Colores apagados de película
+      de prensa de los ochenta, grano medio.
+
+  - titulo: 'Nuevos tratados'
+    anio: '1986 – 1989'
+    texto: >-
+      Salazar hace con los recién llegados lo que hizo con los franceses y con los italianos:
+      sentarse. Los británicos traen liquidez y una prisa que no entienden; los irlandeses,
+      una disciplina que sí. A cambio de que respeten las dos condiciones de 1962, la costa
+      les da lo que no tienen en casa: sol, distancia y una policía que llega tarde. La prensa
+      lo llamará, años después, la Costa del Crimen. Aquí ya tenía otro nombre.
+    imagen: '/images/secuencias/jet-set/05-nuevos-tratados.jpg'
+    tratamiento: 'limpio'
+    alt: 'Terraza de un pub inglés en la costa, 1987, hombres con camisas floreadas y un teléfono móvil enorme'
+    descripcion: >-
+      Fotografía en color, 1987, terraza de un pub británico en la Costa del Sol: tres hombres
+      de piel roja con camisas floreadas y cadenas de oro, pintas de cerveza, uno hablando por
+      un teléfono móvil enorme de los ochenta; un cartel de fútbol inglés en la ventana. Al fondo,
+      un Jaguar aparcado. Colores saturados, luz de tarde.
+    ref:
+      label: 'Seguir: Perestroika'
+      href: '#seq-perestroika-1'

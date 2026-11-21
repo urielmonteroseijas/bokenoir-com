@@ -1,0 +1,93 @@
+---
+interface Props {
+  label: string;
+  title: string;
+  remate: string;
+  text: string;
+  name: string;
+  image: string;
+  imageAlt: string;
+  href: string;
+  actionLabel: string;
+}
+
+const { label, title, remate, text, name, image, imageAlt, href, actionLabel } = Astro.props;
+---
+
+<section class="pinned-note" id="voz" aria-labelledby="pinned-note-title">
+  <div class="note-copy">
+    <p class="section-kicker"><span class="pin-dot" aria-hidden="true"></span>{label}</p>
+    <h2 id="pinned-note-title">{title}</h2>
+    <p class="note-remate">{remate}</p>
+    <p class="note-text">{text}</p>
+    <a class="note-action" href={href}>{actionLabel}<span aria-hidden="true">↗</span></a>
+  </div>
+
+  <figure class="note-portrait">
+    <div class="portrait-frame">
+      <img src={image} alt={imageAlt} loading="lazy" />
+    </div>
+    <figcaption><span>{name}</span><i aria-hidden="true">·</i><span>Periodista independiente</span></figcaption>
+    <span class="portrait-scribble" aria-hidden="true">Málaga,<br />con la cámara<br />encendida.</span>
+  </figure>
+</section>
+
+<style>
+  .pinned-note {
+    --note-paper: #eee5d5;
+    --note-ink: #211e1c;
+    --note-muted: #665d53;
+    --note-red: #a71836;
+    position: relative;
+    width: 100%;
+    height: calc(100svh - var(--nav-height));
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(18rem, .78fr) minmax(0, .92fr);
+    grid-template-areas: 'portrait copy';
+    align-items: center;
+    gap: clamp(2rem, 7vw, 7rem);
+    margin: 0;
+    padding: clamp(2.5rem, 7vh, 5.5rem) clamp(1.5rem, 8vw, 8rem);
+    overflow: hidden;
+    background: radial-gradient(ellipse at 82% 30%, rgba(255,255,255,.62), transparent 42%), var(--note-paper);
+    color: var(--note-ink);
+  }
+  .note-copy { grid-area: copy; max-width: 43rem; }
+  .section-kicker { display: flex; align-items: center; gap: .7rem; margin: 0 0 1.35rem; color: var(--note-red); font-family: var(--font-mono); font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; }
+  .pin-dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--note-red); box-shadow: 0 0 0 .25rem rgba(167,24,54,.1); }
+  h2 { max-width: 11ch; margin: 0; font-family: var(--font-display); font-size: clamp(2.8rem, 5.7vw, 5.7rem); line-height: .98; letter-spacing: -.045em; text-wrap: balance; }
+  .note-remate { max-width: 34rem; margin: 1.35rem 0 0; color: var(--note-red); font-family: var(--font-display); font-size: clamp(1.35rem, 2.3vw, 2rem); font-style: italic; line-height: 1.2; }
+  .note-text { max-width: 38rem; margin: 1.2rem 0 0; color: #39342f; font-family: var(--font-body); font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.7; }
+  .note-action { display: inline-flex; align-items: center; gap: 1rem; min-height: 3.1rem; margin-top: 1.8rem; padding: .85rem 1.2rem; background: var(--note-red); color: #fff7ec; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; transition: background .2s ease, transform .2s ease; }
+  .note-action:hover { transform: translateY(-2px); background: #75102a; text-decoration: none; }
+  .note-action span { font-size: 1rem; }
+  .note-portrait { grid-area: portrait; position: relative; width: min(100%, 26rem); justify-self: start; margin: 0; padding: .85rem .85rem 1rem; background: #faf5e9; box-shadow: 0 2px 4px rgba(30,22,17,.2), 0 12px 22px rgba(30,22,17,.2), 24px 30px 48px rgba(30,22,17,.18); transform: rotate(-1.1deg); }
+  .portrait-frame { display: grid; place-items: center; height: min(72svh, 33rem); aspect-ratio: 4 / 5; min-height: 18rem; overflow: hidden; background: #d9cdb9; }
+  .portrait-frame img { display: block; width: auto; height: 100%; max-width: 100%; object-fit: contain; object-position: center; }
+  figcaption { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .75rem .2rem 0; color: var(--note-muted); font-family: var(--font-mono); font-size: .57rem; letter-spacing: .11em; text-transform: uppercase; }
+  figcaption i { color: var(--note-red); font-style: normal; }
+  .portrait-scribble { position: absolute; right: -1.3rem; top: 20%; padding: .8rem 1rem; background: #dfb868; color: #31271c; font-family: var(--font-display); font-size: 1.05rem; font-style: italic; line-height: 1.08; transform: rotate(5deg); box-shadow: 0 5px 12px rgba(30,22,17,.16); }
+  @media (min-width: 761px) and (max-height: 760px) {
+    .pinned-note { gap: 2rem; padding-block: 1.2rem; }
+    .section-kicker { margin-bottom: .7rem; }
+    h2 { font-size: clamp(2.4rem, 4.7vw, 4.4rem); }
+    .note-remate { margin-top: .8rem; font-size: clamp(1.2rem, 2vw, 1.6rem); }
+    .note-text { margin-top: .7rem; line-height: 1.5; }
+    .note-action { margin-top: 1rem; }
+    .portrait-frame { height: min(70svh, 28rem); min-height: 16rem; }
+  }
+  @media (max-width: 760px) {
+    .pinned-note { height: auto; min-height: 0; grid-template-columns: 1fr; grid-template-areas: 'copy' 'portrait'; gap: 2rem; padding: 3.25rem 1.2rem 4rem; }
+    .note-copy { max-width: 38rem; }
+    .section-kicker { margin-bottom: 1rem; font-size: .59rem; letter-spacing: .12em; }
+    h2 { max-width: 12ch; font-size: clamp(2.7rem, 11vw, 4rem); }
+    .note-remate { margin-top: 1rem; font-size: 1.35rem; }
+    .note-text { margin-top: .9rem; font-size: .98rem; line-height: 1.6; }
+    .note-action { margin-top: 1.2rem; }
+    .note-portrait { width: min(88%, 28rem); justify-self: center; padding: .6rem .6rem .8rem; transform: rotate(.5deg); }
+    .portrait-frame { height: min(130vw, 34rem); }
+    .portrait-scribble { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .note-action { transition: none; } }
+</style>

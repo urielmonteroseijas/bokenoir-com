@@ -181,9 +181,11 @@ const href = `/fichas/${character.id}`;
     const cards = document.querySelectorAll('.character-card-link');
     cards.forEach(card => {
       card.addEventListener('click', (e) => {
-        e.preventDefault();
-        
         const charId = card.getAttribute('data-char-id');
+        // Eva estrena la nueva página de personaje; conserva la navegación real en vez del expediente modal.
+        if (charId === 'eva-hernandez') return;
+
+        e.preventDefault();
         const dialog = document.getElementById(`char-dialog-${charId}`) as HTMLDialogElement | null;
         if (dialog) {
           dialog.showModal();

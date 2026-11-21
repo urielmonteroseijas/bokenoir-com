@@ -113,14 +113,14 @@ function getYouTubeEmbedUrl(url: string | null | undefined): string | null {
         {data.status === 'publicada' ? (
           <button
             class="hero-cta hero-cta-showreader"
-            onclick={`window.dispatchEvent(new CustomEvent('open-showreader-${novel.id}'))`}
+            data-open-showreader={novel.id}
           >
-            Leer el documento íntegro
+            Leer muestra en el visor
           </button>
         ) : (
           <button
             class="hero-cta hero-cta-secret-draft"
-            onclick={`window.dispatchEvent(new CustomEvent('open-showreader-${novel.id}'))`}
+            data-open-showreader={novel.id}
           >
             Acceder al borrador filtrado
           </button>

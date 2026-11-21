@@ -2,6 +2,8 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import ShowReader from '../../components/ShowReader.astro';
+import { sequenceReaderBook } from '../../lib/sequenceReader';
 
 export const getStaticPaths = (async () => {
   // Solo los públicos tienen página. Clasificados y ocultos, no.
@@ -31,6 +33,11 @@ const allNovels = await getCollection('novels');
 const filtracion = data.relatedFiltracion
   ? allNovels.find(n => n.id === data.relatedFiltracion)
   : undefined;
+const secuencia = data.secuencia
+  ? (await getCollection('secuencias')).find(s => s.id === data.secuencia && s.data.visibilidad === 'publico')
+  : undefined;
+const sequenceCover = secuencia?.data.slides.find(slide => slide.imagen)?.imagen ?? data.cover ?? '/images/branding/sello_boke_noir.png';
+const isPacto = expediente.id === 'el-pacto';
 
 const statusLabels: Record<string, string> = {
   abierto: 'Abierto',
@@ -75,12 +82,22 @@ const formatLabels: Record<string, string> = {
       <Content />
     </div>
 
-    {(filtracion || fichas.length > 0) && (
+    {(filtracion || fichas.length > 0 || secuencia) && (
       <aside class="digest-links" aria-label="Material relacionado">
+        {secuencia && (
+          <button class="digest-link-primary" type="button" data-open-showreader={secuencia.id} aria-haspopup="dialog" aria-controls={`showreader-dialog-${secuencia.id}`}>
+            Abrir episodio · {secuencia.data.title} →
+          </button>
+        )}
         {filtracion && (
           <a class="digest-link-primary" href={`/filtraciones/${filtracion.id}`}>
             Documento íntegro · {filtracion.data.title} →
           </a>
+        )}
+        {isPacto && (
+          <button class="digest-link-primary" type="button" data-open-showreader="el-pacto" aria-haspopup="dialog" aria-controls="showreader-dialog-el-pacto">
+            Leer el episodio completo →
+          </button>
         )}
         {fichas.length > 0 && (
           <div class="digest-fichas">
@@ -93,6 +110,8 @@ const formatLabels: Record<string, string> = {
       </aside>
     )}
   </main>
+  {secuencia && <ShowReader bookId={secuencia.id} bookOverride={sequenceReaderBook(secuencia, sequenceCover)} />}
+  {isPacto && <ShowReader bookId="el-pacto" />}
 </Layout>
 
 <style>
@@ -287,6 +306,11 @@ const formatLabels: Record<string, string> = {
     padding: 0.9rem 1.25rem;
     text-align: center;
     transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  }
+  button.digest-link-primary {
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
   }
   .digest-link-primary:hover {
     background: var(--gold);

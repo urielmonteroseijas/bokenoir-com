@@ -1,0 +1,429 @@
+---
+/**
+ * EvaBroadcast.astro
+ * Módulo reutilizable de emisión para "Contramarea" / "La mirada de Eva".
+ * 
+ * Funcionalidades:
+ * - Sirve como prólogo/gancho de noticias en capítulos de webseries o novelas.
+ * - Puede embeberse en portada, fichas o cualquier página con formato "informativo TV".
+ * - Soporta tanto vídeo (MP4) como fotograma estático (Set Master de Magnific).
+ * - Carga automáticamente datos de la colección `noticias` mediante `slug` o acepta props directas.
+ */
+import { getEntry } from 'astro:content';
+
+interface Props {
+  /** Slug de la noticia en la colección `noticias` */
+  slug?: string;
+  /** Título del reportaje / noticia */
+  title?: string;
+  /** Texto que lee Eva en cámara */
+  lead?: string;
+  /** Texto del cintillo / ticker inferior */
+  ticker?: string;
+  /** Ruta al vídeo MP4 (opcional) */
+  video?: string;
+  /** Ruta a la imagen de Eva en plató / póster */
+  poster?: string;
+  /** Texto del botón principal */
+  ctaLabel?: string;
+  /** Enlace del botón principal */
+  ctaHref?: string;
+  /** Texto del botón secundario */
+  secondaryLabel?: string;
+  /** Enlace del botón secundario */
+  secondaryHref?: string;
+  /** Modo visual */
+  layout?: 'full' | 'compact' | 'prologue';
+}
+
+const {
+  slug,
+  title: propTitle,
+  lead: propLead,
+  ticker: propTicker,
+  video: propVideo,
+  poster: propPoster,
+  ctaLabel: propCtaLabel,
+  ctaHref: propCtaHref,
+  secondaryLabel: propSecondaryLabel,
+  secondaryHref: propSecondaryHref,
+  layout = 'full',
+} = Astro.props;
+
+// Si se pasa slug, recuperar datos del Content Layer
+let noticiaData: any = null;
+if (slug) {
+  const entry = await getEntry('noticias', slug);
+  if (entry) {
+    noticiaData = entry.data;
+  }
+}
+
+const title = propTitle ?? noticiaData?.title ?? 'Exclusiva informativa';
+const lead = propLead ?? noticiaData?.lead ?? 'Información reservada en curso de emisión.';
+const video = propVideo ?? noticiaData?.video;
+const poster = propPoster ?? '/images/characters/eva-hernandez.jpg';
+const ctaLabel = propCtaLabel ?? (noticiaData?.fuente?.label ? `Ver: ${noticiaData.fuente.label}` : 'Abrir el caso');
+const ctaHref = propCtaHref ?? noticiaData?.fuente?.href ?? '#';
+const secondaryLabel = propSecondaryLabel ?? 'Ficha de Eva Hernández';
+const secondaryHref = propSecondaryHref ?? '/fichas/eva-hernandez';
+const ticker = propTicker ?? (noticiaData?.ancla ? `[ ALERTA EN LA COSTA ] · ${title.toUpperCase()} · INTERVENCIÓN DE ${noticiaData.ancla.toUpperCase()}` : `[ CONTRAMAREA ] · ${title.toUpperCase()}`);
+---
+
+<aside class={`eva-broadcast eva-broadcast-${layout}`} data-surface="noche" data-voice="eva">
+  <!-- Cabecera de estudio de emisión -->
+  <div class="eb-topbar">
+    <div class="eb-live-badge">
+      <span class="eb-dot" aria-hidden="true"></span>
+      <span class="font-mono">EN ANTENA · CONTRAMAREA</span>
+    </div>
+
+    <div class="eb-audio-viz" aria-hidden="true" title="Señal de audio en vivo">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="eb-channel font-mono">
+      <span>PROG // EVA HERNÁNDEZ</span>
+      <span class="eb-sep">·</span>
+      <span class="eb-code">SEC-09</span>
+    </div>
+  </div>
+
+  <!-- Pantalla de vídeo / Fotograma de plató -->
+  <div class="eb-screen-wrap">
+    {video ? (
+      <video
+        src={video}
+        poster={poster}
+        controls
+        playsinline
+        preload="metadata"
+        class="eb-media"
+      ></video>
+    ) : (
+      <div class="eb-media-still">
+        <img src={poster} alt={`Eva Hernández en el plató de Contramarea`} class="eb-img" />
+        <div class="eb-scanlines" aria-hidden="true"></div>
+        <div class="eb-rec-overlay font-mono">
+          <span class="rec-tag">REC ● 4K</span>
+          <span class="cam-tag">ARRI // 35mm</span>
+        </div>
+      </div>
+    )}
+
+    <!-- Ticker de teletipo inferior -->
+    <div class="eb-ticker-bar font-mono">
+      <span class="ticker-badge">ÚLTIMA HORA</span>
+      <div class="ticker-text-marquee">
+        <span class="ticker-content">{ticker}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fila de contenido editorial / Teleprompter -->
+  <div class="eb-body">
+    <div class="eb-meta">
+      <span class="eb-kicker font-mono">Despacho de investigación</span>
+      <h3 class="eb-title font-display">{title}</h3>
+    </div>
+
+    <blockquote class="eb-quote">
+      <p class="eb-lead">{lead}</p>
+    </blockquote>
+
+    <!-- Acciones directas (Lanzadores a la webserie / cómic / novela) -->
+    <div class="eb-actions">
+      {ctaHref && (
+        <a href={ctaHref} class="eb-btn-primary font-mono">
+          <span class="eb-btn-icon">⚡</span>
+          <span>{ctaLabel}</span>
+          <span class="eb-btn-arrow">→</span>
+        </a>
+      )}
+      {secondaryHref && (
+        <a href={secondaryHref} class="eb-btn-secondary font-mono">
+          <span>{secondaryLabel}</span>
+        </a>
+      )}
+    </div>
+  </div>
+</aside>
+
+<style>
+  .eva-broadcast {
+    background: #0d0a0b;
+    border: 1px solid var(--gold-line, rgba(217, 162, 78, 0.25));
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    margin: 2rem 0;
+    position: relative;
+  }
+
+  /* BARRA SUPERIOR */
+  .eb-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 1.25rem;
+    background: rgba(22, 17, 19, 0.95);
+    border-bottom: 1px solid rgba(217, 162, 78, 0.15);
+    font-size: 0.64rem;
+    letter-spacing: 0.15em;
+  }
+
+  .eb-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--blood-soft, #e65a5a);
+    font-weight: 700;
+  }
+
+  .eb-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #e65a5a;
+    box-shadow: 0 0 10px #e65a5a;
+    animation: pulseDot 1.4s infinite ease-in-out;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.85); }
+  }
+
+  /* ECUALIZADOR DE AUDIO */
+  .eb-audio-viz {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 12px;
+  }
+  .eb-audio-viz span {
+    width: 2px;
+    background: var(--gold, #d9a24e);
+    border-radius: 1px;
+    animation: eqBar 1.2s infinite ease-in-out alternate;
+  }
+  .eb-audio-viz span:nth-child(1) { height: 4px; animation-delay: 0.1s; }
+  .eb-audio-viz span:nth-child(2) { height: 11px; animation-delay: 0.3s; }
+  .eb-audio-viz span:nth-child(3) { height: 7px; animation-delay: 0.2s; }
+  .eb-audio-viz span:nth-child(4) { height: 12px; animation-delay: 0.4s; }
+  .eb-audio-viz span:nth-child(5) { height: 5px; animation-delay: 0.15s; }
+
+  @keyframes eqBar {
+    0% { height: 2px; opacity: 0.4; }
+    100% { height: 12px; opacity: 1; }
+  }
+
+  .eb-channel {
+    color: var(--text-muted, #9f9488);
+  }
+  .eb-channel .eb-sep { margin: 0 0.4rem; color: var(--gold-line); }
+  .eb-channel .eb-code { color: var(--gold, #d9a24e); }
+
+  /* PANTALLA Y TICKER */
+  .eb-screen-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    overflow: hidden;
+  }
+
+  .eb-media,
+  .eb-media-still {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: block;
+  }
+
+  .eb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    filter: brightness(0.92) contrast(1.05);
+  }
+
+  .eb-scanlines {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      rgba(18, 16, 16, 0) 50%, 
+      rgba(0, 0, 0, 0.25) 50%
+    );
+    background-size: 100% 4px;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  .eb-rec-overlay {
+    position: absolute;
+    top: 1rem;
+    left: 1.25rem;
+    right: 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    color: rgba(255, 255, 255, 0.7);
+    pointer-events: none;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  }
+
+  .eb-rec-overlay .rec-tag { color: #ff5252; }
+
+  /* TICKER INFERIOR */
+  .eb-ticker-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2.2rem;
+    display: flex;
+    align-items: center;
+    background: rgba(14, 11, 10, 0.94);
+    border-top: 1px solid var(--gold-line, rgba(217, 162, 78, 0.3));
+    z-index: 5;
+    overflow: hidden;
+  }
+
+  .ticker-badge {
+    background: var(--blood-soft, #b33939);
+    color: #fff;
+    padding: 0 0.8rem;
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    flex-shrink: 0;
+  }
+
+  .ticker-text-marquee {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 0 1rem;
+  }
+
+  .ticker-content {
+    display: inline-block;
+    color: var(--gold, #d9a24e);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* CUERPO EDITORIAL */
+  .eb-body {
+    padding: 1.5rem 1.75rem;
+    background: linear-gradient(180deg, rgba(20, 16, 18, 0.98) 0%, rgba(13, 10, 11, 0.98) 100%);
+  }
+
+  .eb-kicker {
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-faint, #6f6760);
+    margin-bottom: 0.35rem;
+    display: block;
+  }
+
+  .eb-title {
+    margin: 0 0 1rem;
+    font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+    color: #f0e9e1;
+    line-height: 1.25;
+  }
+
+  .eb-quote {
+    margin: 0 0 1.5rem;
+    padding: 0.85rem 1.25rem;
+    background: rgba(217, 162, 78, 0.05);
+    border-left: 2px solid var(--gold, #d9a24e);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .eb-lead {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #d6ccc2;
+    font-style: italic;
+  }
+
+  /* BOTONES DE ACCIÓN */
+  .eb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .eb-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--gold, #d9a24e);
+    color: #0d0a0b;
+    text-decoration: none;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    box-shadow: 0 4px 16px rgba(217, 162, 78, 0.25);
+    transition: all 0.2s ease;
+  }
+
+  .eb-btn-primary:hover {
+    background: #f0be6b;
+    box-shadow: 0 0 24px rgba(217, 162, 78, 0.45);
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+
+  .eb-btn-arrow {
+    transition: transform 0.2s ease;
+  }
+  .eb-btn-primary:hover .eb-btn-arrow {
+    transform: translateX(3px);
+  }
+
+  .eb-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.75rem 1.25rem;
+    background: transparent;
+    border: 1px solid var(--gold-line, rgba(217, 162, 78, 0.3));
+    color: var(--gold, #d9a24e);
+    text-decoration: none;
+    font-size: 0.66rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    transition: all 0.2s ease;
+  }
+
+  .eb-btn-secondary:hover {
+    background: rgba(217, 162, 78, 0.1);
+    border-color: var(--gold, #d9a24e);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  /* MODO PRÓLOGO / COMPACTO */
+  .eva-broadcast-prologue {
+    margin: 1rem 0 2.5rem;
+  }
+  .eva-broadcast-prologue .eb-body {
+    padding: 1.2rem 1.4rem;
+  }
+</style>

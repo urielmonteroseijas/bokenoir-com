@@ -10,9 +10,10 @@ cover: null
 relatedFiltracion: 'la-pequena-fenicia'
 relatedFichas:
   - ray-salazar
-order: 5
+order: 7
 year: 1990
-decade: 'Años 90 · Perestroika'
+decade: '1990 – 1999'
+secuencia: 'perestroika'
 visibilidad: 'publico'
 ---
 

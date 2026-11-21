@@ -10,9 +10,10 @@ cover: '/images/archivo/canaan-00s.png'
 relatedFiltracion: 'la-pequena-fenicia'
 relatedFichas:
   - ray-salazar
-order: 6
+order: 8
 year: 2000
-decade: 'Años 00 · La Gran Fenicia'
+decade: '2000 – 2009'
+secuencia: 'la-gran-fenicia'
 visibilidad: 'publico'
 ---
 

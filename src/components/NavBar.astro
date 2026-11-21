@@ -9,9 +9,10 @@ type NavItem = {
 };
 
 const items: readonly NavItem[] = [
-  { href: '/expedientes',  label: 'Expedientes',  match: 'prefix' },
-  { href: '/filtraciones', label: 'Filtraciones', match: 'prefix' },
-  { href: '/fichas',       label: 'Fichas',       match: 'prefix' },
+  { href: '/#presente', label: 'Presente', match: 'exact' },
+  { href: '/#episodios', label: 'Episodios', match: 'exact' },
+  { href: '/expedientes', label: 'Expedientes', match: 'prefix' },
+  { href: '/#el-universo', label: 'El universo', match: 'exact' },
 ] as const;
 
 function isActive(item: NavItem): boolean {
@@ -23,19 +24,14 @@ function isActive(item: NavItem): boolean {
 <nav class="navbar">
   <div class="navbar-inner">
     <div class="brand">
-      <button
+      <a
         class="brand-seal-button"
-        type="button"
-        aria-label="Detrás de Boke Noir"
-        data-about-open
-        aria-haspopup="dialog"
-        aria-controls="about-boke-noir"
-        title="Detrás de Boke Noir"
-        id="about-boke-trigger"
+        href="/"
+        aria-label="Inicio de Boke Noir"
+        title="Inicio"
       >
         <img class="brand-seal" src="/images/branding/sello_boke_noir.png" alt="" />
-        <span class="seal-tooltip" aria-hidden="true">Detrás de Boke Noir</span>
-      </button>
+      </a>
       <a class="brand-home" href="/" aria-label="Ir al inicio de Boke Noir">
       <span class="brand-text">
         <span class="gold">BOKE</span><span class="light">NOIR</span>
@@ -52,23 +48,21 @@ function isActive(item: NavItem): boolean {
     <ul class="nav-links" id="nav-links">
       {items.map(item => (
         <li>
-          <a
-            class="nav-link"
-            href={item.href}
-            aria-current={isActive(item) ? 'page' : undefined}
-          >
-            {item.label}
-          </a>
+          {item.label === 'El universo' ? (
+            <button class="nav-link" type="button" data-about-open aria-haspopup="dialog" aria-controls="about-boke-noir">{item.label}</button>
+          ) : (
+            <a class="nav-link" href={item.href} aria-current={isActive(item) ? 'page' : undefined}>{item.label}</a>
+          )}
         </li>
       ))}
       <li class="mobile-only"><a class="nav-link" href="/contacto">Contacto</a></li>
-      <li class="mobile-only"><button class="nav-link" type="button" data-about-open aria-haspopup="dialog" aria-controls="about-boke-noir">Detrás de Boke Noir</button></li>
+
     </ul>
     <div class="nav-actions">
-      <button class="utility-link eva-trigger" type="button" id="eva-trigger" aria-label="Eva te lo cuenta · Vídeos" title="Eva te lo cuenta · Vídeos" aria-haspopup="dialog" aria-controls="eva-dialog">
+      <a class="utility-link eva-trigger" href="/filtraciones/la-mirada-de-eva" aria-label="La mirada de Eva" title="La mirada de Eva">
         <img src="/images/characters/eva-presenter.png" alt="" width="40" height="40" />
         <span class="eva-play" aria-hidden="true">▶</span>
-      </button>
+      </a>
       <a class="utility-link contact-link" href="/contacto" aria-label="Contacto" title="Contacto" aria-current={pathname === '/contacto' ? 'page' : undefined}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
       </a>
@@ -83,9 +77,9 @@ function isActive(item: NavItem): boolean {
   <div class="about-panel">
     <header class="about-head">
       <div>
-        <p class="about-kicker">Fuera de ficción</p>
+        <p class="about-kicker">Guía de entrada</p>
         <h2 id="about-boke-title">
-          <span>Detrás de</span> <strong>Boke Noir</strong>
+          <span>El universo</span> <strong>Boke Noir</strong>
         </h2>
       </div>
       <button class="about-close" type="button" aria-label="Cerrar información" id="about-boke-close">
@@ -95,41 +89,22 @@ function isActive(item: NavItem): boolean {
 
     <div class="about-content">
       <section>
-        <p class="about-index">01 · El proyecto</p>
-        <h3>Un universo contado desde dentro</h3>
+        <p class="about-index">01 · El universo</p>
+        <h3>Un universo que puedes explorar a tu manera</h3>
         <p>
-          Boke Noir reúne novelas, personajes, expedientes y canales conectados
-          alrededor de una Costa del Sol que esconde más de lo que enseña.
-          El sitio web cuenta esa historia como si el archivo existiera.
+          Boke Noir es un universo de ficción criminal, social e histórica, ambientado sobre todo
+          en Málaga y la Costa del Sol. Sus historias comparten lugares, instituciones y consecuencias;
+          no hace falta que todos sus personajes se conozcan. Puedes recorrer el portal sin comprar
+          las novelas y leer cada historia por sí sola.
         </p>
       </section>
 
       <section>
-        <p class="about-index">02 · El género y el manifiesto</p>
-        <h3>Novela negra malaguita</h3>
-        <blockquote>Aquí no llueve. Aquí se suda.</blockquote>
-        <p>
-          Crimen bajo el sol, humor cuando no toca, tecnología, supervivientes
-          y personajes que saben que toda historia depende de quién redacta el informe.
-        </p>
-        <a href="/genero">Leer el manifiesto</a>
-      </section>
-
-      <section>
-        <p class="about-index">03 · Las novelas</p>
-        <h3>El proceso editorial</h3>
-        <p>
-          El universo nace de las novelas de Uriel Montero Seijas:
-          <em>Las Reglas de la Noche</em>, <em>La Sota de Corazones</em> y
-          <em>La Pequeña Fenicia</em>, actualmente en preparación.
-        </p>
-        <a href="/filtraciones">Ver las novelas</a>
-      </section>
-      <section>
-        <p class="about-index">04 · El autor</p>
-        <h3>Uriel Montero Seijas</h3>
-        <p>Conoce al autor y el proceso creativo detrás de las historias de Boke Noir.</p>
-        <a href="https://urielmonteroseijas.com" target="_blank" rel="noopener noreferrer">Visitar la web del autor</a>
+        <p class="about-index">02 · Por dónde empezar</p>
+        <h3>Dos formas de entrar</h3>
+        <p><a href="/#presente">El presente</a> reúne las novelas; <a href="/expedientes">la cronología</a> permite recorrer sus antecedentes. También puedes abrir un episodio por sí solo: no hay un orden obligatorio.</p>
+        <p>Las muestras y episodios se leen en ventanas emergentes. Cierra el visor para volver al punto donde empezaste.</p>
+        <div class="about-paths"><a href="/#presente">Entrar en el presente</a><a href="/expedientes">Explorar la cronología</a></div>
       </section>
     </div>
 
@@ -169,42 +144,12 @@ function isActive(item: NavItem): boolean {
   </div>
 </dialog>
 
-<dialog class="about-dialog" id="eva-dialog" aria-labelledby="eva-title" data-surface="papel" data-voice="eva">
-  <div class="about-panel">
-    <header class="about-head">
-      <div><p class="about-kicker">Tu guía en el archivo</p><h2 id="eva-title"><strong>Eva</strong> <span>te lo cuenta</span></h2></div>
-      <button class="about-close" type="button" id="eva-close" aria-label="Cerrar vídeos de Eva">×</button>
-    </header>
-    <div class="about-content"><section>
-      <img class="eva-portrait" src="/images/characters/eva-presenter.png" alt="Eva Hernández con americana verde petróleo y blusa marfil" width="320" height="400" />
-      <p class="about-index">Próximamente · Vídeos de bienvenida</p>
-      <h3>Conoce el universo con Eva Hernández</h3>
-      <p>Eva te acompañará por las historias, los expedientes y las personas del archivo. Sus primeros vídeos estarán disponibles aquí.</p>
-      <div class="eva-links">
-        <a href="/fichas/eva-hernandez">Conocer a Eva</a>
-        <a href="/filtraciones/la-mirada-de-eva">La mirada de Eva</a>
-      </div>
-    </section></div>
-  </div>
-</dialog>
-
 <script>
   const toggle = document.getElementById('menu-toggle');
   const navLinks = document.getElementById('nav-links');
   const aboutTriggers = document.querySelectorAll('[data-about-open]');
   const aboutDialog = document.getElementById('about-boke-noir') as HTMLDialogElement | null;
   const aboutClose = document.getElementById('about-boke-close');
-  const evaDialog = document.getElementById('eva-dialog') as HTMLDialogElement | null;
-  document.getElementById('eva-trigger')?.addEventListener('click', () => {
-    toggle?.setAttribute('aria-expanded', 'false');
-    navLinks?.classList.remove('is-active');
-    evaDialog?.showModal();
-    document.body.classList.add('dialog-open');
-  });
-  document.getElementById('eva-close')?.addEventListener('click', () => evaDialog?.close());
-  evaDialog?.addEventListener('close', () => document.body.classList.remove('dialog-open'));
-  evaDialog?.addEventListener('click', event => { if (event.target === evaDialog) evaDialog.close(); });
-
   toggle?.addEventListener('click', () => {
     const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
     toggle.setAttribute('aria-expanded', (!isExpanded).toString());
@@ -226,6 +171,7 @@ function isActive(item: NavItem): boolean {
     aboutDialog?.showModal();
     document.body.classList.add('dialog-open');
   }));
+  aboutDialog?.querySelectorAll<HTMLAnchorElement>('a[href^="/#"]').forEach(link => link.addEventListener('click', () => aboutDialog.close()));
 
   // Estado de sesión (solo se consulta si hay cookie de Supabase).
   if (document.cookie.includes('-auth-token')) {
@@ -561,25 +507,36 @@ function isActive(item: NavItem): boolean {
     position: relative;
     padding-bottom: 0.25rem;
   }
-
-  .nav-link:hover,
-  .nav-link[aria-current='page'] {
-    color: var(--gold);
-  }
-
-  .nav-link[aria-current='page']::after {
+  .nav-link:focus-visible { outline: 2px solid var(--green-soft); outline-offset: 4px; }
+  .nav-link::after {
     content: '';
     position: absolute;
     left: 0;
     right: 0;
     bottom: -2px;
     height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      var(--gold) 50%,
-      transparent 100%
-    );
+    background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-link:hover,
+  .nav-link:focus-visible,
+  .nav-link[aria-current='page'] {
+    color: var(--gold);
+  }
+
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after,
+  .nav-link[aria-current='page']::after { transform: scaleX(1); }
+
+  .nav-link[aria-current='page']::after {
+    transition-duration: 220ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-link::after { transition-duration: 0.01ms; }
   }
 
   /* Estilos del toggle móvil */

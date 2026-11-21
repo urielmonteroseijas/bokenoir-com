@@ -1,11 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import ShowReader from '../components/ShowReader.astro';
+import { showreaderBooks } from '../data/showreaderData';
+import { sequenceReaderBook } from '../lib/sequenceReader';
 
 // ---------- Collections ----------
-const allCharacters = (await getCollection('characters')).sort(
-  (a, b) => a.data.order - b.data.order,
-);
 const allNovels = (await getCollection('novels')).sort(
   (a, b) => a.data.order - b.data.order,
 );
@@ -13,44 +13,51 @@ const allNovels = (await getCollection('novels')).sort(
 const allExpedientes = (await getCollection('expedientes'))
   .filter(e => e.data.visibilidad !== 'oculto')
   .sort((a, b) => a.data.order - b.data.order);
-const allOrbitales = (await getCollection('orbitales')).sort(
-  (a, b) => a.data.order - b.data.order,
-);
+const pacto = allExpedientes.find(e => e.id === 'el-pacto');
+const eva = (await getCollection('characters')).find(c => c.id === 'eva-hernandez');
+const presentNovels = allNovels.map(n => ({
+  id: n.id,
+  title: n.data.title,
+  status: n.data.status,
+  cover: n.data.cover,
+  tagline: n.data.tagline,
+  amazonUrl: n.data.amazonUrl,
+  published: n.data.status === 'publicada',
+  reader: showreaderBooks.find(book => book.bookId === n.id),
+}));
 
-const eva = allCharacters.find(c => c.id === 'eva-hernandez');
-const contramarea = allOrbitales.find(o => o.id === 'contramarea');
-const startingNovel = allNovels.find(n => n.id === 'las-reglas-de-la-noche') ?? allNovels[0];
-const openCases = allExpedientes.filter(e => e.data.visibilidad === 'publico' && e.data.status !== 'cerrado').length;
-
-// ---------- Pantalla 02 · vídeo de bienvenida ----------
-const evaFolder = '/Eva%20Hern%C3%A1ndez/La%20Mirada%20de%20Eva';
+// ---------- Pantalla 02 · Eva te recibe ----------
 const evaPortrait = '/images/characters/eva-presenter.png';
-const welcomeVideo = `${evaFolder}/eva-presentacion.mp4`;
 
-// ---------- Pantalla 05 · álbum (hoja de contactos) ----------
-const album = [
-  { src: '/images/archivo/el-pacto-1962.jpg', label: 'Málaga · 1962', sub: 'El Pacto', href: '/expedientes/el-pacto-1962' },
-  { src: '/images/archivo/canaan-60s.png', label: 'Canaan · años 60', sub: 'Origen del capital', href: '/expedientes' },
-  { src: '/images/archivo/canaan-80s.png', label: 'Canaan · años 80', sub: 'Expansión', href: '/expedientes' },
-  { src: '/images/archivo/canaan-00s.png', label: 'Canaan · años 2000', sub: 'Ladrillo', href: '/expedientes' },
-  { src: '/images/locations/villa-ferdinand.jpg', label: 'Villa Ferdinand', sub: 'Localización', href: '/filtraciones' },
-  { src: '/images/locations/villa-ray.jpg', label: 'Villa Salazar', sub: 'Localización', href: '/fichas/ray-salazar' },
-  { src: '/images/characters/detective-despacho.jpg', label: 'El despacho', sub: 'Sujeto sin nombre', href: '/fichas/el-detective' },
-  { src: '/images/archivo/canaan-20s.png', label: 'Canaan · hoy', sub: 'En observación', href: '/expedientes' },
-];
+// ---------- Episodios · historias disponibles por interés, no por fecha ----------
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+const secuencias = (await getCollection('secuencias')).filter(s => s.data.visibilidad === 'publico');
+const episodeOf = (s: (typeof secuencias)[number]) => {
+    const primera = s.data.slides.find(sl => sl.imagen && existsSync(path.join(process.cwd(), 'public', sl.imagen.replace(/^\//, ''))));
+    const disponibles = s.data.slides.filter(sl => (sl.video && existsSync(path.join(process.cwd(), 'public', sl.video.replace(/^\//, '')))) || (sl.imagen && existsSync(path.join(process.cwd(), 'public', sl.imagen.replace(/^\//, ''))))).length;
+    return {
+      id: s.id,
+      title: s.data.title,
+      intro: s.data.intro,
+      total: s.data.slides.length,
+      media: disponibles,
+      src: primera?.imagen ?? null,
+      trat: primera?.tratamiento ?? s.data.tratamiento,
+      expediente: s.data.expediente ?? null,
+      reader: sequenceReaderBook(s, primera?.imagen ?? '/images/branding/sello_boke_noir.png'),
+    };
+  };
+const otherEpisodes = secuencias
+  .filter(s => s.id !== 'el-pacto')
+  .map(episodeOf)
+  .sort((a, b) => a.title.localeCompare(b.title, 'es'));
 
-// ---------- Pantalla 06 · emisiones ----------
-const emisiones = [
-  { code: 'LM-01', title: 'Acabas de entrar en Boke Noir', src: `${evaFolder}/eva-presentacion.mp4`, note: 'La mirada de Eva' },
-  { code: 'LM-02', title: 'Boke Noir, en emisión', src: `${evaFolder}/boke-noir-tv.mp4`, note: 'La mirada de Eva' },
-  { code: 'LM-03', title: 'La Sota de Corazones', src: `${evaFolder}/la-sota-de-corazones.mp4`, note: 'La mirada de Eva' },
-];
-const emisionPoster = '/Eva%20Hern%C3%A1ndez/identity_still_first.jpg';
 ---
 
 <Layout
-  title="Boke Noir — Universo de novela negra malaguita"
-  description="Boke Noir: tres novelas, cuatro protagonistas, una Costa del Sol que esconde más de lo que enseña. Un universo de novela negra malaguita escrito por Uriel Montero Seijas."
+  title="Boke Noir — Historias criminales de la Costa del Sol"
+  description="Historias criminales de la Costa del Sol. Entra en el presente o descubre cómo comenzó todo."
 >
   <!-- ============================================================
        01 · HERO CINEMATOGRÁFICO · noche · core
@@ -67,26 +74,24 @@ const emisionPoster = '/Eva%20Hern%C3%A1ndez/identity_still_first.jpg';
     </div>
 
     <div class="hero-cine-content">
-      <p class="hero-cine-eyebrow">El universo de novela negra con sede en la provincia de Málaga</p>
+      <p class="hero-cine-eyebrow">Historias criminales de la Costa del Sol</p>
       <h1 class="hero-cine-title">
         <span class="bn-gold">BOKE</span><span class="bn-light">NOIR</span>
       </h1>
       <p class="hero-cine-sub">
-        La historia conocida oculta rincones oscuros
+        Entra en el presente o descubre cómo comenzó todo.
       </p>
       <div class="hero-cine-cta">
-        <a class="hero-cine-btn hero-cine-btn-primary" href="#eva-te-recibe">
-          Entrar en el archivo
-        </a>
-        <button type="button" class="hero-cine-btn hero-cine-btn-ghost" data-about-open aria-haspopup="dialog" aria-controls="about-boke-noir">¿Qué es Boke Noir?</button>
+        <a class="hero-cine-btn hero-cine-btn-primary" href="#presente">Entrar en el presente</a>
+        <a class="hero-cine-btn hero-cine-btn-ghost" href="/expedientes#expedientes-top">Explorar el pasado</a>
       </div>
     </div>
 
-    <a href="#eva-te-recibe" class="hero-cine-cue" aria-label="Eva te recibe">
-      <span>Eva te recibe</span>
-      <span aria-hidden="true">↓</span>
-    </a>
   </section>
+
+  {presentNovels.filter(novel => novel.published && novel.reader).map(novel => <ShowReader bookId={novel.id} />)}
+  {otherEpisodes.map(episode => <ShowReader bookId={episode.id} bookOverride={episode.reader} />)}
+  <ShowReader bookId="el-pacto" />
 
   <!-- ============================================================
        02 · EVA TE RECIBE · papel · voz Eva
@@ -95,245 +100,120 @@ const emisionPoster = '/Eva%20Hern%C3%A1ndez/identity_still_first.jpg';
     <div class="eva-grid">
       <figure class="eva-figure">
         <img class="eva-home-portrait" src={evaPortrait} alt="Eva Hernández, periodista, con americana verde petróleo" width="640" height="800" loading="lazy" />
-        <video class="eva-video" controls preload="none" playsinline poster={evaPortrait} hidden>
-          <source src={welcomeVideo} type="video/mp4" />
-        </video>
         <figcaption class="eva-caption">
-          <span>{eva?.data.eyebrow ?? 'Ficha de seguimiento · 05'}</span>
+          <span>Periodista independiente</span>
           <span>{eva?.data.name ?? 'Eva Hernández'}</span>
         </figcaption>
       </figure>
 
       <div class="eva-copy">
-        <p class="eyebrow eva-eyebrow">Tu anfitriona en el archivo</p>
+        <p class="eyebrow eva-eyebrow">La voz de Boke Noir</p>
         <h2 id="eva-title-home" class="eva-title">
-          <span>Acabas de entrar</span>
-          <strong>en Boke Noir.</strong>
+          <span>Hay historias</span>
+          <strong>que piden otra mirada.</strong>
         </h2>
         <p class="eva-lead">
-          Me llamo Eva Hernández. Soy periodista y llevo años siguiendo el dinero de esta costa.
-          Alguien tenía que enseñarte por dónde se entra.
+          Soy Eva Hernández, periodista independiente. En la Costa del Sol, hasta los silencios tienen versión oficial.
         </p>
         <blockquote class="eva-pacto">
-          <p>Sabes que es ficción.<br />El archivo no piensa admitirlo.</p>
+          <p>Yo pregunto quién lo firma.</p>
         </blockquote>
         <div class="eva-text">
           <p>
-            Boke Noir es un universo de novela negra ambientado en la Costa del Sol.
-            Sus novelas, sus personajes y sus organizaciones son ficticios.
-            Pero los lugares, los intereses y ciertas formas de hacer negocios te resultarán
-            sospechosamente familiares.
+            Presento historias, personajes y noticias del universo Boke Noir. La ficción es ficticia; los intereses suelen sonar conocidos.
           </p>
           <p class="eva-choice">Puedes leerlo como una saga. También puedes seguir las pistas.</p>
         </div>
-        <div class="eva-actions">
-          <button type="button" class="btn-solid" id="eva-play-welcome">Ver la presentación</button>
-          <a class="btn-line" href="/fichas/eva-hernandez">Conocer a Eva</a>
-          <a class="btn-line" href="/genero">Leer el manifiesto</a>
-        </div>
+        <div class="eva-actions"><a class="btn-solid" href="/filtraciones/la-mirada-de-eva">Entrar en La mirada de Eva →</a></div>
       </div>
-    </div>
-  </section>
-
-  <!-- ============================================================
-       03 · CÓMO SE LEE ESTE ARCHIVO · papel · core
-       ============================================================ -->
-  <section id="como-se-lee" class="screen screen-help" data-surface="papel" aria-labelledby="help-title">
-    <div class="help-head">
-      <p class="eyebrow">Instrucciones de uso</p>
-      <h2 id="help-title" class="help-title">
-        <span>Cómo se lee</span> <strong>este archivo.</strong>
-      </h2>
-      <p class="help-intro">
-        Un nombre conduce a una ficha. Una ficha abre otro canal. Un expediente contradice una novela.
-        Todo está relacionado; empieza por donde quieras.
-      </p>
-    </div>
-
-    <ol class="help-sheet">
-      <li>
-        <a href="/expedientes">
-          <span class="help-num">01</span>
-          <span class="help-body">
-            <strong>Expedientes</strong>
-            <span>Diarios, dossieres y pruebas. El archivo interno, en orden cronológico.</span>
-          </span>
-          <span class="help-meta">{String(allExpedientes.length).padStart(2, '0')} casos · {openCases} abiertos</span>
-        </a>
-      </li>
-      <li>
-        <a href="/filtraciones">
-          <span class="help-num">02</span>
-          <span class="help-body">
-            <strong>Filtraciones</strong>
-            <span>Las novelas, presentadas como documentos que nunca debieron salir.</span>
-          </span>
-          <span class="help-meta">{String(allNovels.length).padStart(2, '0')} documentos</span>
-        </a>
-      </li>
-      <li>
-        <a href="/fichas">
-          <span class="help-num">03</span>
-          <span class="help-body">
-            <strong>Fichas</strong>
-            <span>Personas bajo seguimiento. Lo poco que se ha podido confirmar de cada una.</span>
-          </span>
-          <span class="help-meta">{String(allCharacters.length).padStart(2, '0')} sujetos</span>
-        </a>
-      </li>
-      <li>
-        <a href="/contramarea">
-          <span class="help-num">04</span>
-          <span class="help-body">
-            <strong>Canales</strong>
-            <span>Lo que los personajes publican por su cuenta: Contramarea y la serie de Abigaíl.</span>
-          </span>
-          <span class="help-meta">{String(allOrbitales.length).padStart(2, '0')} señales activas</span>
-        </a>
-      </li>
-    </ol>
-
-    <div class="help-foot">
-      <p class="help-levels">
-        <span class="help-levels-label">Niveles de acceso</span>
-        <span>Visitante</span><span class="sep">·</span>
-        <span>Iniciado</span><span class="sep">·</span>
-        <span>Cómplice</span><span class="sep">·</span>
-        <span>Cronista</span>
-      </p>
-      <button type="button" class="section-cta-link" data-about-open aria-haspopup="dialog" aria-controls="about-boke-noir">Detrás de Boke Noir</button>
     </div>
   </section>
 
   <!-- ============================================================
        04 · LAS FILTRACIONES · noche · core
        ============================================================ -->
-  <section id="filtraciones-home" class="screen screen-novels" data-surface="noche" aria-labelledby="novels-title">
+  <section id="presente" class="screen screen-novels" data-surface="noche" aria-labelledby="novels-title">
     <div class="section-header novels-head">
-      <p class="eyebrow">Material filtrado</p>
+      <p class="eyebrow">Presente · novelas</p>
       <h2 id="novels-title" class="display-title">
-        <span class="gold">Las</span> <span class="light">filtraciones</span>
+        <span class="gold">Historias</span> <span class="light">del presente</span>
       </h2>
       <div class="ornament-line"></div>
     </div>
+    <p class="present-section-intro">Elige una novela para conocer su historia y abrir la muestra disponible.</p>
 
     <div class="filtraciones-row">
-      {allNovels.map(novel => (
-        <a class="filtracion-mini" href={`/filtraciones/${novel.id}`}>
-          <span class="mini-cover">
-            <img src={novel.data.cover} alt={`Portada de ${novel.data.title}`} loading="lazy" />
-            <span class={`mini-status status-${novel.data.status}`}>{novel.data.status === 'publicada' ? 'Publicada' : 'Próximamente'}</span>
-          </span>
-          <span class="mini-caption">Filtración {novel.data.order} · {novel.data.year}</span>
-          <span class="mini-title">{novel.data.title}</span>
-        </a>
-      ))}
-    </div>
-
-    {startingNovel && (
-      <div class="entry-strip">
-        <p class="entry-strip-label">Punto de entrada</p>
-        <blockquote class="entry-rule">«No aceptes trabajos en los que puedan matarte.»</blockquote>
-        <div class="entry-strip-actions">
-          <a class="btn-solid" href="/expedientes/diario-reglas-01">Leer la primera entrada</a>
-          <a class="btn-line" href={`/filtraciones/${startingNovel.id}`}>Examinar la novela</a>
-        </div>
-      </div>
-    )}
-  </section>
-
-  <!-- ============================================================
-       05 · EL ÁLBUM · papel · core
-       ============================================================ -->
-  <section id="album" class="screen screen-album" data-surface="papel" aria-labelledby="album-title">
-    <div class="album-head">
-      <div>
-        <p class="eyebrow">Material gráfico · Hoja de contactos</p>
-        <h2 id="album-title" class="album-title"><span>El</span> <strong>álbum.</strong></h2>
-      </div>
-      <p class="album-intro">
-        Lugares, décadas y sujetos que aparecen en más de un documento.
-        Nadie posó para estas fotos.
-      </p>
-    </div>
-
-    <ul class="contact-sheet">
-      {album.map((shot, i) => (
-        <li>
-          <a href={shot.href}>
-            <span class="shot-frame">
-              <img src={shot.src} alt={`${shot.label} — ${shot.sub}`} loading="lazy" decoding="async" />
-            </span>
-            <span class="shot-caption">
-              <span class="shot-idx">{String(i + 1).padStart(2, '0')}</span>
-              <span class="shot-label">{shot.label}</span>
-              <span class="shot-sub">{shot.sub}</span>
-            </span>
+      {presentNovels.map(novel => (
+        <article class="filtracion-mini">
+          <a class="mini-cover" href={`/filtraciones/${novel.id}`} aria-label={`Ver la presentación de ${novel.title}`}>
+            <img src={novel.cover} alt={`Portada de ${novel.title}`} loading="lazy" />
+            <span class={`mini-status status-${novel.status}`}>{novel.published ? 'Publicada' : 'En desarrollo'}</span>
           </a>
-        </li>
+          <span class="mini-caption">{novel.published && novel.reader ? `${novel.reader.blocks.length} bloques · ${novel.reader.blocks.reduce((count, block) => count + block.scenes.length, 0)} escenas de muestra` : 'Sin episodio disponible en la web'}</span>
+          <a class="mini-title" href={`/filtraciones/${novel.id}`}>{novel.title}</a>
+          {novel.published && novel.reader && <button type="button" class="present-item-cta" data-open-showreader={novel.id} aria-haspopup="dialog" aria-controls={`showreader-dialog-${novel.id}`}>Leer muestra ↗</button>}
+          {!novel.published && <span class="present-item-cta">En desarrollo</span>}
+        </article>
       ))}
-    </ul>
-
-    <div class="album-foot">
-      <a class="section-cta-link" href="/abigail">Ver la serie de Abigaíl</a>
-      <a class="section-cta-link" href="/expedientes">Abrir los expedientes</a>
     </div>
   </section>
 
-  <!-- ============================================================
-       06 · EMISIONES · noche · voz Eva
-       ============================================================ -->
-  <section id="emisiones" class="screen screen-tv" data-surface="noche" data-voice="eva" aria-labelledby="tv-title">
-    <div class="tv-grid">
-      <div class="tv-screen">
-        <video id="tv-player" controls preload="none" playsinline poster={emisionPoster}>
-          <source src={emisiones[0].src} type="video/mp4" />
-        </video>
-        <p class="tv-now" aria-live="polite">
-          <span class="tv-now-code" id="tv-now-code">{emisiones[0].code}</span>
-          <span id="tv-now-title">{emisiones[0].title}</span>
-        </p>
-      </div>
+  <!-- Episodios: historias para elegir por interés, no una segunda cronología. -->
+  <section id="episodios" class="screen episodes-hub" data-surface="noche" aria-labelledby="episodes-title">
+    <div class="episodes-inner">
+      <header class="episodes-heading">
+        <p class="eyebrow">Relatos que puedes vivir</p>
+        <h2 id="episodes-title" class="display-title"><span class="gold">Episodios</span> <span class="light">del universo</span></h2>
+        <p>Elige por el relato que te interese. No hace falta empezar por una fecha ni seguir un orden.</p>
+      </header>
 
-      <div class="tv-side">
-        <p class="eyebrow tv-eyebrow">Vídeos disponibles</p>
-        <h2 id="tv-title" class="tv-title"><span>Emisiones</span><strong>en el archivo.</strong></h2>
-
-        <ul class="tv-list" aria-label="La mirada de Eva">
-          {emisiones.map((e, i) => (
-            <li>
-              <button type="button" class="tv-item" data-src={e.src} data-code={e.code} data-title={e.title} aria-pressed={i === 0 ? 'true' : 'false'}>
-                <span class="tv-item-code">{e.code}</span>
-                <span class="tv-item-title">{e.title}</span>
-                <span class="tv-item-note">{e.note}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        {contramarea && (
-          <div class="tv-contramarea">
-            <p class="tv-contramarea-head">
-              <span>{contramarea.data.title}</span>
-              <span>{contramarea.data.handle}</span>
-            </p>
-            <ul>
-              {contramarea.data.entregas.map(entrega => (
-                <li>
-                  <span class="tv-entrega-code">{entrega.code}</span>
-                  <span class="tv-entrega-title">{entrega.title}</span>
-                  <span class={`tv-entrega-status is-${(entrega.status ?? '').toLowerCase()}`}>{entrega.status}</span>
-                </li>
-              ))}
-            </ul>
+      {pacto && (
+        <article class="pacto-feature">
+          <div class="pacto-copy">
+            <p class="episode-kind">{pacto.data.eyebrow}</p>
+            <h3>{pacto.data.title} <span>· {pacto.data.year}</span></h3>
+            <p>{pacto.data.summary} Este relato pertenece a la ficción de Boke Noir.</p>
+            <div class="episode-actions">
+              <button type="button" class="episode-open-feature" data-open-showreader="el-pacto" aria-haspopup="dialog" aria-controls="showreader-dialog-el-pacto">Leer episodio →</button>
+              <a href="/expedientes#contexto-la-tormenta-perfecta">Contexto · La Tormenta Perfecta</a>
+            </div>
           </div>
-        )}
+          <figure class="pacto-art">
+            <img src={pacto.data.cover ?? '/images/archivo/el-pacto-1962.jpg'} alt="Imagen recreada para el episodio ficticio El pacto, ambientado en Málaga en diciembre de 1962" loading="lazy" />
+            <figcaption>Imagen recreada · no es un documento histórico</figcaption>
+          </figure>
+        </article>
+      )}
 
-        <div class="tv-actions">
-          <a class="btn-line" href="/filtraciones/la-mirada-de-eva">La mirada de Eva</a>
-          <a class="btn-line" href="/contramarea">Entra en Contramarea</a>
-        </div>
+      <div class="episode-chooser-head">
+        <h3>Otras historias para descubrir</h3>
+        <span>El episodio cuenta el relato · el expediente aporta contexto y conexiones</span>
       </div>
+      <div class="episode-grid">
+        {otherEpisodes.map(episode => (
+          <article class="episode-card">
+            {episode.src ? (
+              <button type="button" class={`episode-card-art shot-t-${episode.trat}`} data-open-showreader={episode.id} aria-label={`Leer el episodio ${episode.title}`} aria-haspopup="dialog" aria-controls={`showreader-dialog-${episode.id}`}>
+                <img src={episode.src} alt="" loading="lazy" />
+              </button>
+            ) : (
+              <button type="button" class="episode-card-art episode-card-pending" data-open-showreader={episode.id} aria-label={`Leer el relato de ${episode.title}`} aria-haspopup="dialog" aria-controls={`showreader-dialog-${episode.id}`}>
+                <span>{episode.title}<br /><small>Relato de texto</small></span>
+              </button>
+            )}
+            <div class="episode-card-copy">
+              <p class="episode-kind">{episode.media > 0 ? `Relato · ${episode.media} imágenes disponibles` : 'Relato · texto'}</p>
+              <h4>{episode.title}</h4>
+              <p>{episode.intro}</p>
+              <div class="episode-card-actions">
+                <button type="button" data-open-showreader={episode.id} aria-haspopup="dialog" aria-controls={`showreader-dialog-${episode.id}`}>Leer episodio →</button>
+                {episode.expediente && <a href={`/expedientes#contexto-${episode.expediente}`}>Ver expediente de contexto</a>}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="episodes-timeline-link">¿Buscas las fechas, los documentos y las conexiones? <a href="/expedientes">Consulta la cronología de Expedientes →</a></p>
     </div>
   </section>
 
@@ -363,47 +243,64 @@ const emisionPoster = '/Eva%20Hern%C3%A1ndez/identity_still_first.jpg';
       </div>
     </div>
   </section>
+
+  <span id="el-universo" class="universe-anchor" aria-hidden="true"></span>
 </Layout>
 
-<script>
-  // 02 · Eva: sustituir el retrato por el vídeo de bienvenida.
-  const playBtn = document.getElementById('eva-play-welcome');
-  const evaVideo = document.querySelector<HTMLVideoElement>('#eva-te-recibe .eva-video');
-  const evaImg = document.querySelector<HTMLImageElement>('#eva-te-recibe .eva-home-portrait');
-  playBtn?.addEventListener('click', () => {
-    if (!evaVideo) return;
-    if (evaImg) evaImg.hidden = true;
-    evaVideo.hidden = false;
-    evaVideo.play().catch(() => {});
-    playBtn.textContent = 'Reproduciendo…';
-    playBtn.setAttribute('disabled', 'true');
-  });
-  evaVideo?.addEventListener('ended', () => {
-    playBtn?.removeAttribute('disabled');
-    if (playBtn) playBtn.textContent = 'Volver a ver';
-  });
 
-  // 06 · Emisiones: cambiar la fuente del reproductor.
-  const player = document.getElementById('tv-player') as HTMLVideoElement | null;
-  const nowCode = document.getElementById('tv-now-code');
-  const nowTitle = document.getElementById('tv-now-title');
-  const items = Array.from(document.querySelectorAll<HTMLButtonElement>('.tv-item'));
-  items.forEach(item => {
-    item.addEventListener('click', () => {
-      if (!player) return;
-      const src = item.dataset.src ?? '';
-      const source = player.querySelector('source');
-      if (source) source.setAttribute('src', src);
-      player.load();
-      player.play().catch(() => {});
-      if (nowCode) nowCode.textContent = item.dataset.code ?? '';
-      if (nowTitle) nowTitle.textContent = item.dataset.title ?? '';
-      items.forEach(i => i.setAttribute('aria-pressed', i === item ? 'true' : 'false'));
-    });
-  });
-</script>
 
 <style>
+  .hero-cine-sub { max-width: 38rem; }
+  .hero-cine-cta { flex-wrap: wrap; justify-content: flex-start; }
+  .hero-cine-btn { cursor: pointer; }
+  .mini-title { text-decoration: none; }
+  .present-item-cta { padding: 0; border: 0; background: transparent; cursor: pointer; font: .62rem var(--font-mono); }
+  .present-section-intro { max-width: 45rem; text-align: center; color: var(--text-muted); font-size: .9rem; line-height: 1.6; margin: -1rem auto 0; }
+  .entry-dialog {
+    position: fixed; inset: 0; width: min(76rem, calc(100vw - 2rem)); height: min(52rem, calc(100dvh - 2rem));
+    max-width: none; max-height: none; margin: auto; padding: 0; border: 1px solid var(--gold-line);
+    color: var(--text-main); background: var(--bg-deep); box-shadow: 0 2rem 7rem rgba(0,0,0,.8); overflow: hidden;
+  }
+  .entry-dialog::backdrop { background: rgba(5,4,3,.84); backdrop-filter: blur(5px); }
+  .entry-panel { height: 100%; min-height: 0; padding: clamp(1rem, 3vw, 2.5rem); display: flex; flex-direction: column; }
+  .entry-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--gold-line); }
+  .entry-head h2 { margin: 0; font: 600 clamp(1.8rem, 4vw, 2.8rem)/1.05 var(--font-display); }
+  .entry-head h2 strong { color: var(--gold); }
+  .entry-head .eyebrow { margin: 0 0 .5rem; }
+  .entry-close { width: 2.6rem; height: 2.6rem; flex: 0 0 auto; border: 1px solid var(--gold-line); background: transparent; color: var(--text-main); font-size: 1.8rem; cursor: pointer; }
+  .present-grid { flex: 1; min-height: 0; padding: 1.25rem 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+  .present-card { min-width: 0; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--gold-line); background: var(--bg-surface); }
+  .present-card > img { display: block; width: 100%; height: min(20vh, 12rem); object-fit: cover; object-position: center; border-bottom: 1px solid var(--gold-line); }
+  .present-card-copy { flex: 1; min-height: 0; padding: 1rem; display: flex; flex-direction: column; }
+  .present-status { margin: 0 0 .45rem; color: var(--green-soft); font: .62rem var(--font-mono); letter-spacing: .13em; text-transform: uppercase; }
+  .present-card h3 { margin: 0 0 .45rem; color: var(--gold); font: 600 1.35rem/1.1 var(--font-display); }
+  .present-card-copy > p:not(.present-status) { margin: 0; color: var(--text-muted); font-size: .88rem; line-height: 1.55; }
+  .present-actions { margin-top: auto; padding-top: 1rem; display: grid; gap: .55rem; }
+  .entry-action,.entry-buy,.entry-foot a { color: var(--green-soft); text-decoration: none; font: .68rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .entry-action { display: block; width: 100%; text-align: left; padding: .75rem; border: 1px solid var(--green-line); background: transparent; cursor: pointer; }
+  .entry-action span { float: right; }
+  .entry-buy { text-decoration: underline; text-underline-offset: .25rem; }
+  .present-actions small { color: var(--text-faint); font-size: .72rem; line-height: 1.4; }
+  .present-availability { margin: 0; color: var(--text-muted); font-size: .72rem; line-height: 1.45; }
+  .present-pending { margin-top: auto !important; padding-top: 1rem; color: var(--gold-soft) !important; }
+  .entry-foot { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: .9rem; border-top: 1px solid var(--gold-line); color: var(--text-muted); font-size: .82rem; }
+  .entry-foot a { padding: .5rem 0; text-align: right; }
+  .entry-dialog :focus-visible { outline: 2px solid var(--green-soft); outline-offset: 3px; }
+  .universe-anchor { display: block; scroll-margin-top: var(--nav-height); }
+  @media (max-width: 720px) {
+    .entry-dialog { width: calc(100vw - 1rem); height: calc(100dvh - 1rem); }
+    .entry-panel { padding: 1rem; }
+    .present-grid { grid-template-columns: 1fr; overflow-y: auto; }
+    .present-card { display: grid; grid-template-columns: 6rem minmax(0,1fr); min-height: 10rem; }
+    .present-card > img { height: 100%; min-height: 10rem; object-fit: cover; border: 0; border-right: 1px solid var(--gold-line); }
+    .present-card-copy { padding: .75rem; }
+    .present-card h3 { font-size: 1.1rem; }
+    .present-card-copy > p:not(.present-status) { font-size: .78rem; }
+    .present-actions { padding-top: .5rem; }
+    .entry-buy,.present-actions small { display: none; }
+    .entry-foot { align-items: flex-start; font-size: .72rem; }
+    .entry-foot a { max-width: 11rem; }
+  }
   /* =====================================================
      PANTALLAS — cada una ocupa un viewport (scroll snap).
      La superficie (noche/papel) y la voz (core/eva) las
@@ -432,6 +329,65 @@ const emisionPoster = '/Eva%20Hern%C3%A1ndez/identity_still_first.jpg';
     justify-content: safe center;
     align-items: center;
     gap: clamp(1rem, 2.5vh, 2rem);
+  }
+  .episodes-hub {
+    height: auto;
+    min-height: var(--slide-height);
+    max-height: none;
+    overflow: visible;
+    align-items: stretch;
+    justify-content: flex-start;
+    scroll-snap-stop: normal;
+  }
+  .episodes-inner { width: min(100%, 76rem); margin: 0 auto; display: grid; gap: clamp(1.25rem, 3vh, 2rem); }
+  .episodes-heading { text-align: center; max-width: 52rem; margin: 0 auto; }
+  .episodes-heading .display-title { margin: 0 0 .6rem; }
+  .episodes-heading > p:last-child { max-width: 42rem; margin: 0 auto; color: var(--text-muted); line-height: 1.6; }
+  .pacto-feature { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(18rem,.85fr); gap: clamp(1rem,3vw,2.5rem); align-items: stretch; border: 1px solid var(--gold-line); background: var(--bg-surface); padding: clamp(1rem,2.5vw,2rem); }
+  .pacto-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+  .episode-kind { margin: 0 0 .55rem; color: var(--blood-soft); font: .62rem var(--font-mono); letter-spacing: .17em; text-transform: uppercase; }
+  .pacto-copy h3 { margin: 0 0 .85rem; color: var(--gold); font: 700 clamp(2rem,4vw,3rem)/1 var(--font-display); }
+  .pacto-copy h3 span { color: var(--text-muted); font-size: .58em; font-weight: 500; }
+  .pacto-copy > p:not(.episode-kind) { max-width: 42rem; margin: 0 0 .8rem; color: var(--text-muted); line-height: 1.6; }
+  .pacto-copy .episode-availability { color: var(--gold-soft); font-size: .85rem; }
+  .episode-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: .45rem; }
+  .episode-actions a,.episode-card-actions a { color: var(--green-soft); font: .65rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; text-underline-offset: .25rem; }
+  .episode-open-feature,.episode-card-actions button { padding: .75rem 1rem; color: var(--bg-deep); background: var(--green); border: 1px solid var(--green); font: .66rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+  .pacto-art { min-height: 16rem; margin: 0; position: relative; border: 1px solid var(--gold-line); overflow: hidden; background: var(--bg-deep); display: flex; flex-direction: column; }
+  .pacto-art > a:first-child { display: grid; flex: 1; min-height: 16rem; place-items: center; }
+  .pacto-art img { display: block; width: 100%; height: 100%; min-height: 16rem; object-fit: contain; filter: grayscale(.35) sepia(.12); }
+  .pacto-art figcaption { position: absolute; inset: auto 0 0; padding: .6rem .8rem; color: var(--text-main); background: rgba(10,8,7,.82); font: .58rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+  .pacto-art-full { position: absolute; top: .7rem; right: .7rem; z-index: 1; padding: .45rem .6rem; color: var(--text-main); background: rgba(10,8,7,.86); font: .58rem var(--font-mono); letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
+  .episode-chooser-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--gold-line); padding-bottom: .55rem; }
+  .episode-chooser-head h3 { margin: 0; color: var(--gold); font: 600 1.3rem var(--font-display); }
+  .episode-chooser-head span { color: var(--text-faint); font-size: .76rem; }
+  .episode-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+  .episode-card { min-width: 0; overflow: hidden; border: 1px solid var(--gold-line); background: var(--bg-surface); display: flex; flex-direction: column; }
+  .episode-card-art { display: grid; place-items: center; width: 100%; aspect-ratio: 16/8; padding: 0; overflow: hidden; border: 0; border-bottom: 1px solid var(--gold-line); background: var(--bg-deep); cursor: pointer; }
+  .episode-card-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .episode-card-art.shot-t-bn img { filter: grayscale(1) contrast(1.05) sepia(.12); }
+  .episode-card-pending { color: var(--text-muted); font: .66rem var(--font-mono); line-height: 1.7; text-align: center; }
+  .episode-card-pending small { color: var(--text-faint); }
+  .episode-card-copy { flex: 1; padding: 1rem; display: flex; flex-direction: column; align-items: flex-start; }
+  .episode-card-copy h4 { margin: 0 0 .45rem; color: var(--gold); font: 600 1.25rem/1.15 var(--font-display); }
+  .episode-card-copy > p:not(.episode-kind) { margin: 0 0 1rem; color: var(--text-muted); font-size: .82rem; line-height: 1.5; }
+  .episode-card-actions { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+  .episode-card-actions button { padding: .55rem .7rem; }
+  .episodes-timeline-link { margin: 0; color: var(--text-muted); text-align: center; font-size: .86rem; }
+  .episodes-timeline-link a { color: var(--green-soft); text-underline-offset: .25rem; }
+  .episodes-hub :focus-visible { outline: 2px solid var(--green-soft); outline-offset: 3px; }
+  @media (max-width: 900px) { .episode-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 700px) {
+    .pacto-feature { grid-template-columns: 1fr; }
+    .pacto-art { grid-row: 1; min-height: 12rem; max-height: 18rem; }
+    .pacto-art > a:first-child,.pacto-art img { min-height: 12rem; }
+    .episode-grid { grid-template-columns: 1fr; }
+    .episode-card { display: grid; grid-template-columns: 6rem minmax(0,1fr); }
+    .episode-card-art { height: 100%; min-height: 100%; aspect-ratio: auto; border: 0; border-right: 1px solid var(--gold-line); }
+    .episode-card-copy { padding: .75rem; }
+    .episode-card-copy h4 { font-size: 1.05rem; }
+    .episode-card-copy > p:not(.episode-kind) { font-size: .75rem; }
+    .episode-chooser-head { align-items: flex-start; flex-direction: column; gap: .35rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     :global(html) { scroll-snap-type: none; }
@@ -844,6 +800,7 @@ const emisionPoster = '/Eva%20Hern%C3%A1ndez/identity_still_first.jpg';
     text-align: center;
     transition: transform 0.35s ease;
   }
+  .present-item-cta { margin-top: .2rem; color: var(--green-soft); font: .62rem var(--font-mono); letter-spacing: .11em; text-transform: uppercase; text-decoration: underline; text-underline-offset: .25rem; }
   .filtracion-mini:hover { transform: translateY(-4px); }
   .mini-cover {
     position: relative;
@@ -957,20 +914,37 @@ const emisionPoster = '/Eva%20Hern%C3%A1ndez/identity_still_first.jpg';
     background: var(--bg-surface);
     border: 1px solid var(--gold-line);
   }
-  .contact-sheet a { display: block; color: inherit; text-decoration: none; }
+  /* La imagen abre el visor; el texto enlaza a la página. */
   .shot-frame {
+    position: relative;
     display: block;
     aspect-ratio: 4 / 3;
     max-height: 24svh;
     width: 100%;
+    padding: 0;
     overflow: hidden;
     background: var(--bg-elevated);
     border: 1px solid var(--gold-line);
-    filter: grayscale(0.9) contrast(1.05) sepia(0.15);
-    transition: filter 0.4s ease;
+    cursor: zoom-in;
+    transition: filter 0.4s ease, border-color 0.3s ease;
   }
-  .contact-sheet a:hover .shot-frame { filter: none; }
-  .shot-frame img { width: 100%; height: 100%; object-fit: cover; }
+  .shot-frame.shot-t-bn { filter: grayscale(1) contrast(1.05) sepia(0.12); }
+  .shot-frame.shot-t-sepia { filter: sepia(0.55) contrast(1.05) saturate(0.7); }
+  .shot-frame.shot-t-desvaido { filter: saturate(0.55) contrast(0.95) sepia(0.15); }
+  .shot-frame.shot-t-limpio { filter: saturate(0.85); }
+  .shot-frame:hover, .shot-frame:focus-visible { filter: none; border-color: var(--gold); }
+  .shot-pending {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
+    border: 1px dashed var(--text-faint); background: var(--bg-surface);
+  }
+  .shot-pending span { font-family: var(--font-display); font-size: 2rem; color: var(--text-faint); line-height: 1; }
+  .shot-pending small { font-family: var(--font-mono); font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-faint); }
+  .shot-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shot-count {
+    position: absolute; right: 0.4rem; bottom: 0.4rem;
+    padding: 0.15rem 0.4rem; background: rgba(10, 8, 7, 0.75); color: var(--gold);
+    font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.14em;
+  }
   .shot-caption {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -981,10 +955,16 @@ const emisionPoster = '/Eva%20Hern%C3%A1ndez/identity_still_first.jpg';
     letter-spacing: 0.16em;
     text-transform: uppercase;
     line-height: 1.5;
+    color: inherit;
+    text-decoration: none;
   }
+  .shot-caption:hover .shot-label { color: var(--gold); }
+  .shot-caption:hover .shot-sub { color: var(--green); }
   .shot-idx { color: var(--blood-soft); grid-row: span 2; }
-  .shot-label { color: var(--text-main); }
-  .shot-sub { color: var(--text-faint); }
+  .shot-label { color: var(--text-main); transition: color 0.2s ease; }
+  .shot-sub { color: var(--text-faint); transition: color 0.2s ease; }
+
+
   .album-foot { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; }
   .album-foot .section-cta-link { margin-top: 0; }
 

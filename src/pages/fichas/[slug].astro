@@ -6,7 +6,7 @@ import CharacterCard from '../../components/CharacterCard.astro';
 
 export const getStaticPaths = (async () => {
   const characters = await getCollection('characters');
-  return characters.map(character => ({
+  return characters.filter(character => character.id !== 'eva-hernandez').map(character => ({
     params: { slug: character.id },
     props: { character },
   }));

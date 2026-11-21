@@ -1,13 +1,15 @@
 ---
 import { showreaderBooks } from '../data/showreaderData';
+import type { BookShowReader } from '../data/showreaderData';
 
 interface Props {
   bookId: string;
+  bookOverride?: BookShowReader;
 }
 
-const { bookId } = Astro.props;
+const { bookId, bookOverride } = Astro.props;
 
-const book = showreaderBooks.find(b => b.bookId === bookId);
+const book = bookOverride ?? showreaderBooks.find(b => b.bookId === bookId);
 
 if (!book) {
   return null;
@@ -17,7 +19,7 @@ if (!book) {
 const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
 ---
 
-<dialog id={`showreader-dialog-${bookId}`} class="showreader-dialog theme-light">
+<dialog id={`showreader-dialog-${bookId}`} class="showreader-dialog theme-light" aria-labelledby={`showreader-title-${bookId}`}>
   <div class="showreader-wrapper">
     
     <!-- ==========================================
@@ -26,8 +28,8 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     <div class="sr-screen sr-screen-index active" data-screen="index">
       <header class="sr-header">
         <span class="sr-header-left font-mono">SHOWREADER</span>
-        <h2 class="sr-header-center font-display">{book.title} — ÍNDICE DE NOVELA</h2>
-        <button class="sr-header-right btn-close" aria-label="Cerrar Lector">CERRAR</button>
+        <h2 id={`showreader-title-${bookId}`} class="sr-header-center font-display">{book.title} — {book.kind === 'collection' ? 'CRONOLOGÍA' : 'ÍNDICE DE NOVELA'}</h2>
+        <button class="sr-header-right btn-close" data-reader-close aria-label="Cerrar lector">CERRAR</button>
       </header>
       
       <main class="sr-main index-layout">
@@ -36,7 +38,7 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
           <div class="index-cover-wrap">
             <img src={book.cover} alt={`Portada de ${book.title}`} class="index-cover" />
           </div>
-          <p class="index-meta-eyebrow font-mono">READER INMERSIVO</p>
+          <p class="index-meta-eyebrow font-mono">LECTURA DISPONIBLE</p>
           <h3 class="index-book-title font-display">{book.title}</h3>
           <p class="index-description">{book.description}</p>
         </div>
@@ -45,7 +47,8 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
         <div class="index-content">
           <div class="index-content-header">
             <span class="font-mono eyebrow">Contenido Disponible</span>
-            <h3 class="font-display font-bold">{book.blocks.length} bloques de lectura · {totalScenes} escenas</h3>
+            <h3 class="font-display font-bold">{book.blocks.length} {book.blocks.length === 1 ? 'bloque' : 'bloques'} de lectura · {totalScenes} {totalScenes === 1 ? 'escena' : 'escenas'}</h3>
+            <button class="btn-continue-reading" type="button" hidden>Continuar lectura ↗</button>
           </div>
           
           <div class="blocks-list">
@@ -55,14 +58,13 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
                   <img src={block.cover} alt={block.title} />
                 </div>
                 <div class="block-card-info">
-                  <span class="block-card-eyebrow font-mono">{block.id.toUpperCase()}</span>
+                  <span class="block-card-eyebrow font-mono">{block.eyebrow || block.id.toUpperCase()}</span>
                   <h4 class="block-card-title font-display">{block.title}</h4>
                   <p class="block-card-subtitle">{block.subtitle}</p>
                   <span class="block-card-badge font-mono">{block.scenesCountLabel}</span>
                 </div>
                 <div class="block-card-actions">
                   <button class="btn-block-action btn-read-block" data-block-id={block.id}>LEER</button>
-                  <button class="btn-block-action btn-scenes-block btn-outline" data-block-id={block.id}>ESCENAS</button>
                 </div>
               </div>
             ))}
@@ -135,158 +137,62 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
          PANTALLA 3: LECTOR INMERSIVO
          ========================================= -->
     <div class="sr-screen sr-screen-reader" data-screen="reader">
-      <header class="sr-header">
-        <button class="sr-header-left btn-to-index font-mono">VOLVER AL ÍNDICE</button>
-        <h2 class="sr-header-center font-display active-reader-block-title">Introducción</h2>
-        <div class="sr-header-right reader-controls">
-          <button class="btn-control btn-theme-toggle" aria-label="Alternar tema oscuro/claro" title="Alternar tema">
-            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          </button>
-          
-          <div class="font-settings-wrapper">
-            <button class="btn-control btn-settings-toggle" aria-label="Configuración de fuente" title="Ajustes de texto">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="3"/>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-              </svg>
-            </button>
-            <div class="font-settings-dropdown">
-              <!-- Tema de Lectura -->
-              <div class="settings-section">
-                <span class="font-settings-title font-mono">TEMA DE LECTURA</span>
-                <div class="theme-selectors">
-                  <button class="btn-setting-option btn-theme-select active" data-theme="light" title="Tema Claro">
-                    <span class="theme-preview theme-light-preview"></span>
-                    <span class="option-label font-mono">Claro</span>
-                  </button>
-                  <button class="btn-setting-option btn-theme-select" data-theme="sepia" title="Tema Sepia">
-                    <span class="theme-preview theme-sepia-preview"></span>
-                    <span class="option-label font-mono">Sepia</span>
-                  </button>
-                  <button class="btn-setting-option btn-theme-select" data-theme="dark" title="Tema Oscuro">
-                    <span class="theme-preview theme-dark-preview"></span>
-                    <span class="option-label font-mono">Oscuro</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Tipografía -->
-              <div class="settings-section">
-                <span class="font-settings-title font-mono">TIPOGRAFÍA</span>
-                <div class="font-selectors">
-                  <button class="btn-setting-option btn-font-select active" data-font="serif" style="font-family: var(--font-display);">
-                    Aa
-                    <span class="option-name font-mono">Serif</span>
-                  </button>
-                  <button class="btn-setting-option btn-font-select" data-font="sans" style="font-family: var(--font-body);">
-                    Aa
-                    <span class="option-name font-mono">Sans</span>
-                  </button>
-                  <button class="btn-setting-option btn-font-select" data-font="mono" style="font-family: var(--font-mono);">
-                    Aa
-                    <span class="option-name font-mono">Mono</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Tamaño de Letra -->
-              <div class="settings-section">
-                <span class="font-settings-title font-mono">TAMAÑO DE LETRA</span>
-                <div class="font-settings-buttons">
-                  <button class="btn-font-size btn-font-dec" aria-label="Reducir fuente">—</button>
-                  <span class="current-font-size font-mono">18px</span>
-                  <button class="btn-font-size btn-font-inc" aria-label="Aumentar fuente">+</button>
-                </div>
-              </div>
-
-              <!-- Interlineado -->
-              <div class="settings-section">
-                <span class="font-settings-title font-mono">INTERLINEADO</span>
-                <div class="option-row">
-                  <button class="btn-setting-option btn-lh-select" data-lh="narrow" title="Estrecho (1.4)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="4" y1="7" x2="20" y2="7"/>
-                      <line x1="4" y1="12" x2="20" y2="12"/>
-                      <line x1="4" y1="17" x2="20" y2="17"/>
-                    </svg>
-                  </button>
-                  <button class="btn-setting-option btn-lh-select active" data-lh="normal" title="Normal (1.65)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="4" y1="6" x2="20" y2="6"/>
-                      <line x1="4" y1="12" x2="20" y2="12"/>
-                      <line x1="4" y1="18" x2="20" y2="18"/>
-                    </svg>
-                  </button>
-                  <button class="btn-setting-option btn-lh-select" data-lh="wide" title="Amplio (1.95)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="4" y1="5" x2="20" y2="5"/>
-                      <line x1="4" y1="12" x2="20" y2="12"/>
-                      <line x1="4" y1="19" x2="20" y2="19"/>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Ancho de Lectura -->
-              <div class="settings-section">
-                <span class="font-settings-title font-mono">ANCHO DE LECTURA</span>
-                <div class="option-row">
-                  <button class="btn-setting-option btn-width-select" data-width="narrow" title="Estrecho (36rem)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <rect x="7" y="4" width="10" height="16" rx="1"/>
-                    </svg>
-                  </button>
-                  <button class="btn-setting-option btn-width-select active" data-width="normal" title="Normal (44rem)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <rect x="5" y="4" width="14" height="16" rx="1"/>
-                    </svg>
-                  </button>
-                  <button class="btn-setting-option btn-width-select" data-width="wide" title="Ancho (52rem)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <rect x="3" y="4" width="18" height="16" rx="1"/>
-                    </svg>
-                  </button>
-                </div>
-              </div>
+      <header class="sr-header reader-simple-header">
+        <div class="reader-header-title-group">
+          <h2 class="reader-header-book-title font-display active-reader-block-title">{book.title}</h2>
+          <span class="reader-header-context active-reader-date"></span>
+        </div>
+        <div class="reader-controls">
+          <button class="btn-reader-index" type="button" aria-expanded="false" aria-controls={`reader-toc-${bookId}`}>Índice</button>
+          <button class="btn-control btn-theme-toggle" type="button" aria-label="Cambiar fondo de lectura" title="Cambiar fondo de lectura">◐</button>
+          <div class="reader-type-tools">
+            <button class="btn-control btn-settings-toggle" type="button" aria-expanded="false" aria-controls={`reader-type-menu-${bookId}`}>Aa</button>
+            <div class="font-settings-dropdown" id={`reader-type-menu-${bookId}`} hidden>
+              <span class="font-settings-label font-mono">TAMAÑO DEL TEXTO</span>
+              <button class="btn-font-size btn-font-dec" type="button" aria-label="Reducir tamaño del texto">−</button>
+              <span class="current-font-size font-mono" aria-live="polite">20 px</span>
+              <button class="btn-font-size btn-font-inc" type="button" aria-label="Aumentar tamaño del texto">+</button>
             </div>
           </div>
+          <button class="btn-illustration-toggle" type="button" aria-controls={`reader-art-${bookId}`} hidden>Ver ilustración</button>
+          <button class="btn-control btn-reader-close" data-reader-close aria-label="Cerrar lector" title="Cerrar lector" autofocus>×</button>
         </div>
       </header>
       
       <main class="sr-main reader-layout">
-        <!-- Panel lateral izquierdo: índice -->
-        <aside class="reader-sidebar">
-          <nav class="sidebar-toc">
+        <aside class="reader-sidebar" id={`reader-toc-${bookId}`}>
+          <nav class="sidebar-toc" aria-label="Índice de lectura">
             <p class="sidebar-toc-label font-mono">ÍNDICE</p>
-            <ul class="sidebar-toc-list">
-              <!-- Poblado por JS -->
-            </ul>
+            <ul class="sidebar-toc-list"></ul>
           </nav>
         </aside>
-        <!-- Área de lectura principal -->
         <article class="reader-article">
           <div class="reader-pager">
-            <div class="reader-content font-display" lang="es">
-              <!-- Contenido paginado por columnas CSS inyectado por JS -->
-            </div>
+            <p class="reader-provenance" hidden></p>
+            <div class="reader-content font-display" lang="es"></div>
           </div>
         </article>
+        <aside class="reader-utility-rail" aria-label="Herramientas de lectura">
+          <div class="reader-art-panel" id={`reader-art-${bookId}`} hidden aria-label="Ilustración de la escena">
+            <figure class="reader-illustration"><img class="active-reader-illustration" src="" alt="" /></figure>
+          </div>
+        </aside>
       </main>
       
-      <footer class="sr-footer">
+      <footer class="sr-footer reader-legacy-footer">
         <button class="btn-prev-page footer-action font-mono">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;"><path d="M15 18l-6-6 6-6"/></svg>
-          ANTERIOR
+          <span class="reader-prev-label">ANTERIOR</span>
         </button>
         <div class="footer-progress-wrapper">
-          <span class="reader-progress-label font-mono">ESCENA 1 / 4</span>
+          <span class="reader-progress-label font-mono">PÁG. 1 / 1</span>
           <div class="reader-progress-bar-container">
             <div class="reader-progress-bar" style="width: 25%;"></div>
           </div>
           <span class="reader-percentage-label font-mono">25% DE LA INTRODUCCION</span>
         </div>
         <button class="btn-next-page footer-action font-mono">
-          SIGUIENTE
+          <span class="reader-next-label">SIGUIENTE</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left: 4px;"><path d="M9 5l6 6-6 6"/></svg>
         </button>
       </footer>
@@ -445,6 +351,12 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     padding: 0.4rem 0.85rem;
     border-radius: 4px;
     background: var(--sr-bg-card);
+  }
+  .btn-reader-close {
+    font: 1.25rem/1 var(--font-body);
+    color: var(--sr-text);
+    border: 1px solid var(--sr-border);
+    cursor: pointer;
   }
   .btn-close:hover {
     background: var(--sr-border);
@@ -1255,7 +1167,7 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     line-height: 1.45 !important;
   }
   .reader-content.lh-normal {
-    line-height: 1.75 !important;
+    line-height: 1.6 !important;
   }
   .reader-content.lh-wide {
     line-height: 2.1 !important;
@@ -1265,7 +1177,7 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     max-width: 36rem;
   }
   .reader-layout.width-normal .reader-article {
-    max-width: 48rem;
+    max-width: none;
   }
   .reader-layout.width-wide .reader-article {
     max-width: none;
@@ -1308,6 +1220,62 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     color: var(--sr-text-faint);
     text-transform: uppercase;
     white-space: nowrap;
+  }
+
+  /* El lector narrativo usa un único desplazamiento y deja la ilustración al margen. */
+  .sr-screen-reader .sr-header { height: 4.5rem; min-height: 4.5rem; padding-inline: clamp(1rem, 3vw, 2.75rem); }
+  .sr-screen-reader .reader-header-book-title { margin: 0; font-size: 1rem; line-height: 1.2; font-weight: 600; }
+  .sr-screen-reader .reader-controls { flex: 0 0 auto; gap: .55rem; }
+  .reader-type-tools { position: relative; }
+  .sr-screen-reader .btn-control { flex: 0 0 auto; width: 2.65rem; height: 2.65rem; margin: 0; max-width: none; border-radius: 3px; font-size: 1rem; font-weight: 600; }
+  .reader-type-tools .font-settings-dropdown { top: calc(100% + .65rem); right: 0; width: auto; min-width: 15rem; padding: .9rem 1rem; display: none; flex-direction: row; align-items: center; gap: .55rem; border-radius: 3px; }
+  .reader-type-tools .font-settings-dropdown:not([hidden]) { display: flex; }
+  .font-settings-label { margin-right: .4rem; color: var(--sr-text-muted); font-size: .62rem; letter-spacing: .12em; white-space: nowrap; }
+  .reader-type-tools .current-font-size { min-width: 3.3rem; text-align: center; color: var(--sr-text-muted); font-size: .72rem; }
+  .reader-type-tools .btn-font-size { width: 2.5rem; height: 2.5rem; border: 1px solid var(--sr-border); background: var(--sr-bg); color: var(--sr-text); border-radius: 3px; font: 1.2rem var(--font-body); cursor: pointer; }
+  .btn-illustration-toggle { min-height: 2.65rem; padding: 0 .9rem; border: 1px solid var(--sr-border); border-radius: 3px; background: transparent; color: var(--sr-text); font: .68rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+  .btn-illustration-toggle:hover, .reader-type-tools .btn-font-size:hover { border-color: var(--sr-gold); color: var(--sr-gold); }
+  .sr-screen-reader .reader-layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); align-items: stretch; gap: 0; height: auto; min-height: 0; overflow: hidden; padding: 0; }
+  .sr-screen-reader .reader-article { display: block; width: auto; height: 100%; max-width: none; margin: 0; padding: 0; overflow: hidden; }
+  .sr-screen-reader .reader-pager { height: 100%; min-height: 0; overflow-x: auto; overflow-y: hidden; position: relative; scrollbar-width: none; }
+  .reader-story-title { margin: 0 0 .65rem; max-width: 14ch; color: var(--sr-text); font-size: clamp(2.25rem, 4vw, 3.5rem); line-height: 1.04; }
+  .active-reader-scene-title:empty, .active-reader-scene-title[hidden] { display: none; }
+  .reader-date { margin: 0 0 1.8rem; color: var(--sr-blood); font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; }
+  .reader-date:empty { display: none; }
+  .sr-screen-reader .reader-content { box-sizing: content-box; width: auto; height: calc(100dvh - 13.25rem); min-height: 12rem; margin: 0; padding: 2.5rem clamp(1.5rem, 4vw, 4rem); font-size: 20px; line-height: 1.6; text-align: left; column-count: auto; column-width: var(--reader-column-width, calc(100vw - 17rem)); column-gap: clamp(2rem, 4vw, 4rem); column-fill: auto; column-rule: 1px solid var(--sr-border); transform: none !important; }
+  .sr-screen-reader .reader-content p { max-width: 65ch; margin: 0 0 1.2em; hyphens: none; word-break: normal; overflow-wrap: break-word; }
+  .sr-screen-reader .reader-content p:first-of-type::first-letter { float: none; padding: 0; font-size: inherit; line-height: inherit; font-weight: inherit; color: inherit; }
+  .reader-art-panel { position: sticky; top: 1.5rem; align-self: start; display: flex; flex-direction: column; align-items: center; gap: .75rem; padding: 1.5rem 0; min-width: 0; }
+  .reader-art-panel[hidden] { display: none; }
+  .reader-illustration { display: flex; justify-content: center; align-items: center; width: 100%; height: auto; max-height: calc(100dvh - 7.5rem); margin: 0; }
+  .reader-illustration img { display: block; width: 100%; height: auto; max-height: inherit; object-fit: contain; object-position: center; border: 1px solid var(--sr-border); }
+  .reader-story-navigation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 48rem; margin: 2.5rem auto 0; padding-top: 1.25rem; border-top: 1px solid var(--sr-border); }
+  .reader-story-navigation[hidden] { display: none; }
+  .reader-story-navigation button { border: 0; padding: .55rem 0; background: transparent; color: var(--sr-blood); font: .7rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+  .reader-story-navigation button:disabled { opacity: .4; cursor: default; }
+  .reader-story-navigation .reader-progress-label { color: var(--sr-text-muted); font-size: .62rem; }
+  .reader-legacy-footer { display: flex; height: 3.8rem; }
+  .sr-screen-reader .reader-layout.is-toc-hidden .sidebar-toc { visibility: hidden; }
+  @media (max-width: 900px) {
+    .sr-screen-reader .reader-layout { display: block; padding: 0; }
+    .sr-screen-reader .reader-article { width: 100%; height: 100%; max-width: none; padding: 0; }
+    .sr-screen-reader .reader-pager { height: 100%; }
+    .sr-screen-reader .reader-content { height: calc(100dvh - 10.7rem); min-height: 10rem; column-width: var(--reader-column-width, 100vw); padding: 1.6rem 1.25rem; column-gap: 2rem; }
+    .reader-art-panel { display: none !important; }
+    .sr-screen-reader .reader-layout.is-illustration-open .reader-article { display: none; }
+    .sr-screen-reader .reader-layout.is-illustration-open .reader-art-panel:not([hidden]) { position: static; display: flex !important; min-height: 100%; height: 100%; padding: 1.25rem 0; }
+    .sr-screen-reader .reader-layout.is-illustration-open .reader-illustration { max-height: calc(100dvh - 9rem); }
+    .sr-screen-reader .reader-story-title { font-size: clamp(2rem, 8vw, 3rem); }
+  }
+  @media (max-width: 600px) {
+    .sr-screen-reader .sr-header { height: 4rem; min-height: 4rem; padding-inline: .7rem; gap: .5rem; }
+    .sr-screen-reader .reader-header-book-title { font-size: .9rem; }
+    .sr-screen-reader .reader-controls { gap: .35rem; }
+    .sr-screen-reader .btn-control { width: 2.4rem; height: 2.4rem; }
+    .btn-illustration-toggle { min-height: 2.4rem; padding-inline: .55rem; font-size: .58rem; letter-spacing: .02em; }
+    .reader-type-tools .font-settings-dropdown { position: fixed; top: 4.4rem; right: .5rem; min-width: 0; }
+    .font-settings-label { display: none; }
+    .sr-screen-reader .reader-content { font-size: 20px; }
   }
   
   .reader-progress-bar-container {
@@ -1401,6 +1369,88 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
   }
 </style>
 
+<style>
+  /* Presentación y lectura comparten un solo visor; la lectura pagina en columnas. */
+  .index-content-header { position: relative; }
+  .btn-continue-reading { margin-top: 1rem; padding: .65rem .9rem; border: 1px solid var(--sr-gold); background: transparent; color: var(--sr-text); font: .68rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+  .btn-continue-reading[hidden] { display: none; }
+  .sr-screen-reader .sr-header { justify-content: space-between; }
+  .reader-header-title-group { min-width: 0; display: flex; flex-direction: column; gap: .18rem; }
+  .sr-screen-reader .reader-header-book-title { font-size: 1rem; }
+  .reader-header-context { color: var(--sr-text-muted); font: .58rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+  .reader-header-context:empty { display: none; }
+  .sr-screen-reader .reader-controls { display: flex; align-items: center; }
+  .btn-reader-index { min-height: 2.65rem; padding: 0 .85rem; border: 1px solid var(--sr-border); border-radius: 3px; background: transparent; color: var(--sr-text-muted); font: .65rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+  .btn-reader-index:hover, .btn-reader-index[aria-expanded="true"] { color: var(--sr-gold); border-color: var(--sr-gold); }
+  .sr-screen-reader .sr-main.reader-layout { display: grid; grid-template-columns: clamp(13rem, 16vw, 17rem) minmax(0, 1fr) clamp(13rem, 16vw, 17rem); align-items: stretch; gap: 0; height: auto; min-height: 0; overflow: hidden; padding: 0; }
+  .reader-sidebar { display: block; grid-column: 1; min-width: 0; height: 100%; overflow-y: auto; border-right: 1px solid var(--sr-border); padding: 2rem 1.4rem; }
+  .reader-sidebar[hidden] { display: none !important; }
+  .reader-sidebar .sidebar-toc-label { margin: 0 0 1rem; }
+  .reader-sidebar .sidebar-toc-list { margin: 0; padding: 0; list-style: none; }
+  .reader-sidebar .sidebar-toc-item { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .65rem; align-items: baseline; padding: .65rem .55rem; border-left: 2px solid transparent; cursor: pointer; }
+  .reader-sidebar .sidebar-toc-item:hover { background: var(--sr-gold-dim); }
+  .reader-sidebar .sidebar-toc-item.active { border-color: var(--sr-gold); background: var(--sr-gold-dim); color: var(--sr-text); }
+  .reader-sidebar .toc-number { color: var(--sr-gold); font: .68rem var(--font-mono); }
+  .reader-sidebar .toc-title { color: var(--sr-text-muted); font-size: .82rem; line-height: 1.45; }
+  .reader-sidebar .active .toc-title { color: var(--sr-text); font-weight: 650; }
+  .reader-article { grid-column: 2; min-width: 0; height: 100%; max-width: none; margin: 0; padding: 0; overflow: hidden; }
+  .reader-pager { position: relative; height: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x mandatory; }
+  .reader-pager::-webkit-scrollbar { display: none; }
+  .reader-provenance { position: fixed; right: 1.4rem; bottom: 4.5rem; z-index: 2; max-width: min(28rem, 40%); margin: 0; color: var(--sr-text-faint); font: .58rem/1.45 var(--font-mono); text-align: right; pointer-events: none; }
+  .reader-provenance[hidden] { display: none; }
+  .sr-screen-reader .reader-content { box-sizing: content-box; width: auto; height: calc(100dvh - 13.25rem); min-height: 12rem; margin: 0; padding: 2.5rem clamp(1.5rem, 4vw, 4rem); font-size: 20px; line-height: 1.6; text-align: left; column-count: auto; column-width: var(--reader-column-width, calc(100vw - 17rem)); column-gap: clamp(2rem, 4vw, 4rem); column-fill: auto; column-rule: 1px solid var(--sr-border); transform: none !important; }
+  .sr-screen-reader .reader-content p { max-width: 66ch; margin: 0 auto 1.15em; text-align: left; text-indent: 1.2em; hyphens: none; word-break: normal; overflow-wrap: normal; break-inside: avoid; }
+  :global(.reader-content p) { max-width: 34em !important; margin-inline: auto; text-align: left; hyphens: none; word-break: normal; overflow-wrap: break-word; }
+  :global(.reader-content p:first-of-type::first-letter) { float: none; padding: 0; font-size: inherit; line-height: inherit; font-weight: inherit; color: inherit; }
+  .sr-screen-reader .reader-content p:first-of-type { text-indent: 0; }
+  .sr-screen-reader .reader-content p:first-of-type::first-letter { float: none; padding: 0; font-size: inherit; line-height: inherit; font-weight: inherit; color: inherit; }
+  .reader-utility-rail { grid-column: 3; min-width: 0; height: 100%; overflow-y: auto; border-left: 1px solid var(--sr-border); }
+  .reader-art-panel { display: none !important; position: static; width: 100%; height: 100%; min-height: 0; padding: 1rem; }
+  .reader-art-panel[hidden] { display: none !important; }
+  .sr-screen-reader .reader-layout.is-illustration-open .reader-art-panel:not([hidden]) { display: flex !important; }
+  .sr-screen-reader .reader-layout.is-illustration-open .reader-illustration { width: 100%; height: 100%; max-height: calc(100dvh - 8rem); }
+  .reader-legacy-footer { display: flex; height: 3.8rem; }
+  .reader-legacy-footer[hidden] { display: none; }
+  .reader-legacy-footer .footer-progress-wrapper { max-width: 46rem; width: min(46rem, 55vw); display: flex; align-items: center; gap: 1.4rem; }
+  .reader-legacy-footer .footer-progress-wrapper .reader-progress-label { min-width: 5.2rem; }
+  .reader-legacy-footer .footer-action:disabled { opacity: .25; cursor: default; }
+  .btn-theme-toggle { border: 1px solid var(--sr-border); background: transparent; color: var(--sr-text-muted); cursor: pointer; }
+  .reader-story-title, .active-reader-scene-title, .reader-date { display: none !important; }
+  .btn-read-block { display: inline-flex; }
+  .btn-scenes-block { display: none !important; }
+  @media (max-width: 900px) {
+    .sr-screen-reader .sr-main.reader-layout { display: block; position: relative; }
+    .reader-utility-rail { display: none; }
+    .reader-sidebar { display: none; }
+    .sr-screen-reader .reader-layout.is-toc-open .reader-sidebar { position: absolute; z-index: 4; inset: 0; display: block; border: 0; background: var(--sr-bg); }
+    .sr-screen-reader .reader-layout.is-toc-open .reader-article { display: none; }
+    .sr-screen-reader .reader-layout.is-toc-hidden { display: block; }
+    .sr-screen-reader .reader-content { height: calc(100dvh - 10.7rem); min-height: 10rem; column-width: var(--reader-column-width, 100vw); padding: 1.6rem 1.25rem; column-gap: 2rem; }
+    .sr-screen-reader .reader-layout.is-illustration-open .reader-utility-rail { position: absolute; z-index: 3; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--sr-bg); }
+    .reader-legacy-footer { height: 3.5rem; padding-inline: .6rem; }
+    .reader-legacy-footer .footer-progress-wrapper { width: auto; gap: .45rem; }
+    .reader-legacy-footer .reader-percentage-label { display: none; }
+    .reader-legacy-footer .footer-action { font-size: .56rem; letter-spacing: .06em; }
+    .reader-legacy-footer .footer-progress-wrapper .reader-progress-label { min-width: 3.8rem; font-size: .58rem; }
+    .reader-provenance { position: static; margin: 0 1rem .6rem; max-width: none; text-align: left; }
+    .sr-screen-reader .reader-layout.is-illustration-open .reader-article,
+    .sr-screen-reader .reader-layout.is-illustration-open .reader-sidebar { display: none; }
+    .sr-screen-reader .reader-layout.is-illustration-open .reader-art-panel:not([hidden]) { display: flex !important; }
+  }
+  @media (max-width: 600px) {
+    .reader-header-title-group { flex: 1 1 auto; }
+    .sr-screen-reader .reader-header-book-title { font-size: .82rem; }
+    .reader-header-context { font-size: .43rem; letter-spacing: .03em; white-space: nowrap; }
+    .sr-screen-reader .reader-controls { gap: .25rem; }
+    .btn-reader-index { min-height: 2.4rem; padding-inline: .5rem; font-size: .56rem; }
+    .sr-screen-reader .btn-control { width: 2.35rem; height: 2.35rem; }
+    .sr-screen-reader .reader-content { font-size: 20px; }
+    .reader-legacy-footer .footer-progress-wrapper { display: flex !important; width: auto; }
+    .reader-legacy-footer .footer-progress-wrapper .reader-progress-label { display: inline; min-width: 3.8rem; font-size: .52rem; }
+    .reader-legacy-footer .reader-progress-bar-container { display: none; }
+  }
+</style>
+
 <!-- ==========================================
      SCRIPTS DE CLIENTE (VANILLA JS STATE MACHINE)
      ========================================== -->
@@ -1413,11 +1463,17 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     let currentBlockIndex = 0;
     let currentSceneIndex = 0;
     let currentPageIndex = 0;
-    let fontSize = 16;
+    let fontSize = 20;
     let theme = 'light';
     let fontFamily = 'serif';
     let lineHeight = 'normal';
     let pageWidth = 'normal';
+    let readerScrollTop = 0;
+    let readerScrollLeft = 0;
+    let contentAnchorIndex = 0;
+    let readingStarted = false;
+    let sourceScrollY = 0;
+    let sourceFocus = null;
     
     // Carga de estado desde localStorage
     const storageKey = `showreader-${bookId}`;
@@ -1429,7 +1485,19 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
           currentBlockIndex = data.blockIndex || 0;
           currentSceneIndex = data.sceneIndex || 0;
           currentPageIndex = data.pageIndex || 0;
-          fontSize = data.fontSize || 16;
+          readingStarted = Boolean(data.readingStarted);
+          if (data.blockId) {
+            const savedBlock = book.blocks.findIndex(block => block.id === data.blockId);
+            if (savedBlock >= 0) currentBlockIndex = savedBlock;
+          }
+          if (data.sceneId) {
+            const savedScene = getBlockSceneIndex(data.sceneId);
+            if (savedScene) { currentBlockIndex = savedScene.blockIndex; currentSceneIndex = savedScene.sceneIndex; }
+          }
+          fontSize = Number(data.fontSize) || 20;
+          readerScrollTop = Math.max(0, Number(data.scrollTop) || 0);
+          readerScrollLeft = Math.max(0, Number(data.scrollLeft) || 0);
+          contentAnchorIndex = Math.max(0, Number(data.paragraphIndex) || 0);
           
           // Compatibilidad retrospectiva
           if (data.theme) {
@@ -1460,7 +1528,13 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
           isDarkTheme: theme === 'dark',
           fontFamily,
           lineHeight,
-          pageWidth
+          pageWidth,
+          scrollTop: readerScrollTop,
+          scrollLeft: readerScrollLeft,
+          paragraphIndex: contentAnchorIndex,
+          readingStarted,
+          blockId: getActiveBlock()?.id,
+          sceneId: getActiveScene()?.id
         }));
       } catch (e) {
         console.error("No se pudo guardar el progreso", e);
@@ -1493,6 +1567,14 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     function getActiveScene() {
       const block = getActiveBlock();
       return block ? block.scenes[currentSceneIndex] : null;
+    }
+
+    function getBlockSceneIndex(sceneId) {
+      for (let blockIndex = 0; blockIndex < book.blocks.length; blockIndex++) {
+        const sceneIndex = book.blocks[blockIndex].scenes.findIndex(scene => scene.id === sceneId);
+        if (sceneIndex >= 0) return { blockIndex, sceneIndex };
+      }
+      return null;
     }
     
     // ==========================================
@@ -1578,36 +1660,61 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     // Lector Inmersivo — Motor de paginación por columnas CSS
     let totalScenePages = 1;
     let lastRenderedSceneId = null;
+    let renderedSceneId = null;
     
     function calculateColumnPages() {
       const pager = dialog.querySelector('.reader-pager');
-      const textContainer = dialog.querySelector('.reader-content');
-      if (!pager || !textContainer) return 1;
-      
-      const pagerWidth = pager.clientWidth;
-      if (pagerWidth === 0) return 1;
-      
-      // Configurar ancho de columna para que cada "columna" = 1 página
-      textContainer.style.columnWidth = pagerWidth + 'px';
-      
-      // Calcular total de páginas a partir del ancho total del contenido en columnas
-      const gap = parseFloat(getComputedStyle(textContainer).columnGap) || 0;
-      const totalWidth = textContainer.scrollWidth;
-      const pageStep = pagerWidth + gap;
-      
-      return Math.max(1, Math.round(totalWidth / pageStep));
+      const content = dialog.querySelector('.reader-content');
+      if (!(pager instanceof HTMLElement) || !(content instanceof HTMLElement)) return 1;
+      // One CSS column equals the visible reading pane. This prevents a
+      // neighboring page from peeking in when the index is shown or hidden.
+      const beforeMeasure = getComputedStyle(content);
+      const horizontalPadding = (parseFloat(beforeMeasure.paddingLeft) || 0) + (parseFloat(beforeMeasure.paddingRight) || 0);
+      content.style.setProperty('--reader-column-width', `${Math.max(1, pager.clientWidth - horizontalPadding)}px`);
+      const style = getComputedStyle(content);
+      const columnWidth = parseFloat(style.columnWidth) || pager.clientWidth;
+      const columnGap = parseFloat(style.columnGap) || 0;
+      const advance = Math.max(1, columnWidth + columnGap);
+      return Math.max(1, Math.ceil(Math.max(0, content.scrollWidth - pager.clientWidth) / advance) + 1);
     }
     
     function navigateToColumnPage(pageIdx) {
       const pager = dialog.querySelector('.reader-pager');
-      const textContainer = dialog.querySelector('.reader-content');
-      if (!pager || !textContainer) return;
-      
-      const pagerWidth = pager.clientWidth;
-      const gap = parseFloat(getComputedStyle(textContainer).columnGap) || 0;
-      const offset = pageIdx * (pagerWidth + gap);
-      
-      textContainer.style.transform = `translateX(-${offset}px)`;
+      const content = dialog.querySelector('.reader-content');
+      if (!(pager instanceof HTMLElement) || !(content instanceof HTMLElement)) return;
+      const style = getComputedStyle(content);
+      const advance = (parseFloat(style.columnWidth) || pager.clientWidth) + (parseFloat(style.columnGap) || 0);
+      pager.scrollTo({ left: Math.max(0, pageIdx * advance), behavior: 'instant' });
+      readerScrollLeft = pager.scrollLeft;
+    }
+
+    function captureReadingPosition() {
+      const pager = dialog.querySelector('.reader-pager');
+      if (!(pager instanceof HTMLElement)) return;
+      readerScrollLeft = pager.scrollLeft;
+      const leftEdge = pager.getBoundingClientRect().left + 18;
+      const paragraphs = [...dialog.querySelectorAll('.reader-content p')];
+      const index = paragraphs.findIndex(paragraph => paragraph.getBoundingClientRect().right > leftEdge);
+      if (index >= 0) contentAnchorIndex = index;
+    }
+
+    function navigateToParagraph(index) {
+      const pager = dialog.querySelector('.reader-pager');
+      const paragraphs = [...dialog.querySelectorAll('.reader-content p')];
+      if (!(pager instanceof HTMLElement) || !paragraphs.length) return;
+      const paragraph = paragraphs[Math.min(index, paragraphs.length - 1)];
+      const content = dialog.querySelector('.reader-content');
+      if (content instanceof HTMLElement) {
+        const style = getComputedStyle(content);
+        const columnWidth = parseFloat(style.columnWidth) || pager.clientWidth;
+        const advance = columnWidth + (parseFloat(style.columnGap) || 0);
+        const flowStart = content.getBoundingClientRect().left + pager.scrollLeft + (parseFloat(style.paddingLeft) || 0);
+        const paragraphStart = paragraph.getBoundingClientRect().left + pager.scrollLeft;
+        const pageIndex = Math.max(0, Math.floor(Math.max(0, paragraphStart - flowStart) / advance));
+        navigateToColumnPage(pageIndex);
+        currentPageIndex = pageIndex;
+      }
+      captureReadingPosition();
     }
     
     function updateReaderScreen() {
@@ -1617,41 +1724,90 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       
       // Textos y meta (sidebar)
       const blockTitleEl = dialog.querySelector('.active-reader-block-title');
-      if (blockTitleEl) blockTitleEl.textContent = book.title;
+      if (blockTitleEl) blockTitleEl.textContent = book.bookId === 'cronologia-boke-noir' ? block.title : (scene.id === 'la-reunion' ? 'El pacto' : book.title);
+      const sceneTitleEl = dialog.querySelector('.active-reader-scene-title');
+      if (sceneTitleEl) {
+        sceneTitleEl.textContent = scene.title || '';
+        sceneTitleEl.hidden = !scene.title;
+      }
+      const dateEl = dialog.querySelector('.active-reader-date');
+      const isPacto = scene.id === 'la-reunion';
+      if (dateEl) dateEl.textContent = isPacto
+        ? (window.matchMedia('(max-width: 600px)').matches ? 'MÁLAGA · DIC. 1962' : scene.location)
+        : '';
+      const illustrationPanel = dialog.querySelector('.reader-art-panel');
+      const illustrationImage = dialog.querySelector('.active-reader-illustration');
+      const illustrationToggle = dialog.querySelector('.btn-illustration-toggle');
+      if (illustrationPanel instanceof HTMLElement && illustrationImage instanceof HTMLImageElement) {
+        illustrationPanel.hidden = !scene.illustration;
+        if (illustrationToggle instanceof HTMLButtonElement) illustrationToggle.hidden = !scene.illustration;
+        if (scene.illustration) {
+          illustrationImage.src = scene.illustration;
+          illustrationImage.alt = `${book.title}${scene.title ? ` · ${scene.title}` : ''}`;
+          illustrationImage.onerror = () => {
+            illustrationPanel.hidden = true;
+            if (illustrationToggle instanceof HTMLButtonElement) illustrationToggle.hidden = true;
+          };
+        }
+      }
       
-      // Poblar el Índice (TOC) en la sidebar
+      // Poblar el Índice del recorrido activo.
       const tocList = dialog.querySelector('.sidebar-toc-list');
       if (tocList) {
-        tocList.innerHTML = block.scenes.map((s, idx) => {
-          const num = String(idx + 1).padStart(2, '0');
-          const isActive = idx === currentSceneIndex ? ' active' : '';
-          return `<li class="sidebar-toc-item${isActive}" data-scene-idx="${idx}">
-            <span class="toc-number">${num}</span>
-            <span class="toc-title">${s.title}</span>
+        tocList.innerHTML = book.blocks.flatMap((tocBlock, blockIdx) => tocBlock.scenes.map((s, sceneIdx) => {
+          const num = String(book.blocks.slice(0, blockIdx).reduce((n, b) => n + b.scenes.length, 0) + sceneIdx + 1).padStart(2, '0');
+          const isActive = blockIdx === currentBlockIndex && sceneIdx === currentSceneIndex ? ' active' : '';
+          const label = book.blocks.length > 1 ? `${tocBlock.title} · ${s.title || tocBlock.subtitle}` : (s.title || tocBlock.title);
+          return `<li class="sidebar-toc-item${isActive}" data-block-idx="${blockIdx}" data-scene-idx="${sceneIdx}" tabindex="0" role="button" aria-current="${isActive ? 'location' : 'false'}">
+            <span class="toc-number">${num}</span><span class="toc-title">${label}</span>
           </li>`;
-        }).join('');
+        })).join('');
         
         // Event listeners para los items del TOC
         tocList.querySelectorAll('.sidebar-toc-item').forEach(item => {
           item.addEventListener('click', () => {
-            const idx = parseInt(item.getAttribute('data-scene-idx'), 10);
-            if (idx !== currentSceneIndex) {
-              currentSceneIndex = idx;
+            const blockIdx = parseInt(item.getAttribute('data-block-idx') || String(currentBlockIndex), 10);
+            const sceneIdx = parseInt(item.getAttribute('data-scene-idx') || '0', 10);
+            if (blockIdx !== currentBlockIndex || sceneIdx !== currentSceneIndex) {
+              currentBlockIndex = blockIdx;
+              currentSceneIndex = sceneIdx;
               currentPageIndex = 0;
+              contentAnchorIndex = 0;
               lastRenderedSceneId = null;
               updateReaderScreen();
               saveProgress();
             }
+            const readerLayout = dialog.querySelector('.reader-layout');
+            const tocToggle = dialog.querySelector('.btn-reader-index');
+            if (readerLayout instanceof HTMLElement) readerLayout.classList.remove('is-toc-open');
+            if (tocToggle instanceof HTMLButtonElement) { tocToggle.setAttribute('aria-expanded', 'false'); tocToggle.textContent = 'Índice'; }
+          });
+          item.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); item.click(); }
           });
         });
       }
       
       // Renderizar TODO el contenido de la escena (solo si la escena cambió)
       const textContainer = dialog.querySelector('.reader-content');
+      if (renderedSceneId && renderedSceneId !== scene.id) {
+        readerScrollTop = 0;
+        readerScrollLeft = 0;
+        contentAnchorIndex = 0;
+        dialog.querySelector('.reader-layout')?.classList.remove('is-illustration-open', 'is-art-hidden');
+        updateIllustrationControlLabel();
+      }
       if (textContainer && lastRenderedSceneId !== scene.id) {
         textContainer.innerHTML = scene.content.map(p => `<p>${p}</p>`).join('');
         lastRenderedSceneId = scene.id;
       }
+      const provenance = dialog.querySelector('.reader-provenance');
+      if (provenance instanceof HTMLElement) {
+        const note = scene.id === 'la-reunion' ? (book.provenance || 'Este episodio forma parte de La Pequeña Fenicia, novela en desarrollo.') : '';
+        provenance.textContent = note;
+        provenance.hidden = !note;
+      }
+      renderedSceneId = scene.id;
       
       // Aplicar estilos y configuraciones (fuente, tema, tamaño, etc.)
       applyReaderSettings();
@@ -1663,7 +1819,8 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
           currentPageIndex = Math.min(currentPageIndex, totalScenePages - 1);
           
           // Navegar a la página actual
-          navigateToColumnPage(currentPageIndex);
+          if (currentPageIndex === 0 && contentAnchorIndex > 0) navigateToParagraph(contentAnchorIndex);
+          else navigateToColumnPage(currentPageIndex);
           
           // Actualizar UI de progreso
           updateProgressUI(block);
@@ -1676,16 +1833,33 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       
       const progressPercent = Math.round(((currentPageIndex + 1) / totalScenePages) * 100);
       
-      dialog.querySelector('.reader-progress-label').textContent = `PÁG ${currentPageIndex + 1} / ${totalScenePages}`;
-      dialog.querySelector('.reader-progress-bar').style.width = `${progressPercent}%`;
+      const sceneNumber = book.blocks.slice(0, currentBlockIndex).reduce((count, current) => count + current.scenes.length, 0) + currentSceneIndex + 1;
+      const sceneTotal = book.blocks.reduce((count, current) => count + current.scenes.length, 0);
+      const progressLabel = dialog.querySelector('.reader-progress-label');
+      if (progressLabel) progressLabel.textContent = `PÁG. ${currentPageIndex + 1} / ${totalScenePages}`;
+      const readerFooter = dialog.querySelector('.reader-legacy-footer');
+      if (readerFooter instanceof HTMLElement) readerFooter.hidden = sceneTotal <= 1 && totalScenePages <= 1;
+      const progressBar = dialog.querySelector('.reader-progress-bar');
+      if (progressBar) progressBar.style.width = `${Math.round((sceneNumber / sceneTotal) * 100)}%`;
       
       const blockLabel = block.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
-      dialog.querySelector('.reader-percentage-label').textContent = `${progressPercent}% DE LA ${blockLabel}`;
+      const percentageLabel = dialog.querySelector('.reader-percentage-label');
+      if (percentageLabel) percentageLabel.textContent = `${progressPercent}% · ${blockLabel}`;
       
       // Botón Anterior
       const prevBtn = dialog.querySelector('.btn-prev-page');
       if (prevBtn) {
         prevBtn.disabled = (currentPageIndex === 0 && currentSceneIndex === 0 && currentBlockIndex === 0);
+      }
+      const prevLabel = dialog.querySelector('.reader-prev-label');
+      if (prevLabel) {
+        prevLabel.textContent = currentPageIndex > 0
+          ? 'ANTERIOR'
+          : currentSceneIndex > 0
+            ? 'ANTERIOR ESCENA'
+            : currentBlockIndex > 0
+              ? (book.bookId === 'cronologia-boke-noir' ? 'EPISODIO ANTERIOR' : 'CAPÍTULO ANTERIOR')
+              : 'ANTERIOR';
       }
       
       // Botón Siguiente
@@ -1693,12 +1867,33 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       if (nextBtn) {
         nextBtn.disabled = (currentPageIndex === totalScenePages - 1 && currentSceneIndex === block.scenes.length - 1 && currentBlockIndex === book.blocks.length - 1);
       }
+      const nextLabel = dialog.querySelector('.reader-next-label');
+      if (nextLabel) {
+        const pageEnded = currentPageIndex === totalScenePages - 1;
+        const sceneEnded = currentSceneIndex === block.scenes.length - 1;
+        const bookEnded = currentBlockIndex === book.blocks.length - 1;
+        nextLabel.textContent = !pageEnded ? 'SIGUIENTE'
+          : !sceneEnded ? 'SIGUIENTE ESCENA'
+            : !bookEnded ? (book.bookId === 'cronologia-boke-noir' ? 'SIGUIENTE EPISODIO' : 'SIGUIENTE CAPÍTULO')
+              : 'FIN DE LECTURA';
+      }
     }
     
     // Recalcular paginación cuando cambian las configuraciones visuales
-    function recalculateAndNavigate() {
-      lastRenderedSceneId = null; // Forzar re-render por si cambian estilos
-      updateReaderScreen();
+    function recalculateAndNavigate(preservedAnchorIndex) {
+      if (Number.isInteger(preservedAnchorIndex)) contentAnchorIndex = preservedAnchorIndex;
+      else captureReadingPosition();
+      const anchorIndex = contentAnchorIndex;
+      applyReaderSettings();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          totalScenePages = calculateColumnPages();
+          currentPageIndex = Math.min(currentPageIndex, totalScenePages - 1);
+          navigateToParagraph(anchorIndex);
+          updateProgressUI();
+        });
+      });
+      saveProgress();
     }
     
     // ==========================================
@@ -1712,6 +1907,8 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
         currentBlockIndex = book.blocks.findIndex(b => b.id === blockId);
         currentSceneIndex = 0;
         currentPageIndex = 0;
+        contentAnchorIndex = 0;
+        readingStarted = true;
         lastRenderedSceneId = null;
         changeScreen('reader');
       });
@@ -1749,8 +1946,28 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     // Ficha de Escena: Leer Escena Ahora
     dialog.querySelector('.btn-read-scene-now')?.addEventListener('click', () => {
       currentPageIndex = 0;
+      contentAnchorIndex = 0;
+      readingStarted = true;
       lastRenderedSceneId = null;
       changeScreen('reader');
+    });
+
+    dialog.querySelector('.btn-continue-reading')?.addEventListener('click', () => {
+      readingStarted = true;
+      changeScreen('reader');
+    });
+
+    const tocToggle = dialog.querySelector('.btn-reader-index');
+    tocToggle?.addEventListener('click', () => {
+      const layout = dialog.querySelector('.reader-layout');
+      if (!(layout instanceof HTMLElement)) return;
+      const isMobile = window.matchMedia('(max-width: 900px)').matches;
+      if (!isMobile) captureReadingPosition();
+      const anchorIndex = contentAnchorIndex;
+      const isOpen = layout.classList.toggle(isMobile ? 'is-toc-open' : 'is-toc-hidden');
+      tocToggle.setAttribute('aria-expanded', String(isMobile ? isOpen : !isOpen));
+      tocToggle.textContent = isMobile ? (isOpen ? 'Cerrar índice' : 'Índice') : (isOpen ? 'Mostrar índice' : 'Ocultar índice');
+      if (!isMobile) recalculateAndNavigate(anchorIndex);
     });
     
     // Botón Volver al Índice
@@ -1823,14 +2040,20 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     
     // Lector: Menú de Fuentes
     const settingsToggle = dialog.querySelector('.btn-settings-toggle');
-    const settingsWrapper = dialog.querySelector('.font-settings-wrapper');
+    const settingsMenu = dialog.querySelector('.font-settings-dropdown');
     settingsToggle?.addEventListener('click', (e) => {
       e.stopPropagation();
-      settingsWrapper?.classList.toggle('open');
+      if (!(settingsToggle instanceof HTMLButtonElement) || !(settingsMenu instanceof HTMLElement)) return;
+      const open = settingsMenu.hidden;
+      settingsMenu.hidden = !open;
+      settingsToggle.setAttribute('aria-expanded', String(open));
     });
-    
-    document.addEventListener('click', () => {
-      settingsWrapper?.classList.remove('open');
+    document.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element) || !dialog.contains(event.target)) return;
+      if (!event.target.closest('.reader-type-tools')) {
+        if (settingsMenu instanceof HTMLElement) settingsMenu.hidden = true;
+        settingsToggle?.setAttribute('aria-expanded', 'false');
+      }
     });
     
     dialog.querySelector('.font-settings-dropdown')?.addEventListener('click', (e) => {
@@ -1883,32 +2106,115 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     });
     
     dialog.querySelector('.btn-font-inc')?.addEventListener('click', () => {
-      if (fontSize < 28) {
+      if (fontSize < 36) {
         fontSize += 2;
         recalculateAndNavigate();
         saveProgress();
       }
     });
+
+    const readingArea = dialog.querySelector('.reader-pager');
+    const readerLayout = dialog.querySelector('.reader-layout');
+    let saveScrollTimer;
+    readingArea?.addEventListener('scroll', () => {
+      if (!(readingArea instanceof HTMLElement)) return;
+      if (readerLayout instanceof HTMLElement && readerLayout.classList.contains('is-illustration-open')) return;
+      const content = dialog.querySelector('.reader-content');
+      readerScrollLeft = readingArea.scrollLeft;
+      if (content instanceof HTMLElement) {
+        const style = getComputedStyle(content);
+        const advance = (parseFloat(style.columnWidth) || readingArea.clientWidth) + (parseFloat(style.columnGap) || 0);
+        currentPageIndex = Math.min(totalScenePages - 1, Math.max(0, Math.round(readingArea.scrollLeft / advance)));
+      }
+      captureReadingPosition();
+      updateProgressUI();
+      clearTimeout(saveScrollTimer);
+      saveScrollTimer = setTimeout(saveProgress, 180);
+    }, { passive: true });
+
+    const illustrationToggle = dialog.querySelector('.btn-illustration-toggle');
+    function updateIllustrationControlLabel() {
+      if (!(illustrationToggle instanceof HTMLButtonElement)) return;
+      const mobile = window.matchMedia('(max-width: 600px)').matches;
+      const artOpen = readerLayout?.classList.contains('is-illustration-open') ?? false;
+      illustrationToggle.textContent = mobile ? (artOpen ? 'Texto' : 'Ver ilustración') : (artOpen ? 'Volver al texto' : 'Ver ilustración');
+      illustrationToggle.setAttribute('aria-label', artOpen ? 'Volver al texto' : 'Ver ilustración');
+    }
+    illustrationToggle?.addEventListener('click', () => {
+      if (!(readingArea instanceof HTMLElement)) return;
+      const mobile = window.matchMedia('(max-width: 900px)').matches;
+      const artIsOpen = readerLayout instanceof HTMLElement && readerLayout.classList.contains('is-illustration-open');
+      captureReadingPosition();
+      const anchorIndex = contentAnchorIndex;
+      const openingArt = !artIsOpen;
+      if (readerLayout instanceof HTMLElement) readerLayout.classList.toggle('is-illustration-open', openingArt);
+      if (openingArt) readingArea.scrollLeft = 0;
+      if (!mobile) recalculateAndNavigate(anchorIndex);
+      else if (!openingArt) requestAnimationFrame(() => { navigateToParagraph(anchorIndex); illustrationToggle.focus(); });
+      updateIllustrationControlLabel();
+    });
+    dialog.querySelector('.btn-prev-story')?.addEventListener('click', () => dialog.querySelector('.btn-prev-page')?.click());
+    dialog.querySelector('.btn-next-story')?.addEventListener('click', () => dialog.querySelector('.btn-next-page')?.click());
     
     // Botones de cierre general
-    dialog.querySelector('.btn-close')?.addEventListener('click', () => {
-      dialog.close();
+    dialog.querySelectorAll('[data-reader-close]').forEach(button => {
+      button.addEventListener('click', () => dialog.close());
     });
     
     // Cerrar con tecla Esc y mantener eventos limpios
     dialog.addEventListener('close', () => {
+      saveProgress();
       document.body.style.overflow = '';
+      if (sourceFocus instanceof HTMLElement && sourceFocus.isConnected) sourceFocus.focus({ preventScroll: true });
+      window.scrollTo({ top: sourceScrollY, behavior: 'instant' });
     });
     
     // Inicializar controles globales al abrir el diálogo
-    window.addEventListener(`open-showreader-${bookId}`, () => {
+    function openReader(trigger) {
       loadSavedProgress();
+      dialog.querySelector('.reader-layout')?.classList.remove('is-illustration-open', 'is-art-hidden');
+      sourceScrollY = window.scrollY;
+      sourceFocus = trigger instanceof HTMLElement
+        ? trigger
+        : document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const selectedItem = trigger instanceof HTMLElement ? trigger.dataset.readerItem : '';
+      if (selectedItem) {
+        const selectedBlock = book.blocks.findIndex(block => block.id === selectedItem || block.scenes.some(scene => scene.id === selectedItem));
+        if (selectedBlock >= 0) {
+          currentBlockIndex = selectedBlock;
+          const sceneIndex = book.blocks[selectedBlock].scenes.findIndex(scene => scene.id === selectedItem);
+          currentSceneIndex = sceneIndex >= 0 ? sceneIndex : 0;
+          currentPageIndex = 0;
+          readerScrollLeft = 0;
+          contentAnchorIndex = 0;
+          readingStarted = true;
+          lastRenderedSceneId = null;
+        }
+      }
       lastRenderedSceneId = null;
       applyReaderSettings();
-      
-      changeScreen('index');
       document.body.style.overflow = 'hidden';
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
+      const initialScreen = trigger instanceof HTMLElement && trigger.dataset.readerStart
+        ? trigger.dataset.readerStart
+        : (book.kind === 'episode' || book.kind === 'collection' ? 'reader' : 'index');
+      if (initialScreen === 'reader') readingStarted = true;
+      const continueButton = dialog.querySelector('.btn-continue-reading');
+      if (continueButton instanceof HTMLButtonElement) continueButton.hidden = !readingStarted;
+      changeScreen(initialScreen === 'reader' ? 'reader' : 'index');
+      updateIllustrationControlLabel();
+      dialog.querySelector('[data-reader-close]')?.focus();
+    }
+
+    window.addEventListener(`open-showreader-${bookId}`, openReader);
+
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element
+        ? event.target.closest(`[data-open-showreader="${bookId}"]`)
+        : null;
+      if (!target) return;
+      event.preventDefault();
+      openReader(target instanceof HTMLElement ? target : undefined);
     });
     
     // Recalcular paginación al redimensionar la ventana (debounce)
@@ -1919,6 +2225,10 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
         const activeScreen = dialog.querySelector('.sr-screen.active');
         if (activeScreen && activeScreen.getAttribute('data-screen') === 'reader') {
           recalculateAndNavigate();
+          const dateEl = dialog.querySelector('.active-reader-date');
+          const activeScene = getActiveScene();
+          if (dateEl && activeScene?.id === 'la-reunion') dateEl.textContent = window.matchMedia('(max-width: 600px)').matches ? 'MÁLAGA · DIC. 1962' : activeScene.location;
+          updateIllustrationControlLabel();
         }
       }, 200);
     });

@@ -1,0 +1,99 @@
+# ============================================================
+# SECUENCIA 7 · PERESTROIKA (años 90)
+# La descomposición del bloque comunista trae organizaciones sin
+# principios ni límites. El poder de Salazar se convierte en debilidad
+# estructural. La OAS ya no puede protegerle. Su salida: actores externos.
+# Sin nombrar a Bahía. El suceso de 1995 sigue clasificado.
+# ============================================================
+title: 'Perestroika'
+eyebrow: 'Secuencia 7 · Años 90'
+era: '1991 – 1999'
+intro: 'Llegan los que no firmaron nada y no piensan firmar. Por primera vez desde 1962, el pacto no vale.'
+expediente: 'perestroika'
+visibilidad: 'publico'
+nivelMinimo: 'visitante'
+tratamiento: 'desvaido'
+slides:
+  - titulo: 'Cae un muro, cae un imperio'
+    anio: '1989 – 1991'
+    texto: >-
+      Berlín en 1989, Moscú en 1991. Un imperio entero se desmonta en dos años y de sus
+      ruinas sale gente con armas, con hambre y con la lección aprendida de que las reglas se
+      escriben después. Parte de ese dinero y de esa gente busca un sitio donde el sol
+      no haga preguntas. La Costa del Sol lleva treinta años siendo ese sitio.
+    imagen: '/images/secuencias/perestroika/01-cae-un-muro.jpg'
+    tratamiento: 'limpio'
+    alt: 'Coche con matrícula extranjera y hombres con chándal descargando en una urbanización'
+    descripcion: >-
+      Fotografía en color de los noventa, urbanización nueva de la Costa del Sol: un BMW negro
+      con matrícula extranjera y dos hombres con chándal y cadenas descargando bolsas de deporte
+      ante un chalet con las etiquetas de obra todavía en las ventanas. Colores lavados de
+      fotografía de carrete de los noventa, sombras largas.
+
+  - titulo: 'Sin principios y sin límites'
+    anio: '1992 – 1995'
+    texto: >-
+      Los recién llegados no negocian con Salazar porque no saben quién es ni les importa.
+      No respetan el pacto porque no lo firmaron y no reconocen la segunda condición porque
+      la violencia es, para ellos, el primer argumento y no el último. Coches que arden,
+      cuerpos en descampados, una policía que aprende a no llegar la primera. La costa vuelve
+      a tener miedo.
+    imagen: '/images/secuencias/perestroika/02-sin-limites.jpg'
+    tratamiento: 'bn'
+    alt: 'Cordón policial de noche en un aparcamiento de un club de la costa'
+    descripcion: >-
+      Fotografía en blanco y negro de sucesos, 1994, noche, aparcamiento de un club de carretera:
+      cinta policial, luces de patrulla, una sábana en el suelo junto a un coche con la puerta
+      abierta, curiosos a distancia. Flash directo, grano fuerte, encuadre de prensa local.
+
+  - titulo: 'La debilidad estructural'
+    anio: '1994 – 1996'
+    texto: >-
+      El poder de Salazar se sostenía en tres cosas: la protección del Estado, la fuerza de
+      choque del pacto y el respeto de los demás. Las tres fallan a la vez. El Estado es otro,
+      los hombres del pacto tienen setenta años y los nuevos no respetan nada. Lo que había sido
+      un imperio invisible resulta ser un anciano sin ejército en una casa con muchas puertas.
+    imagen: '/images/secuencias/perestroika/03-la-debilidad.jpg'
+    tratamiento: 'bn'
+    alt: 'Un hombre muy anciano con bastón, de espaldas, en un jardín con la piscina vacía'
+    descripcion: >-
+      Fotografía en blanco y negro, 1995, jardín de una villa antigua: una piscina vacía con
+      hojas en el fondo, sillas de hierro oxidadas; en primer plano, de espaldas, un hombre muy
+      anciano con bastón y sombrero, mirando la piscina. Es Mario Salazar: nunca se le ve la
+      cara. Luz gris de tarde, sin nadie más.
+
+  - titulo: 'La OAS ya no puede'
+    anio: '1995'
+    texto: >-
+      Los hombres que llegaron de Argelia en 1962 fueron durante treinta años la garantía del
+      pacto. En 1995 los que quedan tienen setenta años, hijos españoles y un negocio que
+      defender. Pueden intimidar a un concejal; no pueden parar a una organización que
+      viene de una guerra. Lo saben ellos y lo sabe Salazar. La fuerza de choque se ha
+      convertido en un club de jubilados.
+    imagen: '/images/secuencias/perestroika/04-la-oas-ya-no-puede.jpg'
+    tratamiento: 'bn'
+    alt: 'Tres ancianos jugando a la petanca en un jardín, con un revólver sobre una mesa de plástico'
+    descripcion: >-
+      Fotografía en blanco y negro, 1995, jardín de un chalet de la costa: tres hombres de
+      setenta años jugando a la petanca, camisas de manga corta, uno con cicatriz; sobre una mesa
+      de plástico blanca, un periódico francés, un pastís y un revólver antiguo como si fuera un
+      pisapapeles. Luz de tarde, tono melancólico.
+
+  - titulo: 'Actores externos'
+    anio: '1996 – 1999'
+    texto: >-
+      Cuando no se puede ganar desde dentro, se pide ayuda fuera. Salazar recurre a quien tiene
+      hombres, armas y ninguna relación con la costa. El precio de esa ayuda no se paga en
+      dinero: se paga en poder, y desde ese momento hay alguien más sentado a la mesa. Alguien
+      que no firmó el pacto, que no vive aquí y del que el archivo todavía no tiene ni el nombre.
+    imagen: '/images/secuencias/perestroika/05-actores-externos.jpg'
+    tratamiento: 'bn'
+    alt: 'Un helicóptero militar aterrizando de noche en la finca de una villa'
+    descripcion: >-
+      Fotografía en blanco y negro, noche, 1997, jardín de una gran villa: un helicóptero sin
+      distintivos aterrizando con las luces apagadas, hierba aplastada por el viento de las
+      palas, dos hombres con chaqueta oscura esperando al borde; ninguna cara. Grano fuerte,
+      larga exposición, foto tomada desde lejos.
+    ref:
+      label: 'Seguir: La Gran Fenicia'
+      href: '#seq-la-gran-fenicia-1'

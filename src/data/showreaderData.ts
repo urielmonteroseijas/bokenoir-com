@@ -5,7 +5,7 @@ export interface Scene {
   location: string;
   summary: string;
   quote: string;
-  illustration: string;
+  illustration?: string;
   content: string[];
 }
 
@@ -13,6 +13,7 @@ export interface ReadingBlock {
   id: string;
   title: string;
   subtitle: string;
+  eyebrow?: string;
   cover: string;
   scenesCountLabel: string;
   scenes: Scene[];
@@ -20,15 +21,65 @@ export interface ReadingBlock {
 
 export interface BookShowReader {
   bookId: string;
+  kind?: 'novel' | 'episode' | 'collection';
   title: string;
   cover: string;
   description: string;
   blocks: ReadingBlock[];
+  /** Contextual route for the exact same reading content. */
+  provenance?: string;
 }
 
 export const showreaderBooks: BookShowReader[] = [
   {
+    bookId: 'el-pacto',
+    kind: 'episode',
+    title: 'El pacto',
+    cover: '/images/archivo/el-pacto-1962.jpg',
+    description: 'Episodio fundacional del canon ficticio de Boke Noir. Málaga, diciembre de 1962.',
+    blocks: [
+      {
+        id: 'episodio-fundacional',
+        title: 'Episodio fundacional',
+        subtitle: 'Málaga, diciembre de 1962 · Episodio fundacional · Canon Boke Noir',
+        cover: '/images/archivo/el-pacto-1962.jpg',
+        scenesCountLabel: '1 episodio · TEXTO',
+        scenes: [
+          {
+            id: 'la-reunion',
+            title: '',
+            eyebrow: 'EPISODIO FUNDACIONAL · CANON BOKE NOIR',
+            location: 'MÁLAGA · DICIEMBRE DE 1962',
+            summary: 'En los bajos del Gobierno Civil, Valcárcel presenta las condiciones de un pacto que pondrá a Salazar al frente de los reunidos.',
+            quote: 'Bienvenidos a España. Bienvenidos a 1963.',
+            illustration: '/images/archivo/el-pacto-1962.jpg',
+            content: [
+              'El humo de los cigarrillos se acumulaba bajo el techo de una habitación sin ventanas en los bajos del Gobierno Civil. La mesa de caoba desentonaba con el resto del cuarto. La habían bajado de un despacho de la planta alta. La tenue luz de la lámpara permitía distinguir los rostros de los hombres reunidos.',
+              'Una docena de hombres conversaban en francés; algunos intercambiaban palabras en árabe. Los más ruidosos reían y fumaban sin mostrar el menor respeto por el edificio en el que se encontraban.',
+              'Unos minutos después, el silencio se adueñó de la habitación. El teniente coronel de infantería Valcárcel cruzó el umbral flanqueado por dos soldados, que se apostaron a cada lado de la entrada. El oficial no saludó. Las medallas, la cicatriz, el guante negro en la mano izquierda y el bastón componían el retrato de una guerra que había terminado sin salir del todo de él. Su bando había vencido, pero en aquel hombre no quedaba rastro de victoria.',
+              'Dejó la carpeta sobre la mesa y la abrió.',
+              '—Estas son las condiciones. Primera: los beneficios de cualquier actividad se reinvertirán íntegramente en la Costa del Sol. Segunda: se renuncia a la violencia en todas sus formas. —Levantó la vista y recorrió los rostros que tenía delante—. Sin excepciones.',
+              'Los argelinos guardaron silencio al fondo; los franceses de la OAS siguieron fumando junto a la pared. El único español de paisano permanecía sentado al otro extremo de la mesa.',
+              'Era el único que no fumaba. Llevaba un traje gris de corte italiano, una corbata de seda oscura y unos gemelos de oro. Escuchaba con la cabeza ligeramente inclinada y las manos cruzadas, estudiando a los demás.',
+              'Valcárcel detuvo la mirada en él. Había visto crecer a Mario Salazar en su casa. Nunca imaginó que acabaría prestando su voz a una reunión como aquella.',
+              '—Cumplan estas condiciones y nadie les molestará —concluyó. Cerró la carpeta de golpe—. Desde hoy, el señor Salazar responderá de ustedes. Y ustedes responderán ante él.',
+              'No esperó respuesta. Recogió la carpeta, hizo una señal a los soldados y caminó hacia la puerta tan deprisa como le permitió la pierna. Un silencio denso acompañó su salida.',
+              'En el pasillo, ya fuera de la vista de los presentes, se apoyó brevemente contra la pared y cerró los ojos.',
+              '—Ofrecer un pacto a esa gente… El Caudillo ha perdido la cabeza.',
+              'Reanudó la marcha apoyándose en el bastón.',
+              'Dentro del salón, nadie habló durante varios segundos. Los argelinos se miraban entre sí. Los franceses observaban a Salazar, esperando que dijera algo.',
+              'Este sonrió.',
+              'Sacó un cigarro del bolsillo interior de la chaqueta y lo encendió con un mechero de plata. Se tomó su tiempo. Dio la primera calada y exhaló el humo lentamente. Después miró a los presentes uno por uno. Algunos habían enderezado la espalda; otros se inclinaban hacia él. Salazar les correspondió con un gesto cordial, como si acabaran de presentarle a los invitados a una cena.',
+              '—Bien, señores —dijo, con una amplia sonrisa—. Si esto sale bien, todos ganaremos dinero. Bienvenidos a España. Bienvenidos a 1963.'
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     bookId: 'las-reglas-de-la-noche',
+    kind: 'novel',
     title: 'Las reglas de la noche',
     cover: '/images/covers/noches-cover.jpg',
     description: 'Elige por donde entrar. Puedes leer un bloque completo o abrir sus escenas como mapa de revisión editorial.',
@@ -1053,6 +1104,7 @@ export const showreaderBooks: BookShowReader[] = [
   },
   {
     bookId: 'la-sota-de-corazones',
+    kind: 'novel',
     title: 'La Sota de Corazones',
     cover: '/images/covers/sota-cover.jpg',
     description: 'Elige por donde entrar. Explora el prólogo y primer capítulo de la segunda novela del detective.',
@@ -1107,6 +1159,7 @@ export const showreaderBooks: BookShowReader[] = [
   },
   {
     bookId: 'la-pequena-fenicia',
+    kind: 'novel',
     title: 'La Pequeña Fenicia',
     cover: '/images/covers/fenicia-cover.jpg',
     description: 'El manuscrito y las pistas de la tercera entrega están custodiados bajo secreto. Accede al borrador confidencial.',
@@ -1137,3 +1190,22 @@ export const showreaderBooks: BookShowReader[] = [
     ]
   }
 ];
+
+// La Pequeña Fenicia aún está en desarrollo. Su única lectura disponible es
+// este episodio canónico, compartido por referencia y sin duplicar el relato.
+const pacto = showreaderBooks.find(book => book.bookId === 'el-pacto');
+const fenicia = showreaderBooks.find(book => book.bookId === 'la-pequena-fenicia');
+if (pacto && fenicia) {
+  pacto.provenance = 'Este episodio también forma parte de La Pequeña Fenicia, novela en desarrollo.';
+  fenicia.description = 'Novela en desarrollo. «El pacto» es la introducción disponible y comparte su texto con la cronología del canon.';
+  fenicia.provenance = pacto.provenance;
+  fenicia.blocks = [{
+    id: 'introduccion',
+    title: 'Introducción · El pacto',
+    subtitle: 'Episodio fundacional compartido con la cronología del canon.',
+    eyebrow: 'MÁLAGA · DICIEMBRE DE 1962',
+    cover: pacto.cover,
+    scenesCountLabel: '1 episodio · LECTURA DISPONIBLE',
+    scenes: pacto.blocks[0].scenes,
+  }];
+}

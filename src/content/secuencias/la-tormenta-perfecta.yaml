@@ -1,0 +1,121 @@
+# ============================================================
+# SECUENCIA · LA TORMENTA PERFECTA (antecedentes, 1959 – 1962)
+# Por qué en diciembre de 1962 hay una reunión en un sótano de Málaga.
+# Tres vectores que convergen: el régimen y sus empresarios afines,
+# el hachís del Magreb, y la OAS como enlace entre ambos.
+# Imágenes en /public/images/secuencias/la-tormenta-perfecta/ (3:2).
+#
+# Reglas: hechos históricos exactos; ficción siempre con un nombre del
+# universo en la misma diapositiva. Mario Salazar NUNCA muestra el rostro.
+# ============================================================
+title: 'La Tormenta Perfecta'
+eyebrow: 'Secuencia · Antecedentes'
+era: '1959 – 1962'
+intro: 'Tres corrientes que no tenían nada que ver entre sí y que en 1962 desembocan en el mismo sótano de Málaga.'
+expediente: 'la-tormenta-perfecta'
+visibilidad: 'publico'
+nivelMinimo: 'visitante'
+tratamiento: 'bn'
+slides:
+  - titulo: 'Argelia se acaba'
+    anio: '1962'
+    texto: >-
+      En marzo de 1962 Francia firma la paz y en julio Argelia es independiente. Casi un millón
+      de pieds-noirs, argelinos de origen europeo, salen del país en unos meses con lo que cabe
+      en una maleta. Muchos no han pisado Francia en su vida. La consigna que corre por los
+      muelles lo resume: la maleta o el ataúd.
+    imagen: '/images/secuencias/la-tormenta-perfecta/01-argelia.jpg'
+    tratamiento: 'limpio'   # foto de familia en color, Kodachrome
+    alt: 'Familias con maletas en un muelle de Orán, verano de 1962'
+    descripcion: >-
+      Fotografía de aficionado en color Kodachrome, verano de 1962, muelle del puerto de Orán.
+      Vista baja desde detrás de un niño sentado sobre un baúl; familias con maletas atadas con
+      cuerdas esperando; al fondo, un transatlántico y grúas. Colores saturados y cálidos, ligero
+      viñeteado. Sin rostros reconocibles en primer plano.
+
+  - titulo: 'Francia no los quería'
+    anio: '1962 – 1963'
+    texto: >-
+      En Marsella los reciben con pancartas que les piden que se vuelvan al mar. Hay alojamientos
+      de urgencia, colas en las prefecturas y una palabra que se les queda pegada: repatriados,
+      a una patria que no conocen. Una parte no se queda. Baja por la costa buscando un país que
+      se parezca al que han perdido: sol, mar y nadie que les pregunte de dónde vienen.
+    imagen: '/images/secuencias/la-tormenta-perfecta/02-marsella.jpg'
+    alt: 'Estación de Marsella, 1962: repatriados con maletas ante un cartel oficial'
+    descripcion: >-
+      Fotografía de prensa en blanco y negro, Marsella, 1962, vestíbulo o andén de la estación
+      Saint-Charles. Una cola de familias con maletas y abrigos pese al calor, un funcionario
+      con brazalete tras una mesa plegable, un cartel oficial en francés a medio despegar en la
+      pared. Ambiente de cansancio, nadie sonríe. Grano de película, luz de claraboya.
+
+  - titulo: 'La OAS no tiene adónde ir'
+    anio: '1962 – 1963'
+    texto: >-
+      La Organización del Ejército Secreto había intentado impedir la independencia a tiros y con
+      bombas, incluidas las que iban dirigidas a De Gaulle. Con la guerra perdida, Francia la
+      persigue: juicios, condenas, algún fusilamiento. Parte de sus hombres cruza los Pirineos.
+      La España de Franco no los extradita, y en Alicante y en Málaga hay cafés donde se sigue
+      hablando francés en voz baja.
+    imagen: '/images/secuencias/la-tormenta-perfecta/03-oas.jpg'
+    alt: 'Terraza de un café de Málaga en 1963, hombres con periódicos franceses'
+    descripcion: >-
+      Fotografía en blanco y negro, 1963, terraza de un café en una plaza de Málaga con palmeras.
+      Cuatro hombres de entre treinta y cincuenta años, camisas blancas, uno con gafas de sol y
+      cicatriz en la mejilla, otro con chaqueta militar sin insignias; sobre la mesa, periódicos
+      franceses, un cenicero y copas de anís. Miran a cámara con desconfianza. Estética de foto
+      de vigilancia hecha desde el otro lado de la plaza, ligeramente desenfocada.
+
+  - titulo: 'Spain is different'
+    anio: '1959 – 1962'
+    texto: >-
+      Al mismo tiempo, la dictadura ha descubierto que el sol se vende. El Plan de Estabilización
+      de 1959 abre la economía, en 1962 nace un Ministerio de Información y Turismo con ambición
+      de escaparate, y un grupo de empresarios afines al régimen presiona para convertir un tramo
+      de costa de pescadores en un destino internacional. Necesitan terreno, licencias y gente
+      que haga lo que un hotel no puede hacer. Entre ellos, un empresario malagueño con contactos
+      en el Gobierno Civil al que llaman por el apellido: Salazar.
+    imagen: '/images/secuencias/la-tormenta-perfecta/04-spain-is-different.jpg'
+    alt: 'Empresarios y un funcionario con planos sobre un solar frente al mar, Torremolinos 1962'
+    descripcion: >-
+      Fotografía en blanco y negro, 1962, solar de tierra frente al mar en Torremolinos, con
+      chumberas y una barca varada. Cinco hombres con traje oscuro y un funcionario con gafas
+      sostienen un plano desplegado; un Mercedes negro aparcado detrás. Ligeramente apartado del
+      grupo, un hombre con sombrero fedora de ala ancha y abrigo, de perfil y con el rostro
+      completamente en sombra bajo el ala: es Mario Salazar, nunca se le ve la cara.
+
+  - titulo: 'El otro lado del mar'
+    anio: '1960 – 1962'
+    texto: >-
+      A cuarenta millas, en el Rif, se cultiva un cannabis que hasta entonces se vendía en Tánger
+      y en Marsella. El puerto francés se ha vuelto hostil y demasiado vigilado para quienes lo
+      movían. Málaga está más cerca, tiene una costa larga y despoblada y nadie la mira todavía.
+      Los que buscan un nuevo mercado y los que buscan un nuevo país empiezan a coincidir en los
+      mismos bares.
+    imagen: '/images/secuencias/la-tormenta-perfecta/05-el-otro-lado.jpg'
+    alt: 'Barca de pescadores varada de noche en una playa desierta, con fardos junto al casco'
+    descripcion: >-
+      Fotografía en blanco y negro, noche con luna, playa desierta de la Costa del Sol hacia 1962.
+      Una barca de pescadores varada en la arena, dos hombres de espaldas descargando fardos
+      envueltos en arpillera; al fondo, sobre el mar, la línea oscura de la costa africana y una
+      luz de faro. Flash lejano, grano muy fuerte, encuadre de foto tomada a escondidas.
+
+  - titulo: 'La tormenta perfecta'
+    anio: '1962'
+    texto: >-
+      Un régimen que quiere turistas y empresarios que quieren terreno. Un producto que necesita
+      una puerta nueva a Europa. Y en medio, unos veteranos que saben de armas, de fronteras y de
+      silencio, que hablan francés y árabe y que no tienen país al que volver: la OAS como enlace
+      entre los dos mundos. Cuando tres corrientes así coinciden en el mismo sitio y en el mismo
+      año, lo raro sería que no pasara nada. Pasó en diciembre, en un sótano.
+    imagen: '/images/secuencias/la-tormenta-perfecta/06-la-tormenta.jpg'
+    tratamiento: 'limpio'   # ya viene en b/n de archivo (Nano Banana); sin filtro para no duplicar contraste
+    alt: 'Mapa del mar de Alborán sobre una mesa, con Málaga y el Rif unidos por líneas a lápiz'
+    descripcion: >-
+      Fotografía cenital en blanco y negro de una mesa de despacho de los años sesenta: un mapa
+      náutico del mar de Alborán, con Málaga arriba y la costa del Rif abajo, unidos por líneas
+      trazadas a lápiz y chinchetas; encima, una taza de café, un paquete de Gauloises, unas
+      gafas de sol y un recorte de periódico francés. Luz de lámpara de escritorio, sombras
+      duras. Sin personas.
+    ref:
+      label: 'Ver el episodio fundacional'
+      href: '/#episodios'

@@ -1,0 +1,111 @@
+# ============================================================
+# SECUENCIA 8 · LA GRAN FENICIA (años 2000)
+# El poder de Salazar en su mínimo desde 1962. El misterioso Señor X
+# (nunca Ferdinand: que lo adivine el lector). Un plan tan ambicioso como
+# arriesgado: un imperio de ciudades privadas y zonas de libre comercio.
+# Sin Ray Salazar: se conocerá en la novela.
+# ============================================================
+title: 'La Gran Fenicia'
+eyebrow: 'Secuencia 8 · Años 2000'
+era: '2000 – 2009'
+intro: 'Cuando el poder está en su mínimo, o se acepta la derrota o se apuesta todo. Salazar no acepta derrotas.'
+expediente: 'la-gran-fenicia'
+visibilidad: 'publico'
+nivelMinimo: 'visitante'
+tratamiento: 'limpio'
+slides:
+  - titulo: 'El mínimo'
+    anio: '2000 – 2003'
+    texto: >-
+      Cuarenta años después del sótano, el hombre que nadie ve tiene menos poder que nunca.
+      Los italianos siguen, los del Este mandan, los británicos han hecho su propia costa y la
+      ayuda externa de los noventa cobra cada vez más caro. Salazar conserva la tierra y los
+      despachos. Es mucho. No es suficiente.
+    imagen: '/images/secuencias/la-gran-fenicia/01-el-minimo.jpg'
+    alt: 'Salón de una villa antigua con las sábanas puestas sobre los muebles; una figura lejana en la ventana'
+    descripcion: >-
+      Fotografía en color, 2002, gran salón de una villa antigua con los muebles cubiertos por
+      sábanas blancas, una lámpara de araña apagada, luz gris entrando por los ventanales; al
+      fondo, muy lejos y de espaldas, la figura pequeña de un anciano con bastón ante la ventana.
+      Es Mario Salazar: nunca se le ve la cara. Tonos fríos, encuadre amplio.
+
+  - titulo: 'El Señor X'
+    anio: '2003 – 2006'
+    texto: >-
+      Hay un nombre que empieza a aparecer en las conversaciones y en ningún papel. Nadie sabe
+      de dónde viene su dinero, nadie le ha visto negociar y, sin embargo, cuando dos familias
+      se enfrentan, es a él a quien llaman para que decida. En la costa lo llaman el Señor X.
+      Para Salazar es lo más peligroso que puede existir: alguien que hace lo que él hacía, y
+      mejor.
+    imagen: '/images/secuencias/la-gran-fenicia/02-el-senor-x.jpg'
+    alt: 'Documento con un nombre tachado en negro y una letra X escrita a mano en el margen'
+    descripcion: >-
+      Fotografía en color, cenital, de un informe impreso sobre una mesa: párrafos con líneas
+      tachadas en rotulador negro, un nombre completamente cubierto y, en el margen, una X
+      grande escrita a bolígrafo y rodeada con un círculo; al lado, unas gafas y un café. Luz de
+      lámpara, tonos cálidos, sin personas.
+
+  - titulo: 'La década violenta'
+    anio: '2000 – 2008'
+    texto: >-
+      Sin nadie que medie, las familias se matan por lo que antes se repartían. Es la década
+      en que la costa se descontrola: coches bomba, ajustes de cuentas a mediodía, una policía
+      desbordada. El pacto de 1962 está muerto en la práctica, y quien pueda resucitarlo será
+      el nuevo dueño de la costa.
+    imagen: '/images/secuencias/la-gran-fenicia/03-la-decada-violenta.jpg'
+    alt: 'Fachada de un restaurante de la costa con los cristales rotos y cinta policial, 2005'
+    descripcion: >-
+      Fotografía en color de prensa, 2005, mediodía, fachada de un restaurante de la costa con
+      los cristales reventados, sillas volcadas en la terraza, cinta policial y un forense con
+      guantes; turistas mirando desde la acera de enfrente con helados. Luz dura, colores
+      realistas de agencia.
+
+  - titulo: 'El plan'
+    anio: '2006 – 2008'
+    texto: >-
+      Salazar no va a competir por la costa: va a competir por el mundo. Si el problema es que
+      aquí hay demasiados dueños, la respuesta es fabricar sitios donde el dueño sea uno solo.
+      Ciudades privadas, zonas de libre comercio, puertos con leyes propias en tres continentes.
+      Un imperio sin bandera, como los que fundaron los fenicios en esta misma bahía. Lo llama,
+      con la ironía de quien lleva cuarenta años sin salir en una foto, la Gran Fenicia.
+    imagen: '/images/secuencias/la-gran-fenicia/04-el-plan.jpg'
+    alt: 'Maqueta de una ciudad costera privada iluminada en una sala de juntas a oscuras'
+    descripcion: >-
+      Fotografía en color, sala de juntas a oscuras: una gran maqueta arquitectónica iluminada
+      desde dentro de una ciudad costera con puerto, torres y una muralla; en la pared, un mapa
+      del mundo con cuatro puntos marcados en tres continentes. En el reflejo del cristal de la
+      maqueta, la silueta borrosa de un hombre con sombrero. Tonos azules y dorados.
+
+  - titulo: 'Capital sin dirección'
+    anio: '2007 – 2009'
+    texto: >-
+      Para eso hace falta un dinero que no tenga dirección postal. La fortuna Salazar se
+      desmaterializa: sociedades en Delaware, fondos de cobertura, activos que no existen en
+      ningún papel. La Costa del Sol sigue siendo el sitio donde se gasta; deja de ser el sitio
+      donde se guarda. Al conjunto de la operación alguien le pone, en un informe que solo
+      aparece una vez, el mismo nombre en clave: la Gran Fenicia.
+    imagen: '/images/secuencias/la-gran-fenicia/05-capital-sin-direccion.jpg'
+    alt: 'Oficina acristalada en Nueva York de noche, pantallas con gráficos y un hombre de espaldas'
+    descripcion: >-
+      Fotografía en color, 2008, oficina acristalada en un rascacielos de Nueva York de noche:
+      pantallas con gráficos financieros, la ciudad iluminada detrás; un hombre joven de espaldas
+      con camisa blanca mirando la ciudad, sin rostro visible. Tonos fríos y azules, reflejos en
+      el cristal.
+
+  - titulo: 'El pacto de 2009'
+    anio: '2009'
+    texto: >-
+      Y entonces, sin que nadie sepa cómo, las familias dejan de matarse. Hacia 2009 hay un
+      acuerdo nuevo que restaura la segunda condición de 1962: nada de violencia. Quién lo
+      medió es la pregunta que abre Las reglas de la noche. En la costa todo el mundo da por
+      hecho que fue el Señor X. Nadie lo ha visto. Nadie sabe qué pidió a cambio.
+    imagen: '/images/secuencias/la-gran-fenicia/06-el-pacto-de-2009.jpg'
+    alt: 'Silla vacía en la cabecera de una mesa de reuniones con vistas al mar'
+    descripcion: >-
+      Fotografía en color, 2009, sala de reuniones moderna con vistas al Mediterráneo: una mesa
+      larga con una docena de sillas ocupadas por hombres vistos desde atrás y, en la cabecera,
+      una silla vacía frente a un vaso de agua sin tocar. Luz de mañana, encuadre desde el fondo
+      de la sala, sin rostros.
+    ref:
+      label: 'Empieza aquí: Las reglas de la noche'
+      href: '/filtraciones/las-reglas-de-la-noche'

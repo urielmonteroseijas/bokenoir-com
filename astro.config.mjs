@@ -28,6 +28,8 @@ export default defineConfig({
     '/novelas/la-sota-de-corazones/comic': '/filtraciones/la-sota-de-corazones/comic',
     '/novelas/la-pequena-fenicia': '/filtraciones/la-pequena-fenicia',
     '/novelas/la-pequena-fenicia/comic': '/filtraciones/la-pequena-fenicia/comic',
+    // Expedientes = galerías (2026-09): un slug por capítulo gráfico.
+    '/expedientes/el-pacto-1962': '/expedientes/el-pacto',
   },
   build: {
     format: 'directory',

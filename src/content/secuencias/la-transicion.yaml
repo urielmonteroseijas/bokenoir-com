@@ -1,0 +1,97 @@
+# ============================================================
+# SECUENCIA 5 · LA TRANSICIÓN (1975 – 1982)
+# Tres transiciones en paralelo: la política y social; la de una parte
+# del Estado que se niega a diluirse (sin nombrar nada: germen de algo
+# que todavía no tiene nombre); y la alianza definitiva Salazar–italianos.
+# ============================================================
+title: 'La Transición'
+eyebrow: 'Secuencia 5 · 1975 – 1982'
+era: '1975 – 1982'
+intro: 'Todo el mundo recuerda una Transición. En la Costa del Sol hubo tres a la vez.'
+expediente: 'la-transicion'
+visibilidad: 'publico'
+nivelMinimo: 'visitante'
+tratamiento: 'desvaido'
+slides:
+  - titulo: 'Noviembre de 1975'
+    anio: '1975'
+    texto: >-
+      Muere el dictador y el país entero contiene la respiración. Nadie sabe si lo que viene
+      es una apertura, un golpe o una guerra. En la costa, donde todo dependía de un Gobierno
+      Civil y de un teniente coronel con guante negro, la pregunta es más concreta: ¿quién
+      garantiza ahora el pacto?
+    imagen: '/images/secuencias/la-transicion/01-noviembre.jpg'
+    tratamiento: 'bn'
+    alt: 'Bar de Málaga con un televisor encendido y clientes en silencio, noviembre de 1975'
+    descripcion: >-
+      Fotografía en blanco y negro, noviembre de 1975, interior de un bar de Málaga: un televisor
+      en alto con la imagen granulada de un presentador serio; una docena de hombres de espaldas
+      y de perfil, inmóviles, con vasos en la mano; el camarero con el trapo al hombro mirando la
+      pantalla. Nadie habla. Luz de fluorescente, humo.
+
+  - titulo: 'La transición que se ve'
+    anio: '1976 – 1978'
+    texto: >-
+      Elecciones, partidos, una Constitución. Las portadas hablan de libertad y las plazas se
+      llenan. También en la costa: ayuntamientos nuevos, concejales nuevos, licencias que ahora
+      hay que votar. Para quien vivía de un despacho amigo, la democracia es un problema de
+      logística: hay muchos más despachos que visitar.
+    imagen: '/images/secuencias/la-transicion/02-la-que-se-ve.jpg'
+    tratamiento: 'limpio'
+    alt: 'Mitin electoral en una plaza de Málaga, 1977, banderas y carteles'
+    descripcion: >-
+      Fotografía en color desvaído, 1977, plaza de Málaga llena de gente en un mitin: carteles
+      de campaña, banderas, un escenario con megáfonos, jóvenes subidos a una farola. Colores
+      de película de los setenta, verdes y naranjas apagados, grano medio.
+
+  - titulo: 'La transición que no se ve'
+    anio: '1976 – 1981'
+    texto: >-
+      Hay una parte del Estado que no se presenta a las elecciones y no piensa disolverse:
+      uniformes, expedientes, contactos que sobreviven a cualquier ministro. Esa parte también
+      necesita dinero, y sabe dónde está. Lo que se teje esos años entre esos despachos y la
+      costa no tiene nombre todavía. Lo tendrá.
+    imagen: '/images/secuencias/la-transicion/03-la-que-no-se-ve.jpg'
+    tratamiento: 'bn'
+    alt: 'Pasillo de un edificio oficial vacío; una puerta entreabierta con luz dentro'
+    descripcion: >-
+      Fotografía en blanco y negro, pasillo largo de un edificio oficial de Madrid a última hora:
+      suelo de terrazo, puertas cerradas con placas, un ordenanza al fondo; una sola puerta
+      entreabierta deja salir una franja de luz y humo. Encuadre bajo y simétrico, muy oscuro,
+      atmósfera de thriller político.
+
+  - titulo: 'La tercera transición'
+    anio: '1978 – 1980'
+    texto: >-
+      Sin el Estado de antes, Salazar necesita otra garantía. La encuentra en quien menos
+      esperaba: los italianos. La alianza que había sido una tregua se convierte en sociedad.
+      Ellos aportan estructura y rutas; él, la costa entera y una red de despachos que ahora
+      son de todos los partidos. El salto es cuantitativo y cualitativo: ya no es un enlace,
+      es un socio.
+    imagen: '/images/secuencias/la-transicion/04-la-tercera.jpg'
+    tratamiento: 'bn'
+    alt: 'Comida en una terraza de Marbella; en la cabecera, un hombre de espaldas con sombrero'
+    descripcion: >-
+      Fotografía en blanco y negro, 1979, larga mesa en una terraza con vistas al mar: una docena
+      de hombres comiendo y brindando, varios con acento visible en gestos, un niño al fondo.
+      En la cabecera, de espaldas a cámara, un hombre mayor con sombrero panamá y chaqueta
+      clara. Es Mario Salazar: nunca se le ve la cara. Luz de mediodía, encuadre desde lejos.
+
+  - titulo: 'Febrero de 1981'
+    anio: '1981 – 1982'
+    texto: >-
+      Una tarde de febrero, unos guardias entran en el Congreso pistola en mano y el país vuelve
+      a contener la respiración. Fracasa, y con el fracaso se cierra la puerta de vuelta.
+      Pero en la costa nadie se sorprende: llevaban años sabiendo que había una parte del
+      Estado dispuesta a todo. Ahora, además, saben que esa parte perdió. Y que sigue ahí.
+    imagen: '/images/secuencias/la-transicion/05-febrero.jpg'
+    tratamiento: 'bn'
+    alt: 'Salón con un televisor mostrando el hemiciclo; un teléfono descolgado en primer plano'
+    descripcion: >-
+      Fotografía en blanco y negro, noche del 23 de febrero de 1981, salón burgués: un televisor
+      con una imagen granulada del hemiciclo vacío y un guardia civil de espaldas; en primer
+      plano, un teléfono de baquelita descolgado sobre una mesa y un cenicero lleno. Luz solo de
+      la pantalla. Sin personas.
+    ref:
+      label: 'Seguir: Jet Set'
+      href: '#seq-jet-set-1'

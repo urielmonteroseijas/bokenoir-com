@@ -5,7 +5,7 @@ import { glob } from 'astro/loaders';
  * Convención: directorios y nombres de colección en inglés;
  * URLs públicas en español (las define src/pages/).
  *
- *   characters  → /fichas        (dossiers de seguimiento, registro CNI)
+ *   characters  → /fichas        (perfiles públicos y fichas narrativas)
  *   novels      → /filtraciones  (las novelas como documentos filtrados)
  *   expedientes → /expedientes   (archivo interno: diario del Detective + dossiers)
  *   orbitales   → /<slug>        (canales públicos de personaje: Contramarea, Abigaíl)
@@ -46,6 +46,41 @@ const characters = defineCollection({
     canal: z.string().optional(),
     /** Texto del CTA al canal (e.g. "Entra en Contramarea") */
     canalLabel: z.string().optional(),
+    /** Perfil público editorial; opcional para dejar que cada personaje madure a su ritmo. */
+    profile: z.object({
+      theme: z.enum(['paper', 'night', 'sunlit', 'archive']).default('paper'),
+      portrait: z.string().optional(),
+      role: z.string(),
+      introduction: z.string(),
+      links: z.array(z.object({
+        label: z.string(),
+        href: z.string().startsWith('/'),
+        kind: z.enum(['primary', 'secondary']).optional(),
+      })),
+      pinnedNote: z.object({
+        label: z.string(),
+        title: z.string(),
+        remate: z.string().optional(),
+        text: z.string(),
+        image: z.string().optional(),
+        imageAlt: z.string().optional(),
+        href: z.string().startsWith('/').optional(),
+        actionLabel: z.string().optional(),
+      }),
+      storyEntry: z.object({
+        label: z.string(),
+        title: z.string(),
+        introduction: z.string(),
+        excerpt: z.string(),
+      }).optional(),
+      connections: z.array(z.object({
+        label: z.string(),
+        title: z.string(),
+        description: z.string(),
+        href: z.string().startsWith('/'),
+        linkLabel: z.string(),
+      })),
+    }).optional(),
   }),
 });
 
@@ -143,6 +178,46 @@ const expedientes = defineCollection({
      * el panel para cómplices y cronistas (entregado desde servidor).
      */
     nivelMinimo: z.enum(['visitante', 'iniciado', 'complice', 'cronista']).default('visitante'),
+    /** Secuencia gráfica asociada (slug de la colección `secuencias`) */
+    secuencia: z.string().optional(),
+  }),
+});
+
+/**
+ * SECUENCIAS — historias en imágenes: cinco a ocho diapositivas de imagen (o
+ * vídeo) más cuatro líneas. Formato "slide-secuencia": se abren en un visor
+ * emergente desde el álbum, los expedientes y, más adelante, el Reader.
+ * Cada diapositiva lleva la descripción de la imagen para generarla.
+ */
+const secuencias = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/secuencias' }),
+  schema: z.object({
+    title: z.string(),
+    eyebrow: z.string(),
+    era: z.string(),
+    intro: z.string(),
+    /** Expediente que la sostiene */
+    expediente: z.string().optional(),
+    visibilidad: z.enum(['publico', 'clasificado', 'oculto']).default('publico'),
+    nivelMinimo: z.enum(['visitante', 'iniciado', 'complice', 'cronista']).default('visitante'),
+    /** Tratamiento de época aplicado por CSS al visor: bn | sepia | desvaido | limpio */
+    tratamiento: z.enum(['bn', 'sepia', 'desvaido', 'limpio']).default('bn'),
+    slides: z.array(
+      z.object({
+        titulo: z.string(),
+        anio: z.string(),
+        texto: z.string(),
+        /** Ruta en /public. Si el archivo no existe, el visor muestra la descripción como pendiente. */
+        imagen: z.string().optional(),
+        video: z.string().optional(),
+        alt: z.string().optional(),
+        /** Descripción de la imagen para generarla (Magnific / Mystic). */
+        descripcion: z.string(),
+        /** Tratamiento propio de esta diapositiva (si no, el de la secuencia). */
+        tratamiento: z.enum(['bn', 'sepia', 'desvaido', 'limpio']).optional(),
+        ref: z.object({ label: z.string(), href: z.string() }).optional(),
+      }),
+    ),
   }),
 });
 
@@ -214,4 +289,4 @@ const noticias = defineCollection({
   }),
 });
 
-export const collections = { characters, novels, expedientes, orbitales, noticias };
+export const collections = { characters, novels, expedientes, orbitales, noticias, secuencias };

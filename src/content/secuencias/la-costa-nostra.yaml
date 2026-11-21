@@ -1,0 +1,93 @@
+# ============================================================
+# SECUENCIA 4 · LA COSTA NOSTRA (principios de los 70)
+# Los italianos llegan a la Costa del Sol y la bautizan. Para Salazar
+# es un riesgo y una oportunidad con la que tiene que lidiar.
+# ============================================================
+title: 'La Costa Nostra'
+eyebrow: 'Secuencia 4 · Años 70'
+era: '1970 – 1975'
+intro: 'Llegan los que ya saben cómo funciona esto, y le ponen nombre a la costa.'
+expediente: 'la-costa-nostra'
+visibilidad: 'publico'
+nivelMinimo: 'visitante'
+tratamiento: 'desvaido'
+slides:
+  - titulo: 'Los italianos'
+    anio: '1970 – 1972'
+    texto: >-
+      Llegan en coches demasiado buenos y con acento del sur. Compran restaurantes, un hotel a
+      medio hacer y una discoteca en el puerto. No preguntan quién manda porque ya lo saben, y
+      no piden permiso porque en su casa nunca lo han pedido. Traen tres cosas que aquí todavía
+      no existen: método, paciencia y una organización que no depende de ningún pacto.
+    imagen: '/images/secuencias/la-costa-nostra/01-los-italianos.jpg'
+    alt: 'Tres hombres bajando de un Alfa Romeo frente a un restaurante de Marbella, 1971'
+    descripcion: >-
+      Fotografía en color desvaído, 1971, Marbella: tres hombres de traje claro y camisa abierta
+      bajando de un Alfa Romeo Giulia frente a un restaurante con toldo; uno enciende un puro,
+      otro lleva una cartera de piel. Un camarero espera en la puerta con servilleta al brazo.
+      Colores lavados, grano fino, encuadre de teleobjetivo desde la acera de enfrente.
+
+  - titulo: 'Un nombre que lo dice todo'
+    anio: '1972'
+    texto: >-
+      La confianza es tal que la bautizan. En sus mesas, entre risas, la Costa del Sol pasa a
+      llamarse la Costa Nostra. La broma llega a los oídos que tiene que llegar. Salazar no se
+      ríe: entiende que quien pone nombre a un sitio está diciendo que le pertenece.
+    imagen: '/images/secuencias/la-costa-nostra/02-el-nombre.jpg'
+    tratamiento: 'bn'
+    alt: 'Servilleta de restaurante con "Costa Nostra" escrito a bolígrafo junto a un cenicero'
+    descripcion: >-
+      Primer plano en blanco y negro sobre un mantel de cuadros: una servilleta de papel con las
+      palabras "COSTA NOSTRA" escritas a bolígrafo y subrayadas, un cenicero con puros, copas de
+      grappa y una mano con anillo de sello apoyada en el borde. Luz de vela, fondo desenfocado
+      con comensales riendo.
+
+  - titulo: 'Riesgo'
+    anio: '1972 – 1973'
+    texto: >-
+      Por primera vez desde 1962 hay en la costa alguien que puede sustituir a Salazar. Los
+      italianos tienen dinero propio, hombres propios y ninguna deuda con el Gobierno Civil.
+      Si deciden que el enlace sobra, el pacto se queda sin nadie que lo sostenga. Salazar
+      lo sabe. Los hombres del pacto, más viejos cada año, también.
+    imagen: '/images/secuencias/la-costa-nostra/03-riesgo.jpg'
+    tratamiento: 'bn'
+    alt: 'Un coche quemado en un descampado de la costa al amanecer'
+    descripcion: >-
+      Fotografía en blanco y negro, amanecer, descampado junto a la carretera de la costa: un
+      coche de gama alta completamente quemado, todavía humeante; un guardia civil tomando
+      notas y un fotógrafo de prensa agachado. Al fondo, el mar y un hotel en construcción.
+      Grano de reportaje de sucesos, luz baja y fría.
+
+  - titulo: 'Oportunidad'
+    anio: '1973 – 1974'
+    texto: >-
+      Y sin embargo, lo que traen los italianos es también lo que a Salazar le falta: rutas,
+      capital que no viene del turismo y una forma de organizarse que sobrevive a sus jefes.
+      Salazar hace lo que lleva diez años haciendo: no pelea, negocia. Les ofrece lo único que
+      ellos no pueden comprar, la tolerancia del Estado. A cambio, entra en sus negocios.
+    imagen: '/images/secuencias/la-costa-nostra/04-oportunidad.jpg'
+    tratamiento: 'bn'
+    alt: 'Mesa de restaurante vacía con dos copas y un contrato; una silueta con sombrero se aleja'
+    descripcion: >-
+      Fotografía en blanco y negro, interior de un restaurante cerrado, 1973: una mesa con dos
+      copas de coñac a medio beber, una carpeta abierta con papeles y una pluma; al fondo, en
+      la puerta a contraluz, la silueta de un hombre con sombrero fedora y abrigo que sale.
+      Es Mario Salazar: solo se ve su silueta, nunca su cara.
+
+  - titulo: 'Dos casas, una costa'
+    anio: '1975'
+    texto: >-
+      A la muerte del dictador hay en la Costa del Sol dos poderes que se necesitan y se
+      vigilan: el de siempre, discreto y protegido, y el recién llegado, ruidoso y eficaz.
+      El equilibrio dura mientras dura el Estado que lo garantiza. Y ese Estado está a punto
+      de cambiar.
+    imagen: '/images/secuencias/la-costa-nostra/05-dos-casas.jpg'
+    alt: 'Dos villas enfrentadas en una colina de Marbella, separadas por un camino'
+    descripcion: >-
+      Fotografía en color desvaído, 1975, colina de Marbella al atardecer: dos villas grandes
+      enfrentadas a ambos lados de un camino de tierra, una de estilo andaluz con cipreses y
+      otra moderna con piscina; un Mercedes en una entrada y un Alfa Romeo en la otra. Sin
+      personas. Colores lavados, cielo naranja.
+    ref:
+      label: 'Seguir: La Transición'
+      href: '#seq-la-transicion-1'

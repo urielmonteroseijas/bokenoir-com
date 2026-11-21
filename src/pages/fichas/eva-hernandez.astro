@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import CharacterProfileHero from '../../components/CharacterProfileHero.astro';
+import CharacterPinnedNote from '../../components/CharacterPinnedNote.astro';
+import CharacterStoryEntry from '../../components/CharacterStoryEntry.astro';
+import CharacterConnections from '../../components/CharacterConnections.astro';
+
+const characters = await getCollection('characters');
+const eva = characters.find(character => character.id === 'eva-hernandez');
+if (!eva?.data.profile) throw new Error('Falta el contenido del perfil público de Eva Hernández.');
+
+const profile = eva.data.profile;
+const sota = (await getCollection('novels')).find(novel => novel.id === 'la-sota-de-corazones');
+if (!sota || !profile.storyEntry) throw new Error('Faltan los datos editoriales de La Sota de Corazones para el perfil de Eva.');
+---
+
+<Layout
+  title="Eva Hernández — Periodista independiente · Boke Noir"
+  description={profile.introduction}
+  ogImage={eva.data.portrait ?? undefined}
+>
+  <main class="eva-profile">
+    <CharacterProfileHero
+      name={eva.data.name}
+      role={profile.role}
+      introduction={profile.introduction}
+      portrait={profile.portrait ?? eva.data.portrait ?? '/images/characters/eva-presenter.png'}
+      portraitAlt="Eva Hernández, periodista independiente, mirando hacia el archivo"
+      portraitPosition={eva.data.portraitPosition}
+      theme={profile.theme}
+      links={profile.links}
+    />
+
+    <div class="profile-content">
+      <CharacterPinnedNote
+        label={profile.pinnedNote.label}
+        title={profile.pinnedNote.title}
+        remate={profile.pinnedNote.remate ?? ''}
+        text={profile.pinnedNote.text}
+        name={eva.data.name}
+        image={profile.pinnedNote.image ?? eva.data.portrait ?? '/images/characters/eva-presenter.png'}
+        imageAlt={profile.pinnedNote.imageAlt ?? `Retrato de ${eva.data.name}`}
+        href={profile.pinnedNote.href ?? profile.links[0].href}
+        actionLabel={profile.pinnedNote.actionLabel ?? profile.links[0].label}
+      />
+
+      <CharacterStoryEntry
+        label={profile.storyEntry.label}
+        title={profile.storyEntry.title}
+        introduction={profile.storyEntry.introduction}
+        excerpt={profile.storyEntry.excerpt}
+        characterName={eva.data.name}
+        novelTitle={sota.data.title}
+        cover={sota.data.cover}
+        href={`/filtraciones/${sota.id}`}
+        actionLabel={`Descubrir ${sota.data.title}`}
+      />
+
+      <CharacterConnections connections={profile.connections} />
+
+      <footer class="profile-endnote">
+        <span>Eva Hernández <i>·</i> Boke Noir</span>
+        <a href="/filtraciones/la-mirada-de-eva">Ir a La mirada de Eva <b aria-hidden="true">→</b></a>
+      </footer>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .eva-profile { padding-top: var(--nav-height); background: #080a0c; }
+  .profile-content { background: radial-gradient(ellipse at 50% 0%, rgba(87,54,33,.14), transparent 42%), #080a0c; }
+  .profile-endnote { max-width: 78rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 auto; padding: 1.4rem 2rem 2rem; border-top: 1px solid rgba(217,162,78,.25); color: var(--text-faint); font-family: var(--font-mono); font-size: .6rem; letter-spacing: .13em; text-transform: uppercase; }
+  .profile-endnote i { color: #aa1a39; font-style: normal; padding-inline: .4rem; }
+  .profile-endnote a { color: #e7bc78; text-decoration: none; }
+  .profile-endnote a:hover { color: #fff0d6; text-decoration: underline; text-underline-offset: .3rem; }
+  .profile-endnote b { margin-left: .4rem; }
+  @media (max-width: 600px) { .profile-endnote { align-items: flex-start; flex-direction: column; padding-inline: 1rem; } }
+</style>

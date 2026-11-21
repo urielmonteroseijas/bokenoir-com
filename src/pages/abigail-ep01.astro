@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ComicPanel from '../components/ComicPanel.astro';
+import EvaBroadcast from '../components/EvaBroadcast.astro';
 
 const base = '/images/series/abigail/ep01';
 
@@ -70,7 +71,17 @@ const escenas = [
       <p class="ep-logline">Un depredador elige a la presa equivocada en una discoteca de Marbella.</p>
     </header>
 
-    <div class="ep-strip">
+    <!-- Prólogo Informativo: La emisión de Eva que detona el caso -->
+    <section class="ep-prologue">
+      <EvaBroadcast 
+        slug="intoxicaciones-burundanga-puerto-banus" 
+        layout="prologue"
+        ctaLabel="Bajar al reservado con Abigaíl"
+        ctaHref="#tira-grafica"
+      />
+    </section>
+
+    <div id="tira-grafica" class="ep-strip">
       {escenas.map(e => (
         <section class="ep-scene">
           <span class="ep-num" aria-hidden="true">{String(e.n).padStart(2, '0')}</span>
