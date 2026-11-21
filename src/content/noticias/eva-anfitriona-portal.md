@@ -1,14 +1,16 @@
 ---
-title: 'El archivo tiene anfitriona'
+title: 'La Mirada de Eva estrena espacio propio'
 tipo: 'novedad'
 fecha: 2026-09-10
-lead: 'Boke Noir estrena portada. A partir de ahora, quien entre en el archivo se encuentra conmigo: te explico qué es esto, por dónde se empieza y qué se ha filtrado. Y sí, también te digo que es ficción.'
+lead: 'El archivo principal sigue siendo territorio nocturno, pero ahora tengo mi propia redacción en Boke Noir: emisiones, reseñas de las novelas y las crónicas que la Costa del Sol preferiría no confirmar.'
 fuente:
-  label: 'La nueva portada de Boke Noir'
-  href: '/'
+  label: 'Portada de La Mirada de Eva'
+  href: '/la-mirada-de-eva'
 relacionado:
-  - label: 'Cómo se lee este archivo'
-    href: '/#como-se-lee'
+  - label: 'Explorar las historias del archivo'
+    href: '/historias'
+  - label: 'Perfil de Eva Hernández'
+    href: '/personajes/eva-hernandez'
 ---
 
-Cambio de estructura en bokenoir.com: la portada alterna pantallas oscuras y hojas claras, y Eva Hernández presenta el universo desde la segunda pantalla. El programa "La mirada de Eva" se organiza en secciones: Boke Noir, Reseñas, Noticias y, más adelante, Entrevistas.
+La Mirada de Eva funciona como espacio independiente dentro de `bokenoir.com`: reúne sus emisiones sobre el universo, las reseñas de cada novela y el boletín de crónicas y novedades sin interrumpir la lectura principal del portal.

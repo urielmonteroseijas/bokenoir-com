@@ -1,20 +1,12 @@
 ---
-/**
- * PLANTILLA · Reseña: "La mirada de Eva presenta <novela>".
- * 1 cabecera con portada · 2 vídeo (Eva en el sofá con el libro) ·
- * 3 datos del libro · 4 acciones: extracto en el Reader antes que la compra.
- *
- * Datos: colección `novels` (presentacion, ficha, tiendas, amazonUrl).
- * Sin `presentacion` la página existe en estado "en preparación".
- */
 import type { GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import Layout from '../../../../layouts/Layout.astro';
-import ProgramaHeader from '../../../../components/ProgramaHeader.astro';
-import ShowReader from '../../../../components/ShowReader.astro';
-import { showreaderBooks } from '../../../../data/showreaderData';
-import { programa } from '../../../../data/laMiradaDeEva';
-import '../../../../styles/programa.css';
+import Layout from '../../../layouts/Layout.astro';
+import ProgramaHeader from '../../../components/ProgramaHeader.astro';
+import ShowReader from '../../../components/ShowReader.astro';
+import { showreaderBooks } from '../../../data/showreaderData';
+import { programa } from '../../../data/laMiradaDeEva';
+import '../../../styles/programa.css';
 
 export const getStaticPaths = (async () => {
   const novels = await getCollection('novels');
@@ -39,7 +31,7 @@ const protagonists = data.protagonists
 const otherNovels = allNovels.filter(n => n.id !== novel.id);
 
 const readerAvailable = showreaderBooks.some(b => b.bookId === novel.id);
-const statusLabel = data.status === 'publicada' ? 'Publicada' : 'Próximamente';
+const statusLabel = data.status === 'publicada' ? 'Publicada' : 'En desarrollo';
 const code = pres?.code ?? `RS-${String(data.order).padStart(2, '0')}`;
 const poster = pres?.poster ?? data.cover;
 
@@ -48,7 +40,7 @@ const tiendas = [
   ...data.tiendas,
 ];
 
-const description = `Eva Hernández presenta ${data.title}: el libro, los datos y un extracto para leer antes de comprar.`;
+const description = `Eva Hernández presenta ${data.title}: el libro, los datos y una muestra para leer antes de comprar.`;
 ---
 
 <Layout title={`${data.title} — Reseña · ${programa.title}`} description={description} ogImage={data.cover}>
@@ -56,7 +48,6 @@ const description = `Eva Hernández presenta ${data.title}: el libro, los datos 
     <div class="prog-inner">
       <ProgramaHeader active="resenas" crumb={data.title} />
 
-      <!-- 1 · CABECERA: título + portada -->
       <header class="rs-head">
         <div>
           <p class="eyebrow">{code} · Eva presenta</p>
@@ -64,40 +55,30 @@ const description = `Eva Hernández presenta ${data.title}: el libro, los datos 
           {data.subtitle && <p class="rs-subtitle">{data.subtitle}</p>}
           <p class="rs-tagline">{data.tagline}</p>
           <p class="rs-meta">
-            <span>Filtración {data.order}</span><span class="sep">·</span>
+            <span>Novela {data.order}</span><span class="sep">·</span>
             <span>{data.year}</span><span class="sep">·</span>
             <span class={`rs-status is-${data.status}`}>{statusLabel}</span>
           </p>
         </div>
-        <a class="rs-cover" href={`/filtraciones/${novel.id}`} aria-label={`Examinar la filtración ${data.title}`}>
+        <a class="rs-cover" href={`/novelas/${novel.id}`} aria-label={`Ir a la ficha de ${data.title}`}>
           <img src={data.cover} alt={`Portada de ${data.title}`} width="400" height="600" />
         </a>
       </header>
 
-      <!-- 2 · VÍDEO -->
-      <section class="prog-tv" data-surface="noche" data-voice="eva" aria-label="Presentación en vídeo">
-        {pres ? (
+      {pres && (
+        <section class="prog-tv" data-surface="noche" data-voice="eva" aria-label="Presentación en vídeo">
           <video controls preload="metadata" playsinline poster={poster}>
             <source src={pres.video} type="video/mp4" />
           </video>
-        ) : (
-          <div class="prog-tv-pending" style={`background-image: url('${poster}')`}>
-            <div>
-              <p class="pending-code">{code}</p>
-              <p class="pending-title">Reseña en preparación</p>
-              <p class="pending-text">Eva todavía no se ha sentado con este libro. Cuando lo haga, el vídeo aparecerá aquí.</p>
-            </div>
+          <div class="prog-tv-caption">
+            <p class="tv-code">{code} · Reseñas</p>
+            <p class="tv-line">Eva Hernández, en el sofá, con el libro en la mano.</p>
+            {pres.duracion && <p class="tv-line">{pres.duracion}</p>}
           </div>
-        )}
-        <div class="prog-tv-caption">
-          <p class="tv-code">{code} · Reseñas</p>
-          <p class="tv-line">Eva Hernández, en el sofá, con el libro en la mano.</p>
-          {pres?.duracion && <p class="tv-line">{pres.duracion}</p>}
-        </div>
-        {pres?.resumen && <blockquote class="rs-resumen"><p>{pres.resumen}</p></blockquote>}
-      </section>
+          {pres.resumen && <blockquote class="rs-resumen"><p>{pres.resumen}</p></blockquote>}
+        </section>
+      )}
 
-      <!-- 3 · DATOS DEL LIBRO -->
       <section aria-labelledby="datos-heading">
         <div class="prog-heading">
           <div>
@@ -110,16 +91,16 @@ const description = `Eva Hernández presenta ${data.title}: el libro, los datos 
           <div><dt>Título</dt><dd>{data.title}</dd></div>
           {data.subtitle && <div><dt>Subtítulo</dt><dd>{data.subtitle}</dd></div>}
           <div><dt>Autor</dt><dd>Uriel Montero Seijas</dd></div>
-          <div><dt>Universo</dt><dd>Boke Noir · Filtración {data.order} de {allNovels.length}</dd></div>
+          <div><dt>Universo</dt><dd>Boke Noir · Novela {data.order} de {allNovels.length}</dd></div>
           <div><dt>Año</dt><dd>{data.year}</dd></div>
           <div><dt>Estado</dt><dd>{statusLabel}</dd></div>
           {protagonists.length > 0 && (
             <div class="rs-datos-wide">
-              <dt>Implicados</dt>
+              <dt>Personajes</dt>
               <dd>
                 {protagonists.map((p, i) => (
                   <>
-                    <a href={`/fichas/${p.id}`}>{p.data.name}</a>{i < protagonists.length - 1 ? ', ' : ''}
+                    <a href={`/personajes/${p.id}`}>{p.data.name}</a>{i < protagonists.length - 1 ? ', ' : ''}
                   </>
                 ))}
               </dd>
@@ -131,48 +112,46 @@ const description = `Eva Hernández presenta ${data.title}: el libro, los datos 
           {ficha && ficha.formatos.length > 0 && <div><dt>Formatos</dt><dd>{ficha.formatos.join(' · ')}</dd></div>}
           {ficha?.fechaPublicacion && <div><dt>Publicación</dt><dd>{ficha.fechaPublicacion}</dd></div>}
           {ficha?.isbn && <div><dt>ISBN</dt><dd>{ficha.isbn}</dd></div>}
-          {data.caseCode && <div><dt>Código de caso</dt><dd>{data.caseCode}</dd></div>}
         </dl>
       </section>
 
-      <!-- 4 · ACCIONES -->
       <section aria-labelledby="acciones-heading">
         <div class="prog-heading">
           <div>
             <p class="eyebrow">Antes de comprar</p>
             <h2 id="acciones-heading">Léelo primero</h2>
           </div>
-          <p>Un extracto gratis en nuestro Reader.<br />Si el tono te engancha, ya sabes.</p>
+          <p>Una muestra gratis en el lector.<br />Si el tono te engancha, ya sabes.</p>
         </div>
 
         <div class="rs-acciones">
           <div class="rs-accion rs-accion-reader">
-            <p class="rs-accion-kicker">Extracto · Show Reader</p>
+            <p class="rs-accion-kicker">Muestra · ShowReader</p>
             <h3>Prueba el estilo y el tono</h3>
-            <p>Los primeros capítulos, ilustrados y slide a slide, sin registrarte. Es la forma más honesta de saber si este libro es para ti.</p>
+            <p>Lee las primeras escenas directamente en pantalla, sin registrarte.</p>
             {readerAvailable ? (
-              <button type="button" class="btn-solid" onclick={`window.dispatchEvent(new CustomEvent('open-showreader-${novel.id}'))`}>
-                Leer un extracto
+              <button type="button" class="btn-solid" data-open-showreader={novel.id}>
+                Leer muestra ahora
               </button>
             ) : (
-              <a class="btn-line" href={`/filtraciones/${novel.id}`}>Examinar la filtración</a>
+              <a class="btn-line" href={`/novelas/${novel.id}`}>Ir a la ficha de la novela</a>
             )}
           </div>
 
           <div class="rs-accion">
             <p class="rs-accion-kicker">Compra · fuera de ficción</p>
-            <h3>{data.status === 'publicada' ? 'Consíguelo' : 'Todavía no está a la venta'}</h3>
-            {data.status === 'publicada' ? (
-              <p>Enlaces reales a tiendas reales. Aquí se acaba el juego y empieza la librería.</p>
-            ) : (
-              <p>Cuando se filtre, los enlaces de compra aparecerán aquí. Mientras tanto, síguele la pista.</p>
-            )}
+            <h3>{data.status === 'publicada' ? 'Consíguelo' : 'En desarrollo'}</h3>
+            <p>
+              {data.status === 'publicada'
+                ? 'Enlaces reales a tiendas reales. Aquí se acaba el juego y empieza la librería.'
+                : 'Esta novela sigue en preparación. Puedes recorrer sus antecedentes en la cronología.'}
+            </p>
             <div class="rs-accion-links">
               {tiendas.map(t => (
-                <a class="btn-line" href={t.url} target="_blank" rel="noopener">Comprar en {t.label}</a>
+                <a class="btn-line" href={t.url} target="_blank" rel="noopener noreferrer">Comprar en {t.label}</a>
               ))}
               {tiendas.length === 0 && (
-                <a class="btn-line" href="https://www.instagram.com/urielmonteroseijas/" target="_blank" rel="noopener">Avísame cuando salga</a>
+                <a class="btn-line" href="/cronologia">Ver antecedentes en la cronología</a>
               )}
             </div>
           </div>
@@ -180,10 +159,9 @@ const description = `Eva Hernández presenta ${data.title}: el libro, los datos 
           <div class="rs-accion">
             <p class="rs-accion-kicker">Más material</p>
             <ul class="rs-accion-list">
-              <li><a href={`/filtraciones/${novel.id}`}>Examinar la filtración completa</a></li>
-              <li><a href={`/filtraciones/${novel.id}/comic`}>Ver la novela gráfica</a></li>
+              <li><a href={`/novelas/${novel.id}`}>Ficha completa de la novela</a></li>
               {protagonists.map(p => (
-                <li><a href={`/fichas/${p.id}`}>Ficha de {p.data.name}</a></li>
+                <li><a href={`/personajes/${p.id}`}>Ficha de {p.data.name}</a></li>
               ))}
             </ul>
           </div>
@@ -205,7 +183,7 @@ const description = `Eva Hernández presenta ${data.title}: el libro, los datos 
                 <a href={`${programa.base}/resenas/${n.id}`}>
                   <img src={n.data.cover} alt="" width="60" height="90" loading="lazy" />
                   <span class="rs-otras-body">
-                    <span class="rs-otras-code">{n.data.presentacion?.code ?? 'En preparación'}</span>
+                    <span class="rs-otras-code">{n.data.presentacion?.code ?? 'Ficha editorial'}</span>
                     <strong>{n.data.title}</strong>
                     <span class="rs-otras-tag">{n.data.tagline}</span>
                   </span>
@@ -218,7 +196,7 @@ const description = `Eva Hernández presenta ${data.title}: el libro, los datos 
 
       <aside class="prog-note">
         <span>Una nota antes de comprar</span>
-        <p>Eva Hernández es un personaje de ficción de Boke Noir. Los enlaces de compra y el extracto del Reader son reales; la periodista, no.</p>
+        <p>Eva Hernández es un personaje de ficción de Boke Noir. Los enlaces de compra y la muestra de lectura son reales; la periodista, no.</p>
       </aside>
     </div>
   </main>
@@ -227,7 +205,6 @@ const description = `Eva Hernández presenta ${data.title}: el libro, los datos 
 </Layout>
 
 <style>
-  /* 1 · Cabecera */
   .rs-head {
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(11rem, 0.6fr);
@@ -242,7 +219,6 @@ const description = `Eva Hernández presenta ${data.title}: el libro, los datos 
     line-height: 1.02;
     letter-spacing: -0.02em;
     color: var(--gold);
-    font-variation-settings: 'opsz' 144, 'SOFT' 40;
   }
   .rs-subtitle { margin: 0 0 0.85rem; font-family: var(--font-display); font-size: 1.05rem; color: var(--text-muted); }
   .rs-tagline { margin: 0 0 1rem; max-width: 30rem; font-family: var(--font-display); font-style: italic; font-size: clamp(1.1rem, 2vw, 1.4rem); line-height: 1.35; color: var(--green); }
@@ -253,20 +229,14 @@ const description = `Eva Hernández presenta ${data.title}: el libro, los datos 
   .rs-cover { display: block; justify-self: end; width: min(100%, 14rem); transform: rotate(1.5deg); transition: transform 0.35s ease; }
   .rs-cover:hover { transform: rotate(0) translateY(-4px); }
   .rs-cover img { width: 100%; height: auto; box-shadow: var(--shadow-card); border: 1px solid var(--gold-line); }
-
-  /* 2 · resumen bajo el vídeo */
   .rs-resumen { margin: 1rem 0 0; padding-left: 1rem; border-left: 2px solid var(--gold); }
   .rs-resumen p { margin: 0; max-width: 44rem; font-family: var(--font-display); font-style: italic; font-size: 1.05rem; line-height: 1.5; color: var(--text-main); }
-
-  /* 3 · Datos */
   .rs-datos { margin: 1.25rem 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2rem; }
   .rs-datos > div { padding: 0.85rem 0; border-bottom: 1px solid var(--gold-line); }
   .rs-datos-wide { grid-column: 1 / -1; }
   .rs-datos dt { margin-bottom: 0.3rem; font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blood-soft); }
   .rs-datos dd { margin: 0; font-size: 0.96rem; color: var(--text-main); }
   .rs-datos dd a { border-bottom: 1px solid var(--gold-line); }
-
-  /* 4 · Acciones */
   .rs-acciones { margin-top: 1.25rem; display: grid; grid-template-columns: 1.2fr 1fr 0.8fr; gap: 1.25rem; }
   .rs-accion { padding: 1.35rem; background: var(--bg-surface); border: 1px solid var(--gold-line); display: flex; flex-direction: column; gap: 0.7rem; }
   .rs-accion-reader { background: var(--bg-elevated); border-top: 2px solid var(--gold); }
@@ -277,18 +247,14 @@ const description = `Eva Hernández presenta ${data.title}: el libro, los datos 
   .rs-accion-links { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; margin-top: auto; }
   .rs-accion-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
   .rs-accion-list a { font-size: 0.9rem; border-bottom: 1px solid var(--gold-line); }
-
-  /* Otras reseñas */
   .rs-otras { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 2rem; }
   .rs-otras a { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 1rem; align-items: center; padding: 0.75rem 0; border-top: 1px solid var(--gold-line); color: inherit; text-decoration: none; }
-  .rs-otras a:hover { text-decoration: none; }
   .rs-otras img { width: 100%; height: auto; border: 1px solid var(--gold-line); filter: grayscale(0.6); transition: filter 0.3s ease; }
   .rs-otras a:hover img { filter: none; }
   .rs-otras-body { display: flex; flex-direction: column; gap: 0.15rem; }
   .rs-otras-code { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blood-soft); }
   .rs-otras-body strong { font-family: var(--font-display); font-size: 1.05rem; color: var(--gold); }
   .rs-otras-tag { font-family: var(--font-display); font-style: italic; font-size: 0.85rem; color: var(--text-muted); }
-
   @media (max-width: 800px) {
     .rs-head { grid-template-columns: 1fr; gap: 1.25rem; }
     .rs-cover { justify-self: start; width: 9rem; transform: none; }

@@ -1,0 +1,305 @@
+---
+/**
+ * Portada del programa "La Mirada de Eva" (/la-mirada-de-eva).
+ * Espacio autónomo de Eva Hernández — no invade la portada ni la cabecera de bokenoir.com.
+ */
+import Layout from '../../layouts/Layout.astro';
+import { programa, secciones, episodiosBokeNoir } from '../../data/laMiradaDeEva';
+import '../../styles/programa.css';
+
+const episodiosDisponibles = episodiosBokeNoir.filter(e => e.status === 'disponible');
+const ultimoEpisodio = episodiosDisponibles[episodiosDisponibles.length - 1] ?? episodiosBokeNoir[0];
+const activeSecciones = secciones.filter(s => s.status === 'activa');
+const cardImages: Record<string, string> = {
+  'boke-noir': "url('/images/la-mirada-eva-hero.png')",
+  resenas: "url('/images/characters/detective-despacho.jpg')",
+  noticias: "url('/images/hero/costa-noir-hero.png')",
+};
+---
+
+<Layout
+  title={`${programa.title} — Programa · Boke Noir`}
+  description={programa.descripcion}
+  ogImage={programa.avatar}
+>
+  <main class="prog" data-surface="papel" data-voice="eva">
+    <div class="prog-inner">
+      <section class="eva-hero" aria-labelledby="eva-program-title">
+        <div class="eva-hero-copy">
+          <p class="eva-hero-kicker">Programa · presenta {programa.presenta}</p>
+          <h1 id="eva-program-title">La Mirada de <em>Eva</em></h1>
+          <p class="eva-hero-tagline">{programa.tagline}</p>
+          <p class="eva-hero-desc">{programa.descripcion}</p>
+          <p class="eva-hero-meta">
+            {programa.ficha.formato} <span>·</span> {programa.ficha.periodicidad} <span>·</span> Desde {programa.ficha.desde} <span>·</span> Ficción, y lo dice ella
+          </p>
+          <div class="eva-hero-actions">
+            {ultimoEpisodio && (
+              <a class="eva-cta eva-cta-primary" href={`${programa.base}/boke-noir`}>
+                <span class="eva-play" aria-hidden="true">▶</span> Ver emisión disponible <span aria-hidden="true">→</span>
+              </a>
+            )}
+            <a class="eva-cta eva-cta-secondary" href={`${programa.base}/noticias`}>Abrir el boletín</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="hub-grid" id="secciones" aria-label="Secciones del programa">
+        {activeSecciones.map(s => (
+          <article class={`hub-card hub-card-${s.slug}`} style={`--card-image: ${cardImages[s.slug]}`}>
+            <a class="hub-card-link" href={`${programa.base}/${s.slug}`} aria-label={s.title}>
+              <span class="hub-card-code">{s.code}</span>
+              <h2 class="hub-card-title">{s.title}</h2>
+              <p class="hub-card-blurb">{s.blurb}</p>
+            </a>
+          </article>
+        ))}
+      </section>
+
+      <aside class="prog-note" id="sobre-el-programa">
+        <span>Una nota antes de entrar</span>
+        <p>
+          Eva Hernández es un personaje de ficción de Boke Noir.
+          <a href="/personajes/eva-hernandez">Conoce su perfil de personaje ↗</a>.
+          Sus crónicas llevan el sello «{programa.ficha.segmento}» y citan como fuente la novela o historia de la que salen. Las novedades del archivo, en cambio, son reales.
+        </p>
+      </aside>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .prog {
+    min-height: 100vh;
+    padding: calc(var(--nav-height) + 0.5rem) 0 3rem;
+    background: #050607;
+  }
+  .prog-inner {
+    max-width: none;
+  }
+  .prog-note {
+    width: min(86rem, calc(100% - 4rem));
+    margin-inline: auto;
+    margin-top: 2.5rem;
+  }
+
+  .eva-hero {
+    position: relative;
+    isolation: isolate;
+    min-height: min(54vh, 33rem);
+    display: flex;
+    align-items: center;
+    padding: clamp(2rem, 4vh, 3rem) max(2rem, calc((100vw - 86rem) / 2)) 3.25rem;
+    overflow: hidden;
+    background-color: #07111a;
+    background-image: url('/images/la-mirada-eva-hero-reference.jpeg');
+    background-position: right top;
+    background-size: 82% auto;
+    background-repeat: no-repeat;
+    border-bottom: 1px solid var(--gold-line);
+  }
+  .eva-hero::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(4, 9, 14, 0.92) 0%, rgba(4, 9, 14, 0.76) 38%, rgba(4, 9, 14, 0.14) 74%, rgba(4, 9, 14, 0.2) 100%),
+      linear-gradient(0deg, rgba(4, 9, 14, 0.85), transparent 36%, rgba(4, 9, 14, 0.22));
+  }
+  .eva-hero-copy {
+    width: min(46rem, 60%);
+    position: relative;
+    z-index: 1;
+  }
+  .eva-hero-kicker {
+    margin: 0 0 0.65rem;
+    color: #df304b;
+    font-family: var(--font-mono);
+    font-size: clamp(0.64rem, 1vw, 0.8rem);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+  .eva-hero h1 {
+    margin: 0;
+    color: #f3e7d5;
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 5.4vw, 5.4rem);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+  .eva-hero h1 em {
+    color: #ae1535;
+    font-style: normal;
+  }
+  .eva-hero-tagline {
+    margin: 0.6rem 0;
+    color: #e7bc78;
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 1.9vw, 1.7rem);
+    line-height: 1.15;
+  }
+  .eva-hero-desc {
+    max-width: 40rem;
+    margin: 0;
+    color: #eee7df;
+    font-family: var(--font-body);
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+  .eva-hero-meta {
+    margin: 1rem 0 1.25rem;
+    color: #e7bc78;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+  .eva-hero-meta span {
+    padding-inline: 0.45rem;
+    color: #df304b;
+  }
+  .eva-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+  .eva-cta {
+    min-height: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    padding: 0.65rem 1.2rem;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid #d3a153;
+    border-radius: 2px;
+    transition: background 0.25s ease, transform 0.25s ease;
+  }
+  .eva-cta:hover {
+    transform: translateY(-2px);
+    text-decoration: none !important;
+  }
+  .eva-cta-primary {
+    border-color: #bd2441;
+    background: linear-gradient(110deg, #820b27, #430a1b);
+  }
+  .eva-cta-primary:hover {
+    background: #a31336;
+  }
+  .eva-cta-secondary {
+    background: rgba(5, 12, 18, 0.55);
+  }
+  .eva-cta-secondary:hover {
+    background: rgba(217, 162, 78, 0.16);
+  }
+  .eva-play {
+    width: 1.9rem;
+    height: 1.9rem;
+    display: grid;
+    place-items: center;
+    padding-left: 0.12rem;
+    border-radius: 50%;
+    color: white;
+    background: rgba(0, 0, 0, 0.34);
+    font-size: 0.68rem;
+  }
+
+  .hub-grid {
+    position: relative;
+    z-index: 2;
+    width: min(86rem, calc(100% - 4rem));
+    margin: -1.5rem auto 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+  .hub-card {
+    position: relative;
+    isolation: isolate;
+    min-height: 14rem;
+    background: #090c0e var(--card-image) center / cover no-repeat;
+    border: 1px solid rgba(217, 162, 78, 0.72);
+    border-top: 3px solid #d9a24e;
+    box-shadow: var(--shadow-card-soft);
+    overflow: hidden;
+  }
+  .hub-card::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(3, 7, 10, 0.94) 0%, rgba(3, 7, 10, 0.4) 65%, rgba(3, 7, 10, 0.18) 100%);
+    transition: opacity 0.3s ease;
+  }
+  .hub-card:hover::before {
+    opacity: 0.76;
+  }
+  .hub-card-resenas {
+    border-top-color: #6b8a68;
+  }
+  .hub-card-noticias {
+    border-top-color: #ad1736;
+  }
+  .hub-card-link {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    padding: 1.35rem;
+    color: #fff3e4;
+    text-decoration: none;
+  }
+  .hub-card-link:hover {
+    color: #e7bc78;
+    text-decoration: none;
+  }
+  .hub-card-code {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+    color: #e7bc78;
+  }
+  .hub-card-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.2vw, 2rem);
+    line-height: 1.05;
+    color: inherit;
+  }
+  .hub-card-blurb {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: rgba(243, 231, 213, 0.82);
+  }
+
+  @media (max-width: 900px) {
+    .hub-grid {
+      grid-template-columns: 1fr;
+      width: calc(100% - 2.5rem);
+      margin-top: 1.5rem;
+    }
+    .prog-note {
+      width: calc(100% - 2.5rem);
+    }
+    .eva-hero {
+      padding: 3rem 1.25rem 2.25rem;
+      background-position: 65% center;
+      background-size: cover;
+    }
+    .eva-hero-copy {
+      width: 100%;
+    }
+  }
+</style>

@@ -7,37 +7,38 @@ const year = new Date().getFullYear();
     <div class="footer-col footer-marca">
       <h4>Boke Noir</h4>
       <p>
-        Historias criminales, sociales e históricas en Málaga y la Costa del Sol. Cada una puede abrirse por separado.
+        Novela negra, crónicas visuales y archivos criminales en Málaga y la Costa del Sol. Cada historia se puede abrir por separado.
       </p>
     </div>
 
     <div class="footer-col">
-      <h4>Navegación</h4>
+      <h4>Explorar</h4>
       <ul>
         <li><a href="/">Inicio</a></li>
-        <li><a href="/#presente">Presente</a></li>
-        <li><a href="/#episodios">Episodios</a></li>
-        <li><a href="/expedientes">Expedientes</a></li>
-        <li><a href="/fichas">Personajes</a></li>
-        <li><button type="button" data-about-open aria-haspopup="dialog" aria-controls="about-boke-noir">El universo</button></li>
+        <li><a href="/novelas">Novelas</a></li>
+        <li><a href="/historias">Historias</a></li>
+        <li><a href="/cronologia">Cronología</a></li>
+        <li><a href="/personajes">Personajes</a></li>
+        <li><a href="/hipotesis">Tablón de hipótesis</a></li>
       </ul>
     </div>
 
     <div class="footer-col">
-      <h4>Proyecto y servicios</h4>
+      <h4>Proyecto y canales</h4>
       <ul>
-        <li><a href="/filtraciones/la-mirada-de-eva">La mirada de Eva</a></li>
+        <li><a href="/la-mirada-de-eva">La Mirada de Eva</a></li>
+        <li><a href="/genero">Manifiesto del género</a></li>
+        <li><a href="/archivo">Mi archivo</a></li>
         <li><a href="/contacto">Contacto</a></li>
-        <li><a href="/archivo">Tu archivo</a></li>
         <li><a href="/privacidad">Privacidad</a></li>
-        <li><a href="/acceso">Acceso / registro</a></li>
         <li>
-          <a
-            href="https://www.instagram.com/urielmonteroseijas/"
-            target="_blank"
-            rel="noopener"
-          >
-            Instagram · @urielmonteroseijas
+          <a href="https://urielmonteroseijas.com" target="_blank" rel="noopener noreferrer">
+            Uriel Montero Seijas ↗
+          </a>
+        </li>
+        <li>
+          <a href="https://www.instagram.com/urielmonteroseijas/" target="_blank" rel="noopener noreferrer">
+            Instagram · @urielmonteroseijas ↗
           </a>
         </li>
       </ul>
@@ -60,7 +61,7 @@ const year = new Date().getFullYear();
   }
 
   .footer-inner {
-    max-width: 70rem;
+    max-width: 72rem;
     margin: 0 auto;
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
@@ -70,7 +71,7 @@ const year = new Date().getFullYear();
   @media (max-width: 720px) {
     .footer-inner {
       grid-template-columns: 1fr;
-      gap: 2.5rem;
+      gap: 2.25rem;
     }
   }
 
@@ -90,7 +91,7 @@ const year = new Date().getFullYear();
     font-size: 0.95rem;
     color: var(--text-muted);
     line-height: 1.55;
-    max-width: 22rem;
+    max-width: 24rem;
     margin: 0;
   }
 
@@ -99,30 +100,26 @@ const year = new Date().getFullYear();
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.5rem;
+    gap: 0.55rem;
   }
 
-  .footer-col a, .footer-col button {
-    background: none;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
+  .footer-col a {
     font-family: var(--font-body);
-    font-size: 0.875rem;
+    font-size: 0.88rem;
     color: var(--text-muted);
     text-decoration: none;
     transition: color 0.2s ease;
   }
 
-  .footer-col a:hover, .footer-col button:hover {
+  .footer-col a:hover {
     color: var(--gold);
   }
 
   .footer-disclaimer {
-    max-width: 70rem;
+    max-width: 72rem;
     margin: 3rem auto 0;
     padding-top: 1.5rem;
-    border-top: 1px solid rgba(217, 162, 78, 0.1);
+    border-top: 1px solid rgba(217, 162, 78, 0.12);
     font-family: var(--font-mono);
     font-size: 0.68rem;
     line-height: 1.6;
@@ -132,7 +129,7 @@ const year = new Date().getFullYear();
   }
 
   .footer-copy {
-    max-width: 70rem;
+    max-width: 72rem;
     margin: 1rem auto 0;
     font-family: var(--font-mono);
     font-size: 0.7rem;

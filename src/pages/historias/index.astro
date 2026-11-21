@@ -1,0 +1,348 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getPublicStories } from '../../lib/stories';
+
+const stories = await getPublicStories();
+const cronicas = stories.filter(s => s.kind === 'cronica');
+const presente = stories.filter(s => s.kind === 'diario' || s.kind === 'dossier');
+const comics = stories.filter(s => s.kind === 'comic');
+---
+
+<Layout
+  title="Historias — Boke Noir"
+  description="Crónicas visuales de la Costa del Sol desde 1960, diarios del Detective y relatos derivados del universo Boke Noir."
+>
+  <main class="historias-page">
+    <header class="page-head">
+      <p class="eyebrow">Relatos y crónicas derivadas</p>
+      <h1 class="display-title">
+        <span class="gold">Las</span> <span class="light">historias</span>
+      </h1>
+      <div class="ornament-line"></div>
+      <p class="lead">
+        Piezas breves que expanden el universo Boke Noir. Cada historia puede leerse por separado en tres o cinco minutos, sin orden obligatorio.
+      </p>
+    </header>
+
+    {comics.length > 0 && (
+      <section class="group" aria-labelledby="comics-title">
+        <div class="group-head">
+          <div>
+            <p class="group-kicker">Novela gráfica · casos autoconclusivos</p>
+            <h2 id="comics-title">Cómics del universo</h2>
+          </div>
+          <p class="group-note">Episodios en viñetas con lectura vertical fluida.</p>
+        </div>
+        <div class="cards-grid">
+          {comics.map(story => (
+            <a class="story-card" href={`/historias/${story.slug}`}>
+              {story.cover && (
+                <div class="card-media">
+                  <img src={story.cover} alt={story.title} loading="lazy" />
+                </div>
+              )}
+              <div class="card-body">
+                <p class="card-meta">{story.eyebrow}</p>
+                <h3>{story.title}</h3>
+                <p class="card-summary">{story.summary}</p>
+                <span class="card-cta">Leer episodio →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="group" aria-labelledby="cronicas-title">
+      <div class="group-head">
+        <div>
+          <p class="group-kicker">1959 – 2009 · Fotografía 35mm y crónica negra</p>
+          <h2 id="cronicas-title">Crónicas de la Costa</h2>
+        </div>
+        <p class="group-note">Cómo se levantó el pacto de la Costa del Sol antes de que empiecen las novelas.</p>
+      </div>
+
+      <div class="cards-grid">
+        {cronicas.map(story => (
+          <a class="story-card" href={`/historias/${story.slug}`}>
+            {story.cover && (
+              <div class="card-media">
+                <img
+                  src={story.cover}
+                  alt={story.title}
+                  class={`shot-t-${story.tratamiento}`}
+                  loading="lazy"
+                />
+              </div>
+            )}
+            <div class="card-body">
+              <p class="card-meta">
+                <span>{story.era}</span>
+                <span>· {story.hasVisuals ? `Crónica ilustrada (${story.visualCount})` : 'Crónica'}</span>
+              </p>
+              <h3>{story.title}</h3>
+              <p class="card-summary">{story.summary}</p>
+              <span class="card-cta">Leer crónica →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    {presente.length > 0 && (
+      <section class="group" aria-labelledby="presente-title">
+        <div class="group-head">
+          <div>
+            <p class="group-kicker">Presente · cuadernos y dossiers</p>
+            <h2 id="presente-title">Archivos del presente</h2>
+          </div>
+          <p class="group-note">Entradas del cuaderno del Detective y seguimiento de sociedades activas.</p>
+        </div>
+
+        <div class="cards-grid cards-grid-two">
+          {presente.map(story => (
+            <a class="story-card" href={`/historias/${story.slug}`}>
+              <div class="card-body">
+                <p class="card-meta">
+                  <span>{story.caseCode ?? story.eyebrow}</span>
+                  <span>· {story.era}</span>
+                </p>
+                <h3>{story.title}</h3>
+                <p class="card-summary">{story.summary}</p>
+                <span class="card-cta">Abrir lectura →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <aside class="eva-strip" aria-label="La Mirada de Eva">
+      <div>
+        <p class="group-kicker">Espacio independiente de ficción</p>
+        <h2>La Mirada de Eva</h2>
+        <p>Las crónicas en vídeo, noticias sin verificar y reseñas de Eva Hernández tienen su propia redacción aparte.</p>
+      </div>
+      <a class="eva-strip-cta" href="/la-mirada-de-eva">Entrar en La Mirada de Eva →</a>
+    </aside>
+  </main>
+</Layout>
+
+<style>
+  :global(body) {
+    padding-top: var(--nav-height);
+  }
+
+  .historias-page {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vh, 4.5rem) 2rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4.5rem;
+  }
+
+  .page-head {
+    text-align: center;
+    max-width: 46rem;
+    margin: 0 auto;
+  }
+
+  .lead {
+    margin: 1.5rem auto 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1rem, 1.8vw, 1.2rem);
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.75rem 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--gold-line);
+  }
+
+  .group-kicker {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .group-head h2,
+  .eva-strip h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 3vw, 2.25rem);
+    color: var(--gold);
+  }
+
+  .group-note {
+    margin: 0;
+    max-width: 28rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .cards-grid-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .story-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(217, 162, 78, 0.24);
+    border-radius: 3px;
+    background: var(--bg-surface);
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .story-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-soft);
+  }
+
+  .card-media {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(217, 162, 78, 0.2);
+    background: var(--bg-deep);
+  }
+
+  .card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+  }
+
+  .story-card:hover .card-media img {
+    transform: scale(1.04);
+  }
+
+  .shot-t-bn {
+    filter: grayscale(0.85) contrast(1.08) sepia(0.12);
+  }
+
+  .card-body {
+    flex: 1;
+    padding: 1.35rem 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .card-meta {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .story-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.32rem;
+    line-height: 1.18;
+    color: var(--gold);
+  }
+
+  .card-summary {
+    margin: 0;
+    font-size: 0.89rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .card-cta {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+  }
+
+  .eva-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.75rem 2rem;
+    border: 1px solid rgba(184, 154, 208, 0.35);
+    border-radius: 3px;
+    background: var(--noche-eva-surface);
+  }
+
+  .eva-strip p:last-child {
+    margin: 0.45rem 0 0;
+    max-width: 38rem;
+    color: var(--text-muted);
+    font-size: 0.94rem;
+  }
+
+  .eva-strip-cta {
+    padding: 0.8rem 1.25rem;
+    border: 1px solid var(--purple);
+    border-radius: 2px;
+    color: var(--purple-soft);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .eva-strip-cta:hover {
+    background: var(--purple);
+    color: var(--noche-eva-deep);
+  }
+
+  @media (max-width: 960px) {
+    .cards-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .historias-page {
+      padding-inline: 1.25rem;
+    }
+    .cards-grid,
+    .cards-grid-two {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

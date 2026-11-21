@@ -137,6 +137,8 @@ const novels = defineCollection({
 
     /** Otras tiendas además de Amazon (todas fuera de ficción). */
     tiendas: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
+    /** Pregunta abierta opcional para el Tablón de Hipótesis al pie de la novela. */
+    preguntaAbierta: z.string().optional(),
   }),
 });
 
@@ -180,6 +182,8 @@ const expedientes = defineCollection({
     nivelMinimo: z.enum(['visitante', 'iniciado', 'complice', 'cronista']).default('visitante'),
     /** Secuencia gráfica asociada (slug de la colección `secuencias`) */
     secuencia: z.string().optional(),
+    /** Pregunta abierta opcional para el Tablón de Hipótesis al pie de la historia. */
+    preguntaAbierta: z.string().optional(),
   }),
 });
 
@@ -286,7 +290,53 @@ const noticias = defineCollection({
     video: z.string().optional(),
     /** Ancla de ficción declarada (para comprobar la regla) */
     ancla: z.string().optional(),
+    /** Permite ocultar borradores o noticias vinculadas a series aún no publicadas */
+    visibilidad: z.enum(['publico', 'oculto']).default('publico'),
   }),
 });
 
-export const collections = { characters, novels, expedientes, orbitales, noticias, secuencias };
+/**
+ * CÓMICS — episodios derivados en formato novela gráfica / cómic estilizado
+ * (p. ej. casos de Abigaíl Pérez con su identidad canónica). Preparada para
+ * recibir ficheros YAML en `src/content/comics/` en cuanto se cierre el banco
+ * visual canónico.
+ */
+const comics = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/comics' }),
+  schema: z.object({
+    title: z.string(),
+    series: z.string(),
+    episodeCode: z.string(),
+    logline: z.string(),
+    style: z.enum(['comic', 'foto']).default('comic'),
+    visibilidad: z.enum(['publico', 'clasificado', 'oculto']).default('oculto'),
+    nivelMinimo: z.enum(['visitante', 'iniciado', 'complice', 'cronista']).default('visitante'),
+    cover: z.string().optional(),
+    relatedCharacters: z.array(z.string()).default([]),
+    relatedNovel: z.string().optional(),
+    preguntaAbierta: z.string().optional(),
+    order: z.number().default(1),
+    panels: z.array(
+      z.object({
+        image: z.string(),
+        alt: z.string(),
+        caption: z.string().optional(),
+        bubbles: z
+          .array(
+            z.object({
+              text: z.string(),
+              top: z.string(),
+              left: z.string().optional(),
+              right: z.string().optional(),
+              maxWidth: z.string().optional(),
+              tailX: z.string().optional(),
+              speaker: z.string().optional(),
+            }),
+          )
+          .default([]),
+      }),
+    ),
+  }),
+});
+
+export const collections = { characters, novels, expedientes, orbitales, noticias, secuencias, comics };

@@ -15,7 +15,7 @@ if (!user || !perfil || !supabase) return Astro.redirect('/acceso?next=/archivo'
 
 const [{ data: eventos }, { data: hipotesis }] = await Promise.all([
   supabase.from('eventos').select('tipo, ref, created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(200),
-  supabase.from('hipotesis').select('id, texto, ref, estado, created_at').eq('user_id', user.id).order('created_at', { ascending: false }),
+  supabase.from('hipotesis').select('id, texto, ref, estado, nota_archivo, nota_autor, created_at').eq('user_id', user.id).order('created_at', { ascending: false }),
 ]);
 
 const abiertos = new Set((eventos ?? []).filter(e => e.tipo === 'expediente_abierto').map(e => e.ref));
@@ -81,7 +81,7 @@ const tipoLabel: Record<string, string> = { expediente_abierto: 'Expediente', le
             {(eventos ?? []).slice(0, 8).map(e => (
               <li><span>{tipoLabel[e.tipo] ?? e.tipo} · {e.ref}</span><time datetime={e.created_at}>{fmt(e.created_at)}</time></li>
             ))}
-            {(eventos ?? []).length === 0 && <li><span class="muted">Todavía no has abierto nada. Empieza por <a href="/expedientes">la cronología</a>.</span></li>}
+            {(eventos ?? []).length === 0 && <li><span class="muted">Todavía no has abierto nada. Empieza por <a href="/cronologia">la cronología</a> o <a href="/historias">las historias</a>.</span></li>}
           </ul>
         </div>
       </div>
@@ -102,7 +102,17 @@ const tipoLabel: Record<string, string> = { expediente_abierto: 'Expediente', le
         {(hipotesis ?? []).length > 0 && (
           <ul class="lista">
             {(hipotesis ?? []).map(h => (
-              <li><span>{h.ref ? `${h.ref} · ` : ''}{h.texto.slice(0, 140)}{h.texto.length > 140 ? '…' : ''}</span><small>{h.estado} · {fmt(h.created_at)}</small></li>
+              <li>
+                <span>
+                  {h.ref ? `${h.ref} · ` : ''}{h.texto.slice(0, 140)}{h.texto.length > 140 ? '…' : ''}
+                  {h.nota_archivo && (
+                    <em style="display:block; margin-top:.35rem; color:var(--gold)">
+                      ↳ {h.nota_autor || 'Archivo'}: «{h.nota_archivo}»
+                    </em>
+                  )}
+                </span>
+                <small>{h.estado} · {fmt(h.created_at)}</small>
+              </li>
             ))}
           </ul>
         )}

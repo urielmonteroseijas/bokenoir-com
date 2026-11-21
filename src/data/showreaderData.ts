@@ -1114,7 +1114,7 @@ export const showreaderBooks: BookShowReader[] = [
         title: 'Prólogo',
         subtitle: 'Un cadáver en el paseo marítimo de Málaga con un naipe sobre el pecho arrastra de vuelta al inspector Ruiz a una pesadilla que creía olvidada.',
         cover: '/images/covers/sota-cover.jpg',
-        scenesCountLabel: '3 escenas · REVISION DRAFT',
+        scenesCountLabel: '1 escena · MUESTRA DE LECTURA',
         scenes: [
           {
             id: 'escena-00-01',
@@ -1137,7 +1137,7 @@ export const showreaderBooks: BookShowReader[] = [
         title: 'El regreso',
         subtitle: 'El inspector Ruiz localiza al detective retirado en un bar de Málaga para pedirle ayuda con el asesino de la carta.',
         cover: '/images/characters/ray-salazar.jpg',
-        scenesCountLabel: '4 escenas · REVISION DRAFT',
+        scenesCountLabel: '1 escena · MUESTRA DE LECTURA',
         scenes: [
           {
             id: 'escena-01-01',

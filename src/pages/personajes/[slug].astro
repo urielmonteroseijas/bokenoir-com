@@ -1,0 +1,571 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import CharacterCard from '../../components/CharacterCard.astro';
+
+export const getStaticPaths = (async () => {
+  const characters = await getCollection('characters');
+  return characters
+    .filter(character => character.id !== 'eva-hernandez')
+    .map(character => ({
+      params: { slug: character.id },
+      props: { character },
+    }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  character: CollectionEntry<'characters'>;
+}
+
+const { character } = Astro.props;
+const { Content } = await render(character);
+const data = character.data;
+
+const allNovels = await getCollection('novels');
+const novelsAppearingIn = data.novels
+  .map(slug => allNovels.find(n => n.id === slug))
+  .filter((n): n is CollectionEntry<'novels'> => n !== undefined)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const otherCharacters = (await getCollection('characters'))
+  .filter(c => c.id !== character.id)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const isSilhouette = data.portraitMode === 'silhouette';
+const description = `${data.name} — ${data.tag}`;
+
+const estadoLabels: Record<string, string> = {
+  activo: 'En activo',
+  fallecido: 'Fallecido',
+  'en-busqueda': 'En búsqueda',
+  ilocalizable: 'Ilocalizable',
+  desconocido: 'Desconocido',
+};
+const hasRegistro = !!data.clasificacion || !!data.estado || !!data.ultimaPosicion || !!data.alias;
+---
+
+<Layout
+  title={`${data.name} — Personajes · Boke Noir`}
+  description={description}
+  ogImage={data.portrait ?? data.povImage ?? undefined}
+>
+  <div class="char-shell">
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+      <a href="/">Inicio</a>
+      <span class="sep">·</span>
+      <a href="/personajes">Personajes</a>
+      <span class="sep">·</span>
+      <span class="current">{data.name}</span>
+    </nav>
+
+    {hasRegistro && (
+      <div class="registro-band" role="note">
+        {data.clasificacion && <span class="band-class">{data.clasificacion}</span>}
+        {data.estado && (
+          <span class="band-estado" data-estado={data.estado}>
+            <span class="led"></span>
+            {estadoLabels[data.estado] ?? data.estado}
+          </span>
+        )}
+        {data.ultimaPosicion && <span class="band-pos">Última posición · {data.ultimaPosicion}</span>}
+        {data.alias && <span class="band-alias">Alias · {data.alias}</span>}
+      </div>
+    )}
+
+    {isSilhouette ? (
+      <header class="hero-pov" aria-label={`Cabecera POV de ${data.name}`}>
+        {data.povImage && <img class="hero-pov-img" src={data.povImage} alt={`Composición POV: ${data.name}`} />}
+        <div class="hero-pov-overlay"></div>
+        <div class="hero-pov-content">
+          <p class="hero-eyebrow">{data.eyebrow}</p>
+          <h1 class="hero-title">{data.name}</h1>
+          <p class="hero-tag">{data.tag}</p>
+          <aside class="hero-pov-note">
+            Su nombre nunca aparece en las novelas. Decisión narrativa del autor: las dos primeras están escritas íntegramente en primera persona.
+          </aside>
+          <div class="hero-chips">
+            {novelsAppearingIn.map(n => (
+              <a class="chip" href={`/novelas/${n.id}`}>{n.data.title}</a>
+            ))}
+          </div>
+          {data.canal && (
+            <div class="hero-actions">
+              <a class="hero-cta" href={data.canal}>{data.canalLabel ?? 'Abrir lectura relacionada'} →</a>
+            </div>
+          )}
+        </div>
+      </header>
+    ) : (
+      <header class="hero-split">
+        <div class="hero-portrait">
+          {data.portrait && (
+            <img
+              src={data.portrait}
+              alt={`Retrato de ${data.name}`}
+              style={data.portraitPosition ? `object-position: ${data.portraitPosition}` : undefined}
+            />
+          )}
+        </div>
+        <div class="hero-info">
+          <p class="hero-eyebrow">{data.eyebrow}</p>
+          <h1 class="hero-title">{data.name}</h1>
+          <p class="hero-tag">{data.tag}</p>
+          <div class="hero-chips">
+            {novelsAppearingIn.map(n => (
+              <a class="chip" href={`/novelas/${n.id}`}>{n.data.title}</a>
+            ))}
+          </div>
+          {data.canal && (
+            <div class="hero-actions">
+              <a class="hero-cta" href={data.canal}>{data.canalLabel ?? 'Abrir canal'} →</a>
+            </div>
+          )}
+        </div>
+      </header>
+    )}
+
+    <main class="char-main">
+      <section class="char-section">
+        <div class="section-header">
+          <p class="eyebrow">Quién es</p>
+          <h2 class="display-title"><span class="gold">Lo</span> <span class="light">que se sabe</span></h2>
+          <div class="ornament-line"></div>
+        </div>
+        <div class="biografia-body">
+          <Content />
+        </div>
+      </section>
+
+      {data.chips.length > 0 && (
+        <section class="char-section">
+          <div class="section-header">
+            <p class="eyebrow">Expediente</p>
+            <h2 class="display-title"><span class="gold">Rasgos</span> <span class="light">confirmados</span></h2>
+            <div class="ornament-line"></div>
+          </div>
+          <div class="expediente-chips">
+            {data.chips.map(chip => (
+              <span class="expediente-chip">{chip}</span>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {data.voice && (
+        <section class="char-section">
+          <div class="section-header">
+            <p class="eyebrow">Voz</p>
+            <h2 class="display-title"><span class="gold">Cómo</span> <span class="light">habla</span></h2>
+            <div class="ornament-line"></div>
+          </div>
+          <blockquote class="voz-quote">
+            <p class="voz-quote-text">«{data.voice.quote}»</p>
+            <p class="voz-quote-attr">
+              <span>{data.voice.work}</span>
+              {data.voice.chapter && <> · {data.voice.chapter}</>}
+            </p>
+          </blockquote>
+        </section>
+      )}
+
+      {novelsAppearingIn.length > 0 && (
+        <section class="char-section">
+          <div class="section-header">
+            <p class="eyebrow">Novelas</p>
+            <h2 class="display-title"><span class="gold">Dónde</span> <span class="light">aparece</span></h2>
+            <div class="ornament-line"></div>
+          </div>
+          <div class="aparece-grid">
+            {novelsAppearingIn.map(novel => (
+              <a class="aparece-card" href={`/novelas/${novel.id}`}>
+                <img src={novel.data.cover} alt={`Portada de ${novel.data.title}`} loading="lazy" />
+                <div>
+                  <p class="aparece-meta">Novela {novel.data.order} · {novel.data.year}</p>
+                  <h3>{novel.data.title}</h3>
+                  <p class="aparece-tag">{novel.data.tagline}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {otherCharacters.length > 0 && (
+        <section class="char-section">
+          <div class="section-header">
+            <p class="eyebrow">Entorno</p>
+            <h2 class="display-title"><span class="gold">Otros</span> <span class="light">personajes</span></h2>
+            <div class="ornament-line"></div>
+          </div>
+          <div class="tambien-grid">
+            {otherCharacters.map(other => (
+              <CharacterCard character={other} variant="compact" />
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+  </div>
+</Layout>
+
+<style>
+  :global(body) {
+    padding-top: var(--nav-height);
+  }
+
+  .char-shell {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: 2rem 2rem 2rem;
+  }
+
+  .breadcrumb {
+    margin-bottom: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .breadcrumb a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--gold);
+  }
+
+  .breadcrumb .sep {
+    margin: 0 0.7rem;
+  }
+
+  .breadcrumb .current {
+    color: var(--gold);
+  }
+
+  .registro-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.25rem;
+    padding: 0.65rem 1rem;
+    margin-bottom: 2rem;
+    border-top: 1px solid var(--gold-line);
+    border-bottom: 1px solid var(--gold-line);
+    background: rgba(21, 17, 15, 0.55);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .band-class {
+    color: var(--gold);
+    border: 1px solid var(--gold-line);
+    padding: 0.14rem 0.48rem;
+    border-radius: 2px;
+  }
+
+  .band-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--green-soft);
+  }
+
+  .band-estado .led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* HERO SPLIT */
+  .hero-split {
+    display: grid;
+    grid-template-columns: minmax(180px, 21rem) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+    padding-bottom: 3.5rem;
+    border-bottom: 1px solid var(--gold-line);
+  }
+
+  .hero-portrait {
+    border: 1px solid var(--gold-line);
+    border-radius: 4px;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    box-shadow: var(--shadow-card);
+    background: var(--bg-surface);
+  }
+
+  .hero-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* HERO POV (El Detective) */
+  .hero-pov {
+    position: relative;
+    min-height: 28rem;
+    display: flex;
+    align-items: flex-end;
+    padding: clamp(2rem, 5vw, 3.5rem);
+    border: 1px solid var(--gold-line);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--bg-surface);
+  }
+
+  .hero-pov-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+  }
+
+  .hero-pov-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(10, 8, 7, 0.94) 0%, rgba(10, 8, 7, 0.72) 55%, rgba(10, 8, 7, 0.35) 100%);
+  }
+
+  .hero-pov-content {
+    position: relative;
+    z-index: 1;
+    max-width: 42rem;
+  }
+
+  .hero-pov-note {
+    margin: 0 0 1.5rem;
+    padding: 0.85rem 1.1rem;
+    border-left: 2px solid var(--gold-line);
+    background: rgba(10, 8, 7, 0.65);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .hero-eyebrow {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .hero-title {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+    line-height: 0.98;
+    color: var(--gold);
+  }
+
+  .hero-tag {
+    margin: 0 0 1.5rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.1rem, 2vw, 1.45rem);
+    line-height: 1.45;
+    color: var(--text-main);
+  }
+
+  .hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .chip {
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 2px;
+    color: var(--gold-soft);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .chip:hover {
+    border-color: var(--gold);
+    background: rgba(217, 162, 78, 0.1);
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.85rem 1.35rem;
+    background: var(--green);
+    border: 1px solid var(--green);
+    border-radius: 2px;
+    color: var(--bg-deep);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .hero-cta:hover {
+    background: var(--green-soft);
+    border-color: var(--green-soft);
+  }
+
+  .char-section {
+    padding-top: clamp(3.5rem, 8vh, 5.5rem);
+  }
+
+  .biografia-body {
+    max-width: var(--max-line);
+    margin: 0 auto;
+    font-size: 1.08rem;
+    line-height: 1.8;
+    color: var(--text-main);
+  }
+
+  .biografia-body :global(p) {
+    margin: 0 0 1.4rem;
+  }
+
+  .biografia-body :global(strong) {
+    color: var(--gold);
+  }
+
+  .biografia-body :global(em) {
+    color: var(--green-soft);
+  }
+
+  .expediente-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    max-width: 48rem;
+    margin: 0 auto;
+  }
+
+  .expediente-chip {
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 2px;
+    background: var(--bg-surface);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: var(--gold-soft);
+  }
+
+  .voz-quote {
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 1.75rem 2rem;
+    border-left: 2px solid var(--gold);
+    background: var(--bg-surface);
+  }
+
+  .voz-quote-text {
+    margin: 0 0 0.9rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.2rem, 2.4vw, 1.65rem);
+    line-height: 1.45;
+    color: var(--text-main);
+  }
+
+  .voz-quote-attr {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .aparece-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    max-width: 52rem;
+    margin: 0 auto;
+  }
+
+  .aparece-card {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 3px;
+    background: var(--bg-surface);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .aparece-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .aparece-card img {
+    width: 100%;
+    border-radius: 2px;
+  }
+
+  .aparece-meta {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .aparece-card h3 {
+    margin: 0 0 0.3rem;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--gold);
+  }
+
+  .aparece-tag {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .tambien-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 780px) {
+    .char-shell {
+      padding-inline: 1.25rem;
+    }
+    .hero-split {
+      grid-template-columns: 1fr;
+    }
+    .hero-portrait {
+      max-width: 17rem;
+      margin: 0 auto;
+    }
+  }
+</style>

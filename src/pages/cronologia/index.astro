@@ -1,0 +1,541 @@
+---
+/**
+ * CRONOLOGÍA · 1960–2026 (scroll editorial fluido, 1 fila = 1 destino claro).
+ *   - Expedientes públicos → enlace directo a /historias/[slug] (sin drawers duplicados).
+ *   - Expedientes clasificados → acceso controlado en servidor (/api/desbloqueos + /api/contenido/expedientes/[slug]),
+ *     desplegable en línea si el lector tiene nivel suficiente.
+ */
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+const eras = [
+  { dec: 1960, label: 'Años 60', title: 'El pacto', lead: 'Una habitación sin ventanas y dos condiciones.' },
+  { dec: 1970, label: 'Años 70', title: 'La Costa Nostra', lead: 'El pacto envejece. Las manos cambian.' },
+  { dec: 1980, label: 'Años 80', title: 'Jet Set', lead: 'El dinero se hace invisible a plena luz.' },
+  { dec: 1990, label: 'Años 90', title: 'Perestroika', lead: 'Llegan los que no firmaron nada.' },
+  { dec: 2000, label: 'Años 00', title: 'La Gran Fenicia', lead: 'La costa se descontrola y vuelve a pactar.' },
+  { dec: 2010, label: 'Años 10', title: 'Los años ocultos', lead: 'Cinco años sin registro.' },
+  { dec: 2020, label: 'Años 20', title: 'El presente', lead: 'Donde empiezan las novelas.' },
+] as const;
+
+const expedientes = (await getCollection('expedientes'))
+  .filter(e => e.data.visibilidad !== 'oculto')
+  .sort((a, b) => (a.data.year ?? 9999) - (b.data.year ?? 9999) || a.data.order - b.data.order);
+
+const byEra = eras.map(era => ({
+  ...era,
+  items: expedientes.filter(e => {
+    const y = e.data.year ?? 9999;
+    const dec = Math.floor(y / 10) * 10;
+    return era.dec === 2020 ? dec >= 2020 : dec === era.dec;
+  }),
+}));
+
+const publicos = expedientes.filter(e => e.data.visibilidad === 'publico').length;
+const clasificados = expedientes.length - publicos;
+const nivelLabel: Record<string, string> = {
+  visitante: 'Visitante',
+  iniciado: 'Iniciado',
+  complice: 'Cómplice',
+  cronista: 'Cronista',
+};
+---
+
+<Layout
+  title="Cronología 1960–2026 — Boke Noir"
+  description="Sesenta años de historia criminal de la Costa del Sol antes de las novelas: el pacto de 1962, la Costa Nostra, la Jet Set, la Perestroika y la Gran Fenicia."
+>
+  <main class="chrono-page">
+    <header class="page-head">
+      <p class="eyebrow">Archivo cronológico · 1960–2026</p>
+      <h1 class="display-title">
+        <span class="gold">La</span> <span class="light">cronología</span>
+      </h1>
+      <div class="ornament-line"></div>
+      <p class="lead">
+        La costa tiene sesenta años de historia antes de que empiecen las novelas. Década a década, esto es lo que se ha podido reunir y lo que sigue clasificado.
+      </p>
+      <p class="head-count">
+        {String(publicos).padStart(2, '0')} historias públicas · {String(clasificados).padStart(2, '0')} expedientes clasificados
+      </p>
+
+      <nav class="era-nav" aria-label="Saltar a década">
+        {byEra.map(era => (
+          <a href={`#era-${era.dec}`}>
+            <span>{era.label}</span>
+            <strong>{era.title}</strong>
+          </a>
+        ))}
+      </nav>
+    </header>
+
+    <div class="timeline">
+      {byEra.map(era => (
+        <section id={`era-${era.dec}`} class="era" aria-labelledby={`era-title-${era.dec}`}>
+          <header class="era-head">
+            <p class="era-decade" aria-hidden="true">{String(era.dec).slice(2)}<span>s</span></p>
+            <p class="era-label">{era.label}</p>
+            <h2 id={`era-title-${era.dec}`} class="era-title">{era.title}</h2>
+            <p class="era-lead">{era.lead}</p>
+          </header>
+
+          <ol class="era-list">
+            {era.items.map(e => (
+              e.data.visibilidad === 'clasificado' ? (
+                <li class="exp exp-clasificado" data-exp-gated={e.id}>
+                  <div class="exp-row">
+                    <span class="exp-code">
+                      {e.data.caseCode}
+                      <small>{e.data.decade ?? e.data.year}</small>
+                    </span>
+                    <div class="exp-body">
+                      <p class="exp-tags">
+                        <span class="tag tag-clasificado">Clasificado</span>
+                        <span class="tag tag-nivel">Nivel · {nivelLabel[e.data.nivelMinimo]}</span>
+                      </p>
+                      <h3 class="exp-title"><s>{e.data.title}</s></h3>
+                      <p class="exp-summary">{e.data.summary}</p>
+                    </div>
+                    <a class="exp-action exp-locked" href="/acceso">Desbloquear →</a>
+                    <button
+                      type="button"
+                      class="exp-action exp-unlock"
+                      data-gated-toggle={e.id}
+                      aria-expanded="false"
+                      hidden
+                    >
+                      Abrir expediente →
+                    </button>
+                  </div>
+                  <div class="exp-secret-body" data-gated-body={e.id} hidden></div>
+                </li>
+              ) : (
+                <li class="exp">
+                  <a class="exp-row exp-row-link" href={`/historias/${e.id}`}>
+                    <span class="exp-code">
+                      {e.data.caseCode}
+                      <small>{e.data.decade ?? e.data.year}</small>
+                    </span>
+                    <div class="exp-body">
+                      <p class="exp-tags">
+                        <span class="tag">{e.data.format === 'diario' ? 'Diario' : 'Crónica / Dossier'}</span>
+                        <span class="tag tag-class">{e.data.clasificacion}</span>
+                      </p>
+                      <h3 class="exp-title">{e.data.title}</h3>
+                      <p class="exp-summary">{e.data.summary}</p>
+                    </div>
+                    <span class="exp-action">Leer →</span>
+                  </a>
+                </li>
+              )
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  </main>
+</Layout>
+
+<script>
+  const desbloqueados = new Set<string>();
+
+  if (document.cookie.includes('-auth-token')) {
+    fetch('/api/desbloqueos', { credentials: 'same-origin' })
+      .then(r => (r.ok ? r.json() : null))
+      .then((data: { nivel: string; slugs: string[] } | null) => {
+        if (!data) return;
+        for (const slug of data.slugs) {
+          desbloqueados.add(slug);
+          const li = document.querySelector<HTMLElement>(`[data-exp-gated="${slug}"]`);
+          if (!li) continue;
+          li.classList.add('is-unlocked');
+          li.querySelector<HTMLElement>('.exp-locked')?.setAttribute('hidden', '');
+          li.querySelector<HTMLElement>('.exp-unlock')?.removeAttribute('hidden');
+        }
+      })
+      .catch(() => {});
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-gated-toggle]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const slug = btn.dataset.gatedToggle ?? '';
+      if (!slug || !desbloqueados.has(slug)) return;
+      const body = document.querySelector<HTMLElement>(`[data-gated-body="${slug}"]`);
+      if (!body) return;
+
+      const isOpen = !body.hidden;
+      if (isOpen) {
+        body.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+        btn.textContent = 'Abrir expediente →';
+        return;
+      }
+
+      body.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      btn.textContent = 'Ocultar expediente';
+
+      if (body.dataset.loaded === 'true') return;
+      body.innerHTML = '<p class="exp-loading">Recuperando expediente del archivo…</p>';
+      try {
+        const res = await fetch(`/api/contenido/expedientes/${encodeURIComponent(slug)}`, { credentials: 'same-origin' });
+        body.innerHTML = await res.text();
+        if (res.ok) {
+          body.dataset.loaded = 'true';
+          fetch('/api/evento', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ tipo: 'expediente_abierto', ref: slug }),
+            keepalive: true,
+          }).catch(() => {});
+        }
+      } catch {
+        body.innerHTML = '<p class="exp-loading">No se pudo recuperar el expediente. Inténtalo de nuevo.</p>';
+      }
+    });
+  });
+</script>
+
+<style>
+  :global(body) {
+    padding-top: var(--nav-height);
+  }
+
+  .chrono-page {
+    max-width: 74rem;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vh, 4.5rem) 2rem 2rem;
+  }
+
+  .page-head {
+    text-align: center;
+    max-width: 52rem;
+    margin: 0 auto 4rem;
+  }
+
+  .lead {
+    margin: 1.5rem auto 0;
+    max-width: 40rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1rem, 1.7vw, 1.2rem);
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .head-count {
+    margin: 1rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .era-nav {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem;
+  }
+
+  .era-nav a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 2px;
+    background: rgba(21, 17, 15, 0.7);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .era-nav a:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .era-nav a span {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .era-nav a strong {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 4.5rem;
+  }
+
+  .era {
+    display: grid;
+    grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(217, 162, 78, 0.2);
+    scroll-margin-top: calc(var(--nav-height) + 1rem);
+  }
+
+  .era-head {
+    position: sticky;
+    top: calc(var(--nav-height) + 1.5rem);
+  }
+
+  .era-decade {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(4rem, 7vw, 6.2rem);
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    color: var(--gold);
+  }
+
+  .era-decade span {
+    font-size: 0.45em;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--gold-dim);
+  }
+
+  .era-label {
+    margin: 0.75rem 0 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .era-title {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    color: var(--text-main);
+  }
+
+  .era-lead {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.98rem;
+    line-height: 1.5;
+    color: var(--green-soft);
+  }
+
+  .era-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .exp {
+    border: 1px solid rgba(217, 162, 78, 0.22);
+    border-radius: 3px;
+    background: var(--bg-surface);
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+  }
+
+  .exp:not(.exp-clasificado):hover {
+    border-color: var(--gold);
+  }
+
+  .exp-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+    gap: 0.75rem 1.25rem;
+    align-items: center;
+    padding: 1.2rem 1.35rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .exp-code {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .exp-code small {
+    font-size: 0.58rem;
+    color: var(--text-faint);
+  }
+
+  .exp-tags {
+    margin: 0 0 0.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.14rem 0.45rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 2px;
+    color: var(--text-muted);
+  }
+
+  .tag-class {
+    color: var(--blood-soft);
+  }
+
+  .tag-clasificado {
+    color: var(--blood-soft);
+    border-color: var(--blood-soft);
+    border-style: dashed;
+  }
+
+  .tag-nivel {
+    color: var(--text-faint);
+  }
+
+  .exp-title {
+    margin: 0 0 0.3rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    line-height: 1.18;
+    color: var(--gold);
+  }
+
+  .exp-summary {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .exp-action {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--green-line);
+    border-radius: 2px;
+    color: var(--green-soft);
+    background: transparent;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .exp-row-link:hover .exp-action,
+  .exp-action:hover {
+    background: var(--green);
+    color: var(--bg-deep);
+    border-color: var(--green);
+  }
+
+  .exp-clasificado {
+    border-style: dashed;
+    background: rgba(21, 17, 15, 0.5);
+  }
+
+  .exp-clasificado .exp-title {
+    color: var(--text-muted);
+  }
+
+  .exp-clasificado .exp-title s {
+    text-decoration-color: var(--blood-soft);
+    text-decoration-thickness: 2px;
+  }
+
+  .exp-locked {
+    border-color: var(--gold-line);
+    color: var(--gold-soft);
+  }
+
+  .exp-clasificado.is-unlocked {
+    border-style: solid;
+    border-color: var(--green-line);
+    background: var(--bg-surface);
+  }
+
+  .exp-clasificado.is-unlocked .exp-title {
+    color: var(--gold);
+  }
+
+  .exp-clasificado.is-unlocked .exp-title s {
+    text-decoration: none;
+  }
+
+  .exp-clasificado.is-unlocked .tag-clasificado {
+    color: var(--green-soft);
+    border-color: var(--green-line);
+    border-style: solid;
+  }
+
+  .exp-secret-body {
+    padding: 1.5rem 1.75rem 2rem;
+    border-top: 1px solid var(--gold-line);
+    background: var(--papel);
+    color: #252220;
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .exp-secret-body :global(p) {
+    margin: 0 0 1rem;
+  }
+
+  .exp-secret-body :global(h3) {
+    font-family: var(--font-display);
+    color: #795722;
+  }
+
+  .exp-loading {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: #58564e;
+  }
+
+  @media (max-width: 900px) {
+    .era {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .era-head {
+      position: static;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .chrono-page {
+      padding-inline: 1.25rem;
+    }
+    .exp-row {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    .exp-action {
+      justify-self: start;
+    }
+  }
+</style>

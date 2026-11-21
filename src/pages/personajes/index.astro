@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import CharacterCard from '../../components/CharacterCard.astro';
+
+const characters = (await getCollection('characters')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<Layout
+  title="Personajes — Boke Noir"
+  description="Fichas de quienes habitan el universo Boke Noir en la Costa del Sol."
+>
+  <main class="personajes-page">
+    <header class="page-head">
+      <p class="eyebrow">Quienes habitan esta costa</p>
+      <h1 class="display-title">
+        <span class="gold">Los</span> <span class="light">personajes</span>
+      </h1>
+      <div class="ornament-line"></div>
+      <p class="lead">
+        Unos se dejan fotografiar; otros, por oficio, no. Cada ficha reúne lo que se puede confirmar sin arruinar el misterio.
+      </p>
+    </header>
+
+    <div class="grid">
+      {characters.map(character => (
+        <CharacterCard character={character} variant="grid" />
+      ))}
+    </div>
+  </main>
+</Layout>
+
+<style>
+  :global(body) {
+    padding-top: var(--nav-height);
+  }
+
+  .personajes-page {
+    padding: clamp(2.5rem, 6vh, 4.5rem) 2rem 2rem;
+    max-width: 78rem;
+    margin: 0 auto;
+  }
+
+  .page-head {
+    text-align: center;
+    max-width: 42rem;
+    margin: 0 auto clamp(2.5rem, 5vh, 3.75rem);
+  }
+
+  .lead {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1rem, 1.7vw, 1.2rem);
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 1.5rem auto 0;
+  }
+
+  /* Grid responsive sin desbordamiento horizontal en escritorio */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1.5rem;
+    width: 100%;
+  }
+
+  @media (max-width: 600px) {
+    .personajes-page {
+      padding-inline: 1.25rem;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

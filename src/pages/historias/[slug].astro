@@ -1,0 +1,564 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import ComicReader from '../../components/ComicReader.astro';
+import HypothesisPrompt from '../../components/HypothesisPrompt.astro';
+import { getPublicStories, type PublicStory } from '../../lib/stories';
+
+export const getStaticPaths = (async () => {
+  const stories = await getPublicStories();
+  return stories.map((story, idx) => ({
+    params: { slug: story.slug },
+    props: {
+      story,
+      prevStory: idx > 0 ? { slug: stories[idx - 1].slug, title: stories[idx - 1].title } : null,
+      nextStory: idx < stories.length - 1 ? { slug: stories[idx + 1].slug, title: stories[idx + 1].title } : null,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  story: PublicStory;
+  prevStory: { slug: string; title: string } | null;
+  nextStory: { slug: string; title: string } | null;
+}
+
+const { story, prevStory, nextStory } = Astro.props;
+
+const renderedExp = story.expedienteEntry ? await render(story.expedienteEntry) : null;
+const ExpContent = renderedExp?.Content ?? null;
+
+const [allCharacters, allNovels] = await Promise.all([
+  getCollection('characters'),
+  getCollection('novels'),
+]);
+
+const relatedChars = story.relatedCharacters
+  .map(slug => allCharacters.find(c => c.id === slug))
+  .filter((c): c is CollectionEntry<'characters'> => c !== undefined);
+
+const relatedNovel = story.relatedNovel
+  ? allNovels.find(n => n.id === story.relatedNovel)
+  : undefined;
+
+const hasSlides = story.slides.length > 0;
+const hasProse = story.proseParagraphs.length > 0;
+const hasComic = story.kind === 'comic' && story.comicPanels.length > 0;
+const showContextBlock = Boolean(ExpContent && (hasSlides || hasProse) && story.slug !== 'el-pacto');
+---
+
+<Layout
+  title={`${story.title} — Historias · Boke Noir`}
+  description={story.summary}
+  ogImage={story.cover ?? undefined}
+>
+  <article
+    class="story-page"
+    data-track-story={story.trackAsExpediente ? story.slug : undefined}
+  >
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+      <a href="/">Inicio</a>
+      <span class="sep">·</span>
+      <a href="/historias">Historias</a>
+      <span class="sep">·</span>
+      <span class="current">{story.title}</span>
+    </nav>
+
+    <header class="story-head">
+      <p class="story-eyebrow">
+        {story.eyebrow}
+        {story.caseCode && <> · <span>{story.caseCode}</span></>}
+      </p>
+      <h1 class="story-title">{story.title}</h1>
+      <p class="story-era">{story.era}</p>
+      <p class="story-lead">{story.summary}</p>
+    </header>
+
+    <!-- 1. Formato Cómic (casos canónicos en viñetas) -->
+    {hasComic && (
+      <div class="story-body story-body-wide">
+        <ComicReader title={story.title} panels={story.comicPanels} />
+      </div>
+    )}
+
+    <!-- 2. Formato Crónica 35mm por escenas (8 crónicas históricas) -->
+    {hasSlides && (
+      <div class="story-body story-sequence">
+        {story.slides.map((slide, index) => (
+          <section class="seq-scene">
+            <header class="seq-head">
+              <span class="seq-num">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <p class="seq-year">{slide.anio}</p>
+                <h2 class="seq-title">{slide.titulo}</h2>
+              </div>
+            </header>
+
+            {slide.imagen && (
+              <figure class={`seq-figure shot-t-${slide.tratamiento}`}>
+                <img src={slide.imagen} alt={slide.alt ?? slide.titulo} loading={index === 0 ? 'eager' : 'lazy'} />
+              </figure>
+            )}
+
+            <p class="seq-text">{slide.texto}</p>
+          </section>
+        ))}
+      </div>
+    )}
+
+    <!-- 3. Formato Relato canónico en prosa (El Pacto) -->
+    {hasProse && (
+      <div class="story-body story-prose">
+        {story.cover && (
+          <figure class="prose-cover">
+            <img src={story.cover} alt={`Ilustración de ${story.title}`} class={`shot-t-${story.tratamiento}`} />
+            <figcaption>Imagen recreada · ficción del universo Boke Noir</figcaption>
+          </figure>
+        )}
+
+        {story.proseParagraphs.map(paragraph => (
+          <p>{paragraph}</p>
+        ))}
+
+        {story.proseQuote && (
+          <blockquote class="prose-quote">«{story.proseQuote}»</blockquote>
+        )}
+      </div>
+    )}
+
+    <!-- 4. Formato Diario / Dossier en markdown -->
+    {!hasComic && !hasSlides && !hasProse && ExpContent && (
+      <div class="story-body story-markdown">
+        <ExpContent />
+      </div>
+    )}
+
+    <!-- Contexto documental y conexiones del expediente (sin drawers paralelos) -->
+    {(showContextBlock || relatedChars.length > 0 || relatedNovel) && (
+      <aside class="story-context" aria-labelledby="context-title">
+        <h2 id="context-title" class="context-heading">Contexto y conexiones en el archivo</h2>
+
+        {showContextBlock && ExpContent && (
+          <div class="context-doc">
+            <ExpContent />
+          </div>
+        )}
+
+        <div class="context-links">
+          {relatedNovel && (
+            <a class="context-pill context-pill-primary" href={`/novelas/${relatedNovel.id}`}>
+              Novela relacionada · {relatedNovel.data.title} →
+            </a>
+          )}
+          {relatedChars.map(char => (
+            <a class="context-pill" href={`/personajes/${char.id}`}>
+              Personaje · {char.data.name}
+            </a>
+          ))}
+          <a class="context-pill" href="/cronologia">Ver en la cronología 1960–2026</a>
+        </div>
+      </aside>
+    )}
+
+    <!-- Tablón de hipótesis contextual -->
+    <HypothesisPrompt
+      refSlug={story.slug}
+      refLabel={story.title}
+      question={story.preguntaAbierta}
+    />
+
+    <!-- Navegación continua entre historias -->
+    <nav class="story-pager" aria-label="Otras historias">
+      {prevStory ? (
+        <a class="pager-link" href={`/historias/${prevStory.slug}`}>
+          <span class="pager-dir">← Anterior</span>
+          <strong>{prevStory.title}</strong>
+        </a>
+      ) : (
+        <span />
+      )}
+      {nextStory && (
+        <a class="pager-link pager-next" href={`/historias/${nextStory.slug}`}>
+          <span class="pager-dir">Siguiente →</span>
+          <strong>{nextStory.title}</strong>
+        </a>
+      )}
+    </nav>
+  </article>
+</Layout>
+
+<script>
+  // Registra lectura de expediente para usuarios autenticados (progreso Iniciado → Cómplice)
+  const root = document.querySelector<HTMLElement>('[data-track-story]');
+  const slug = root?.dataset.trackStory;
+  if (slug && document.cookie.includes('-auth-token')) {
+    fetch('/api/evento', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ tipo: 'expediente_abierto', ref: slug }),
+      keepalive: true,
+    }).catch(() => {});
+  }
+</script>
+
+<style>
+  :global(body) {
+    padding-top: var(--nav-height);
+  }
+
+  .story-page {
+    max-width: 54rem;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 2rem;
+  }
+
+  .breadcrumb {
+    margin-bottom: 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .breadcrumb a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--gold);
+  }
+
+  .breadcrumb .sep {
+    margin: 0 0.65rem;
+  }
+
+  .breadcrumb .current {
+    color: var(--gold);
+  }
+
+  .story-head {
+    padding-bottom: 2.25rem;
+    border-bottom: 1px solid var(--gold-line);
+    margin-bottom: 2.75rem;
+  }
+
+  .story-eyebrow {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .story-eyebrow span {
+    color: var(--text-faint);
+  }
+
+  .story-title {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 5.5vw, 3.6rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: var(--gold);
+  }
+
+  .story-era {
+    margin: 0 0 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+  }
+
+  .story-lead {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.08rem, 2vw, 1.32rem);
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  /* ---------- SECUENCIA 35MM ---------- */
+  .story-sequence {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+  }
+
+  .seq-scene {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .seq-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .seq-num {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.14em;
+    color: var(--gold-dim);
+  }
+
+  .seq-year {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .seq-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+    line-height: 1.15;
+    color: var(--text-main);
+  }
+
+  .seq-figure,
+  .prose-cover {
+    margin: 0;
+    border: 1px solid var(--gold-line);
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-card-soft);
+  }
+
+  .seq-figure img,
+  .prose-cover img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .prose-cover figcaption {
+    padding: 0.55rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    border-top: 1px solid rgba(217, 162, 78, 0.16);
+  }
+
+  .shot-t-bn img,
+  img.shot-t-bn {
+    filter: grayscale(0.88) contrast(1.08) sepia(0.1);
+  }
+
+  .shot-t-sepia img,
+  img.shot-t-sepia {
+    filter: sepia(0.32) contrast(1.05);
+  }
+
+  .shot-t-desvaido img,
+  img.shot-t-desvaido {
+    filter: saturate(0.82) contrast(1.04);
+  }
+
+  .seq-text {
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.8;
+    color: var(--text-main);
+    max-width: 42rem;
+  }
+
+  /* ---------- PROSA Y MARKDOWN ---------- */
+  .story-prose,
+  .story-markdown {
+    font-size: 1.08rem;
+    line-height: 1.82;
+    color: var(--text-main);
+  }
+
+  .story-prose p,
+  .story-markdown :global(p) {
+    margin: 0 0 1.4rem;
+  }
+
+  .prose-cover {
+    margin-bottom: 2.25rem;
+  }
+
+  .prose-quote {
+    margin: 2rem 0 0;
+    padding: 1rem 1.4rem;
+    border-left: 2px solid var(--gold);
+    background: rgba(217, 162, 78, 0.06);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.25rem;
+    color: var(--gold-soft);
+  }
+
+  .story-markdown :global(h3) {
+    margin: 2.25rem 0 0.85rem;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    color: var(--gold);
+  }
+
+  .story-markdown :global(img) {
+    width: 100%;
+    height: auto;
+    margin: 1.5rem 0;
+    border: 1px solid var(--gold-line);
+    border-radius: 3px;
+  }
+
+  .story-markdown :global(blockquote) {
+    margin: 1.5rem 0;
+    padding: 0.9rem 1.2rem;
+    border-left: 2px solid var(--blood-soft);
+    background: rgba(139, 34, 56, 0.08);
+    font-size: 0.94rem;
+    color: var(--text-muted);
+  }
+
+  .story-markdown :global(blockquote p) {
+    margin: 0;
+  }
+
+  .story-markdown :global(strong) {
+    color: var(--gold-soft);
+  }
+
+  /* ---------- CONTEXTO Y CONEXIONES ---------- */
+  .story-context {
+    margin-top: 4rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--gold-line);
+  }
+
+  .context-heading {
+    margin: 0 0 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .context-doc {
+    margin-bottom: 1.75rem;
+    padding: 1.25rem 1.5rem;
+    border-left: 2px solid var(--gold-line);
+    background: rgba(21, 17, 15, 0.6);
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+
+  .context-doc :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .context-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .context-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.55rem 0.95rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 2px;
+    color: var(--text-main);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+
+  .context-pill:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(217, 162, 78, 0.08);
+  }
+
+  .context-pill-primary {
+    border-color: var(--green-line);
+    color: var(--green-soft);
+  }
+
+  .context-pill-primary:hover {
+    border-color: var(--green);
+    background: var(--green);
+    color: var(--bg-deep);
+  }
+
+  /* ---------- PAGER ---------- */
+  .story-pager {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(217, 162, 78, 0.18);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid rgba(217, 162, 78, 0.2);
+    border-radius: 2px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .pager-link:hover {
+    border-color: var(--gold);
+    background: var(--bg-surface);
+  }
+
+  .pager-next {
+    text-align: right;
+  }
+
+  .pager-dir {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+  }
+
+  .pager-link strong {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--gold);
+  }
+
+  @media (max-width: 640px) {
+    .story-pager {
+      grid-template-columns: 1fr;
+    }
+    .pager-next {
+      text-align: left;
+    }
+  }
+</style>

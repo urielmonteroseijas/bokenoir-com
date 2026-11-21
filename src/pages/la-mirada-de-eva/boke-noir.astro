@@ -1,0 +1,87 @@
+---
+/**
+ * Sección BOKE NOIR del programa: emisiones publicadas de Eva Hernández.
+ * Muestra únicamente episodios reales disponibles (sin filas vacías de "próximamente").
+ */
+import Layout from '../../layouts/Layout.astro';
+import ProgramaHeader from '../../components/ProgramaHeader.astro';
+import { programa, episodiosBokeNoir, cabeceraPrograma } from '../../data/laMiradaDeEva';
+import '../../styles/programa.css';
+
+const disponibles = episodiosBokeNoir.filter(e => e.status === 'disponible');
+---
+
+<Layout
+  title={`Boke Noir — ${programa.title} · Boke Noir`}
+  description="Emisiones disponibles de Eva Hernández presentando el universo Boke Noir."
+>
+  <main class="prog" data-surface="papel" data-voice="eva">
+    <div class="prog-inner">
+      <ProgramaHeader active="boke-noir" />
+
+      <div class="prog-heading">
+        <div>
+          <p class="eyebrow">BN · Sección Boke Noir</p>
+          <h2>Emisiones <strong>disponibles.</strong></h2>
+        </div>
+        <p>La mirada de Eva sobre el universo y las claves del archivo.</p>
+      </div>
+
+      {disponibles.map(ep => (
+        <article class="bn-episode">
+          <div class="prog-tv" data-surface="noche" data-voice="eva">
+            <video controls preload="none" playsinline poster={ep.poster}>
+              <source src={ep.video} type="video/mp4" />
+            </video>
+            <div class="prog-tv-caption">
+              <p class="tv-code">{ep.code} · Disponible</p>
+              <p class="tv-line">{ep.title}</p>
+            </div>
+          </div>
+          <p class="bn-episode-desc">{ep.description}</p>
+        </article>
+      ))}
+
+      <section aria-labelledby="bn-cabecera">
+        <div class="prog-heading">
+          <div>
+            <p class="eyebrow">{cabeceraPrograma.code}</p>
+            <h2 id="bn-cabecera">{cabeceraPrograma.title}</h2>
+          </div>
+          <p>La sintonía del programa.</p>
+        </div>
+        <div class="prog-tv bn-cabecera" data-surface="noche" data-voice="eva">
+          <video controls preload="none" playsinline poster={cabeceraPrograma.poster}>
+            <source src={cabeceraPrograma.video} type="video/mp4" />
+          </video>
+        </div>
+      </section>
+
+      <aside class="prog-note">
+        <span>Una nota antes de entrar</span>
+        <p>
+          Eva Hernández es un personaje ficticio de Boke Noir. Esta sección presenta el proyecto; las crónicas narradas dentro de la ficción se identifican como tales en la sección <a href={`${programa.base}/noticias`}>Noticias</a>.
+        </p>
+      </aside>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .bn-episode {
+    margin-top: 1.5rem;
+  }
+  .bn-episode-desc {
+    margin: 0.85rem 0 0;
+    max-width: 40rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .bn-cabecera {
+    margin-top: 1.25rem;
+    max-width: 34rem;
+  }
+</style>

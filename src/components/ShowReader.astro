@@ -1,4 +1,4 @@
----
+﻿---
 import { showreaderBooks } from '../data/showreaderData';
 import type { BookShowReader } from '../data/showreaderData';
 
@@ -25,7 +25,7 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     <!-- ==========================================
          PANTALLA 1: ÍNDICE DE NOVELA
          ========================================== -->
-    <div class="sr-screen sr-screen-index active" data-screen="index">
+    <div class="sr-screen sr-screen-index" data-screen="index">
       <header class="sr-header">
         <span class="sr-header-left font-mono">SHOWREADER</span>
         <h2 id={`showreader-title-${bookId}`} class="sr-header-center font-display">{book.title} — {book.kind === 'collection' ? 'CRONOLOGÍA' : 'ÍNDICE DE NOVELA'}</h2>
@@ -73,70 +73,8 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       </main>
     </div>
 
-    <!-- ==========================================
-         PANTALLA 2: FICHA DE ESCENA (CARD SPLIT)
-         ========================================== -->
-    <div class="sr-screen sr-screen-scene-card" data-screen="scene-card">
-      <header class="sr-header">
-        <span class="sr-header-left font-mono">SHOWREADER</span>
-        <h2 class="sr-header-center font-display active-block-title">Las reglas de la noche</h2>
-        <button class="sr-header-right btn-to-index font-mono">ÍNDICE NOVELA</button>
-      </header>
-      
-      <main class="sr-main scene-layout">
-        <div class="scene-card">
-          <!-- Mitad Izquierda: Ilustración -->
-          <div class="scene-card-visual">
-            <img class="active-scene-illustration" src="/images/characters/detective-despacho.jpg" alt="Ilustración de la escena" />
-            <span class="scene-pov-badge font-mono">POV · EL DETECTIVE</span>
-          </div>
-          
-          <!-- Mitad Derecha: Metadatos y resumen -->
-          <div class="scene-card-details">
-            <p class="active-scene-eyebrow font-mono">ESCENA 00.01 · EL DETECTIVE</p>
-            <h3 class="active-scene-title font-display">Introducción</h3>
-            <p class="active-scene-location font-mono">NOCHE · OFICINA DEL DETECTIVE</p>
-            
-            <p class="active-scene-summary">
-              La novela abre dentro de la cabeza del detective: un hombre acostumbrado al tedio, al cinismo y a los casos de infidelidad que siempre acaban oliendo a dinero.
-            </p>
-            
-            <blockquote class="active-scene-quote font-display">
-              "La vigilancia nocturna es la tarea mas tediosa de un detective."
-            </blockquote>
-            
-            <div class="scene-actions">
-              <button class="btn-read-scene-now">LEER ESCENA</button>
-              
-              <!-- Botones circulares decorativos del prototipo -->
-              <div class="scene-deco-buttons">
-                <button class="btn-deco" title="Anotaciones">AN</button>
-                <button class="btn-deco" title="Visuales">VI</button>
-                <button class="btn-deco" title="Información">IN</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </main>
-      
-      <footer class="sr-footer">
-        <button class="btn-prev-scene footer-arrow" aria-label="Escena anterior">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <div class="footer-pagination">
-          <span class="active-scene-pagination font-mono">1 / 4</span>
-          <span class="active-scene-subtitle font-mono">00.01 · EL DETECTIVE</span>
-        </div>
-        <button class="btn-next-scene footer-arrow" aria-label="Escena siguiente">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l6 6-6 6"/></svg>
-        </button>
-      </footer>
-    </div>
-
-    <!-- ==========================================
-         PANTALLA 3: LECTOR INMERSIVO
-         ========================================= -->
-    <div class="sr-screen sr-screen-reader" data-screen="reader">
+    <!-- PANTALLA 2: LECTOR INMERSIVO (directo al texto) -->
+    <div class="sr-screen sr-screen-reader active" data-screen="reader">
       <header class="sr-header reader-simple-header">
         <div class="reader-header-title-group">
           <h2 class="reader-header-book-title font-display active-reader-block-title">{book.title}</h2>
@@ -751,34 +689,8 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
     color: var(--sr-bg);
   }
   
-  .scene-deco-buttons {
-    display: flex;
-    gap: 0.5rem;
-  }
-  
-  .btn-deco {
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    border: 1px solid var(--sr-border);
-    background: transparent;
-    color: var(--sr-text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-  .btn-deco:hover {
-    border-color: var(--sr-gold);
-    color: var(--sr-gold);
-    background: var(--sr-gold-dim);
-  }
-
   /* ==========================================
-     PANTALLA 3: ESTILOS DE LECTOR
+     PANTALLA 2: ESTILOS DE LECTOR
      ========================================== */
   .reader-layout {
     width: 100%;
@@ -2197,11 +2109,11 @@ const totalScenes = book.blocks.reduce((acc, b) => acc + b.scenes.length, 0);
       if (!dialog.open) dialog.showModal();
       const initialScreen = trigger instanceof HTMLElement && trigger.dataset.readerStart
         ? trigger.dataset.readerStart
-        : (book.kind === 'episode' || book.kind === 'collection' ? 'reader' : 'index');
+        : 'reader';
       if (initialScreen === 'reader') readingStarted = true;
       const continueButton = dialog.querySelector('.btn-continue-reading');
       if (continueButton instanceof HTMLButtonElement) continueButton.hidden = !readingStarted;
-      changeScreen(initialScreen === 'reader' ? 'reader' : 'index');
+      changeScreen(initialScreen === 'index' ? 'index' : 'reader');
       updateIllustrationControlLabel();
       dialog.querySelector('[data-reader-close]')?.focus();
     }

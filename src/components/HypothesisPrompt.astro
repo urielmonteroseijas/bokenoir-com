@@ -1,0 +1,426 @@
+---
+/**
+ * Bloque contextual del Tablón de Hipótesis al pie de cada historia o novela.
+ *   - Muestra la pregunta abierta de la pieza.
+ *   - Carga dinámicamente las hipótesis destacadas (públicas, sin correos) desde /api/hipotesis.
+ *   - Si el lector tiene sesión activa en Supabase, ofrece formulario inline directo;
+ *     si es visitante, invita a registrarse gratis para participar.
+ */
+interface Props {
+  /** Slug o referencia del caso/historia/novela */
+  refSlug: string;
+  /** Etiqueta legible de la pieza */
+  refLabel: string;
+  /** Pregunta abierta que dispara las hipótesis */
+  question: string;
+}
+
+const { refSlug, refLabel, question } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<section
+  class="hp-box"
+  id="hipotesis-caso"
+  data-hp-root
+  data-hp-ref={refSlug}
+  data-hp-next={currentPath}
+  aria-labelledby="hp-heading"
+>
+  <header class="hp-head">
+    <p class="hp-eyebrow">Tablón de hipótesis · {refLabel}</p>
+    <h2 id="hp-heading" class="hp-question">{question}</h2>
+    <p class="hp-sub">
+      Las teorías aprobadas se publican aquí con tu alias. Aportar una hipótesis cuenta en tu progreso hacia <strong>Cómplice</strong>.
+    </p>
+  </header>
+
+  <div class="hp-list-wrap" data-hp-list>
+    <p class="hp-loading">Consultando el archivo de hipótesis…</p>
+  </div>
+
+  <!-- Estado visitante (por defecto en HTML estático) -->
+  <div class="hp-cta-anon" data-hp-anon>
+    <p>¿Tienes otra lectura de los hechos? Crea una cuenta gratuita para dejar tu hipótesis y desbloquear expedientes clasificados.</p>
+    <div class="hp-cta-actions">
+      <a class="hp-btn-primary" href={`/acceso?next=${encodeURIComponent(`${currentPath}#hipotesis-caso`)}`}>
+        Entrar para dejar tu hipótesis →
+      </a>
+      <a class="hp-btn-link" href="/hipotesis">Ver todo el tablón</a>
+    </div>
+  </div>
+
+  <!-- Estado autenticado (activado por JS si hay sesión de Supabase) -->
+  <form class="hp-form" data-hp-form hidden>
+    <label for={`hp-text-${refSlug}`}>Tu hipótesis sobre «{refLabel}»</label>
+    <textarea
+      id={`hp-text-${refSlug}`}
+      name="texto"
+      required
+      minlength="10"
+      maxlength="2000"
+      rows="3"
+      placeholder="Yo creo que…"
+    ></textarea>
+    <div class="hp-form-foot">
+      <button type="submit" class="hp-btn-primary">Enviar al archivo</button>
+      <a class="hp-btn-link" href="/hipotesis">Ver todo el tablón</a>
+    </div>
+    <p class="hp-status" data-hp-status role="status" hidden></p>
+  </form>
+</section>
+
+<script>
+  const NIVEL_TEXT: Record<string, string> = {
+    iniciado: 'Iniciado',
+    complice: 'Cómplice',
+    cronista: 'Cronista',
+  };
+
+  function escapeHtml(s: string): string {
+    return s
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function formatDate(iso: string): string {
+    try {
+      return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch {
+      return '';
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-hp-root]').forEach(root => {
+    const ref = root.dataset.hpRef ?? '';
+    const listWrap = root.querySelector<HTMLElement>('[data-hp-list]');
+    const anonBox = root.querySelector<HTMLElement>('[data-hp-anon]');
+    const form = root.querySelector<HTMLFormElement>('[data-hp-form]');
+    const status = root.querySelector<HTMLElement>('[data-hp-status]');
+
+    // 1. Cargar hipótesis destacadas públicas para esta referencia
+    fetch(`/api/hipotesis?ref=${encodeURIComponent(ref)}`)
+      .then(r => (r.ok ? r.json() : { items: [] }))
+      .then((data: { items: Array<{ alias: string; nivel: string; texto: string; nota_archivo?: string | null; nota_autor?: string | null; created_at: string }> }) => {
+        if (!listWrap) return;
+        const items = (data.items ?? []).slice(0, 4);
+        if (items.length === 0) {
+          listWrap.innerHTML = '<p class="hp-empty">Todavía no hay ninguna hipótesis destacada en este caso. Puedes abrir el expediente.</p>';
+          return;
+        }
+        listWrap.innerHTML = `<ul class="hp-list">${items
+          .map(
+            item => `<li class="hp-item">
+              <div class="hp-item-meta">
+                <strong>${escapeHtml(item.alias)}</strong>
+                <span class="hp-badge">${escapeHtml(NIVEL_TEXT[item.nivel] ?? item.nivel)}</span>
+                <time>${escapeHtml(formatDate(item.created_at))}</time>
+              </div>
+              <p class="hp-item-text">${escapeHtml(item.texto)}</p>
+              ${
+                item.nota_archivo
+                  ? `<aside class="hp-reply"><span class="hp-reply-author">${escapeHtml(item.nota_autor || 'Archivo')}</span><p>${escapeHtml(item.nota_archivo)}</p></aside>`
+                  : ''
+              }
+            </li>`,
+          )
+          .join('')}</ul>`;
+      })
+      .catch(() => {
+        if (listWrap) listWrap.innerHTML = '<p class="hp-empty">El archivo de hipótesis no responde en este momento.</p>';
+      });
+
+    // 2. Detectar sesión para habilitar envío directo
+    if (document.cookie.includes('-auth-token')) {
+      fetch('/api/yo', { credentials: 'same-origin' })
+        .then(r => (r.ok ? r.json() : null))
+        .then((data: { user: { alias: string | null } | null } | null) => {
+          if (!data?.user) return;
+          anonBox?.setAttribute('hidden', '');
+          form?.removeAttribute('hidden');
+        })
+        .catch(() => {});
+    }
+
+    // 3. Envío AJAX limpio sin recargar la lectura
+    form?.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const textarea = form.querySelector<HTMLTextAreaElement>('textarea[name="texto"]');
+      const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const texto = textarea?.value.trim() ?? '';
+      if (texto.length < 10) {
+        if (status) {
+          status.textContent = 'Escribe al menos 10 caracteres para registrar tu hipótesis.';
+          status.className = 'hp-status is-error';
+          status.hidden = false;
+        }
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const res = await fetch('/api/hipotesis', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ texto, ref }),
+        });
+        const payload = await res.json().catch(() => ({ ok: false }));
+        if (res.ok && payload.ok) {
+          if (textarea) textarea.value = '';
+          if (status) {
+            status.textContent = 'Hipótesis recibida. Pasará por moderación del Archivo antes de destacarse en el tablón.';
+            status.className = 'hp-status is-ok';
+            status.hidden = false;
+          }
+        } else if (status) {
+          status.textContent = 'No se pudo enviar la hipótesis. Inténtalo de nuevo.';
+          status.className = 'hp-status is-error';
+          status.hidden = false;
+        }
+      } catch {
+        if (status) {
+          status.textContent = 'Error de conexión al enviar la hipótesis.';
+          status.className = 'hp-status is-error';
+          status.hidden = false;
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .hp-box {
+    margin-top: 4rem;
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    border: 1px solid var(--gold-line);
+    background: var(--bg-surface);
+    border-radius: 3px;
+  }
+
+  .hp-eyebrow {
+    margin: 0 0 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .hp-question {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--gold);
+  }
+
+  .hp-sub {
+    margin: 0 0 1.5rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .hp-sub strong {
+    color: var(--text-main);
+  }
+
+  .hp-loading,
+  :global(.hp-empty) {
+    margin: 0 0 1.5rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  :global(.hp-list) {
+    list-style: none;
+    margin: 0 0 1.75rem;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  :global(.hp-item) {
+    padding: 1rem 1.2rem;
+    border: 1px solid rgba(217, 162, 78, 0.18);
+    background: rgba(10, 8, 7, 0.45);
+    border-radius: 2px;
+  }
+
+  :global(.hp-item-meta) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  :global(.hp-item-meta strong) {
+    color: var(--gold-soft);
+  }
+
+  :global(.hp-badge) {
+    padding: 0.12rem 0.45rem;
+    border: 1px solid var(--green-line);
+    color: var(--green-soft);
+    font-size: 0.56rem;
+  }
+
+  :global(.hp-item-meta time) {
+    margin-left: auto;
+    color: var(--text-faint);
+  }
+
+  :global(.hp-item-text) {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--text-main);
+  }
+
+  :global(.hp-reply) {
+    margin-top: 0.85rem;
+    padding: 0.7rem 0.95rem;
+    border-left: 2px solid var(--gold);
+    background: rgba(217, 162, 78, 0.06);
+  }
+
+  :global(.hp-reply-author) {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  :global(.hp-reply p) {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    line-height: 1.5;
+  }
+
+  .hp-cta-anon {
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(217, 162, 78, 0.16);
+  }
+
+  .hp-cta-anon p {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .hp-cta-actions,
+  .hp-form-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .hp-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.72rem 1.2rem;
+    background: var(--green);
+    border: 1px solid var(--green);
+    border-radius: 2px;
+    color: var(--bg-deep);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .hp-btn-primary:hover {
+    background: var(--green-soft);
+    border-color: var(--green-soft);
+  }
+
+  .hp-btn-link {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold-line);
+    padding-bottom: 0.15rem;
+  }
+
+  .hp-btn-link:hover {
+    color: var(--gold-soft);
+    border-bottom-color: var(--gold-soft);
+  }
+
+  .hp-form {
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(217, 162, 78, 0.16);
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .hp-form label {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+  }
+
+  .hp-form textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 2px;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  .hp-form textarea:focus {
+    outline: 2px solid var(--green-soft);
+    outline-offset: 2px;
+  }
+
+  .hp-status {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+  }
+
+  .hp-status.is-ok {
+    color: var(--green-soft);
+  }
+
+  .hp-status.is-error {
+    color: var(--blood-soft);
+  }
+</style>

@@ -25,7 +25,7 @@ voice:
   chapter: 'capítulo 03'
 orbital: null
 order: 1
-canal: '/expedientes/diario-reglas-01'
+canal: '/historias/diario-reglas-01'
 canalLabel: 'Lee su diario'
 spoilerNote: |
   Anonimato canónico obligatorio. Su nombre nunca aparece en las novelas.

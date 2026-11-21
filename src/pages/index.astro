@@ -1,434 +1,257 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import ShowReader from '../components/ShowReader.astro';
-import { showreaderBooks } from '../data/showreaderData';
-import { sequenceReaderBook } from '../lib/sequenceReader';
+import NovelCard from '../components/NovelCard.astro';
+import { getPublicStories } from '../lib/stories';
 
-// ---------- Collections ----------
 const allNovels = (await getCollection('novels')).sort(
   (a, b) => a.data.order - b.data.order,
 );
-// Cuentan los públicos y los clasificados (el archivo es mayor de lo que se lee); los ocultos, no.
-const allExpedientes = (await getCollection('expedientes'))
-  .filter(e => e.data.visibilidad !== 'oculto')
-  .sort((a, b) => a.data.order - b.data.order);
-const pacto = allExpedientes.find(e => e.id === 'el-pacto');
-const eva = (await getCollection('characters')).find(c => c.id === 'eva-hernandez');
-const presentNovels = allNovels.map(n => ({
-  id: n.id,
-  title: n.data.title,
-  status: n.data.status,
-  cover: n.data.cover,
-  tagline: n.data.tagline,
-  amazonUrl: n.data.amazonUrl,
-  published: n.data.status === 'publicada',
-  reader: showreaderBooks.find(book => book.bookId === n.id),
-}));
+const allCharacters = await getCollection('characters');
+const allExpedientes = (await getCollection('expedientes')).filter(
+  e => e.data.visibilidad !== 'oculto',
+);
+const clasificadosCount = allExpedientes.filter(e => e.data.visibilidad === 'clasificado').length;
 
-// ---------- Pantalla 02 · Eva te recibe ----------
-const evaPortrait = '/images/characters/eva-presenter.png';
+const stories = await getPublicStories();
+const featuredStory =
+  stories.find(s => s.slug === 'la-tormenta-perfecta') ??
+  stories.find(s => s.slug === 'el-pacto') ??
+  stories[0];
 
-// ---------- Episodios · historias disponibles por interés, no por fecha ----------
-import { existsSync } from 'node:fs';
-import path from 'node:path';
-const secuencias = (await getCollection('secuencias')).filter(s => s.data.visibilidad === 'publico');
-const episodeOf = (s: (typeof secuencias)[number]) => {
-    const primera = s.data.slides.find(sl => sl.imagen && existsSync(path.join(process.cwd(), 'public', sl.imagen.replace(/^\//, ''))));
-    const disponibles = s.data.slides.filter(sl => (sl.video && existsSync(path.join(process.cwd(), 'public', sl.video.replace(/^\//, '')))) || (sl.imagen && existsSync(path.join(process.cwd(), 'public', sl.imagen.replace(/^\//, ''))))).length;
-    return {
-      id: s.id,
-      title: s.data.title,
-      intro: s.data.intro,
-      total: s.data.slides.length,
-      media: disponibles,
-      src: primera?.imagen ?? null,
-      trat: primera?.tratamiento ?? s.data.tratamiento,
-      expediente: s.data.expediente ?? null,
-      reader: sequenceReaderBook(s, primera?.imagen ?? '/images/branding/sello_boke_noir.png'),
-    };
-  };
-const otherEpisodes = secuencias
-  .filter(s => s.id !== 'el-pacto')
-  .map(episodeOf)
-  .sort((a, b) => a.title.localeCompare(b.title, 'es'));
-
+const quickPicks = [
+  stories.find(s => s.slug === 'el-pacto'),
+  stories.find(s => s.slug === 'diario-reglas-01'),
+  stories.find(s => s.slug === 'la-costa-nostra'),
+].filter((s): s is NonNullable<typeof s> => Boolean(s && s.slug !== featuredStory?.slug));
 ---
 
 <Layout
-  title="Boke Noir — Historias criminales de la Costa del Sol"
-  description="Historias criminales de la Costa del Sol. Entra en el presente o descubre cómo comenzó todo."
+  title="Boke Noir — Novela negra y archivos criminales de la Costa del Sol"
+  description="Novelas, crónicas visuales y archivos criminales de la Costa del Sol. Empieza por donde quieras."
 >
-  <!-- ============================================================
-       01 · HERO CINEMATOGRÁFICO · noche · core
-       ============================================================ -->
-  <section class="hero-cine" data-surface="noche">
-    <div class="hero-cine-bg">
-      <img src="/images/hero/costa-noir-hero.png" alt="Marbella de noche en la Costa del Sol" />
-      <div class="hero-cine-scrim"></div>
-      <div class="hero-cine-smoke" aria-hidden="true">
-        <span class="smoke smoke-1"></span>
-        <span class="smoke smoke-2"></span>
-        <span class="smoke smoke-3"></span>
-      </div>
-    </div>
-
-    <div class="hero-cine-content">
-      <p class="hero-cine-eyebrow">Historias criminales de la Costa del Sol</p>
-      <h1 class="hero-cine-title">
-        <span class="bn-gold">BOKE</span><span class="bn-light">NOIR</span>
-      </h1>
-      <p class="hero-cine-sub">
-        Entra en el presente o descubre cómo comenzó todo.
-      </p>
-      <div class="hero-cine-cta">
-        <a class="hero-cine-btn hero-cine-btn-primary" href="#presente">Entrar en el presente</a>
-        <a class="hero-cine-btn hero-cine-btn-ghost" href="/expedientes#expedientes-top">Explorar el pasado</a>
-      </div>
-    </div>
-
-  </section>
-
-  {presentNovels.filter(novel => novel.published && novel.reader).map(novel => <ShowReader bookId={novel.id} />)}
-  {otherEpisodes.map(episode => <ShowReader bookId={episode.id} bookOverride={episode.reader} />)}
-  <ShowReader bookId="el-pacto" />
-
-  <!-- ============================================================
-       02 · EVA TE RECIBE · papel · voz Eva
-       ============================================================ -->
-  <section id="eva-te-recibe" class="screen screen-eva" data-surface="papel" data-voice="eva" aria-labelledby="eva-title-home">
-    <div class="eva-grid">
-      <figure class="eva-figure">
-        <img class="eva-home-portrait" src={evaPortrait} alt="Eva Hernández, periodista, con americana verde petróleo" width="640" height="800" loading="lazy" />
-        <figcaption class="eva-caption">
-          <span>Periodista independiente</span>
-          <span>{eva?.data.name ?? 'Eva Hernández'}</span>
-        </figcaption>
-      </figure>
-
-      <div class="eva-copy">
-        <p class="eyebrow eva-eyebrow">La voz de Boke Noir</p>
-        <h2 id="eva-title-home" class="eva-title">
-          <span>Hay historias</span>
-          <strong>que piden otra mirada.</strong>
-        </h2>
-        <p class="eva-lead">
-          Soy Eva Hernández, periodista independiente. En la Costa del Sol, hasta los silencios tienen versión oficial.
-        </p>
-        <blockquote class="eva-pacto">
-          <p>Yo pregunto quién lo firma.</p>
-        </blockquote>
-        <div class="eva-text">
-          <p>
-            Presento historias, personajes y noticias del universo Boke Noir. La ficción es ficticia; los intereses suelen sonar conocidos.
-          </p>
-          <p class="eva-choice">Puedes leerlo como una saga. También puedes seguir las pistas.</p>
+  <main class="home">
+    <!-- ============================================================
+         01 · HERO CINEMATOGRÁFICO
+         ============================================================ -->
+    <section class="hero-cine" data-surface="noche">
+      <div class="hero-cine-bg">
+        <img src="/images/hero/costa-noir-hero.png" alt="Marbella de noche en la Costa del Sol" />
+        <div class="hero-cine-scrim"></div>
+        <div class="hero-cine-smoke" aria-hidden="true">
+          <span class="smoke smoke-1"></span>
+          <span class="smoke smoke-2"></span>
+          <span class="smoke smoke-3"></span>
         </div>
-        <div class="eva-actions"><a class="btn-solid" href="/filtraciones/la-mirada-de-eva">Entrar en La mirada de Eva →</a></div>
       </div>
-    </div>
-  </section>
 
-  <!-- ============================================================
-       04 · LAS FILTRACIONES · noche · core
-       ============================================================ -->
-  <section id="presente" class="screen screen-novels" data-surface="noche" aria-labelledby="novels-title">
-    <div class="section-header novels-head">
-      <p class="eyebrow">Presente · novelas</p>
-      <h2 id="novels-title" class="display-title">
-        <span class="gold">Historias</span> <span class="light">del presente</span>
-      </h2>
-      <div class="ornament-line"></div>
-    </div>
-    <p class="present-section-intro">Elige una novela para conocer su historia y abrir la muestra disponible.</p>
-
-    <div class="filtraciones-row">
-      {presentNovels.map(novel => (
-        <article class="filtracion-mini">
-          <a class="mini-cover" href={`/filtraciones/${novel.id}`} aria-label={`Ver la presentación de ${novel.title}`}>
-            <img src={novel.cover} alt={`Portada de ${novel.title}`} loading="lazy" />
-            <span class={`mini-status status-${novel.status}`}>{novel.published ? 'Publicada' : 'En desarrollo'}</span>
+      <div class="hero-cine-content">
+        <p class="hero-cine-eyebrow">Novela negra de la Costa del Sol</p>
+        <h1 class="hero-cine-title">
+          <span class="bn-gold">BOKE</span><span class="bn-light">NOIR</span>
+        </h1>
+        <p class="hero-cine-sub">
+          Novelas, crónicas visuales y archivos criminales entre Málaga y Marbella. Cada historia se puede abrir por separado.
+        </p>
+        <div class="hero-cine-cta">
+          <a
+            class="hero-btn hero-btn-primary"
+            href={featuredStory ? `/historias/${featuredStory.slug}` : '/historias'}
+          >
+            Leer una historia ahora →
           </a>
-          <span class="mini-caption">{novel.published && novel.reader ? `${novel.reader.blocks.length} bloques · ${novel.reader.blocks.reduce((count, block) => count + block.scenes.length, 0)} escenas de muestra` : 'Sin episodio disponible en la web'}</span>
-          <a class="mini-title" href={`/filtraciones/${novel.id}`}>{novel.title}</a>
-          {novel.published && novel.reader && <button type="button" class="present-item-cta" data-open-showreader={novel.id} aria-haspopup="dialog" aria-controls={`showreader-dialog-${novel.id}`}>Leer muestra ↗</button>}
-          {!novel.published && <span class="present-item-cta">En desarrollo</span>}
-        </article>
-      ))}
-    </div>
-  </section>
+          <a class="hero-btn hero-btn-ghost" href="/novelas">Explorar las novelas</a>
+        </div>
+      </div>
+    </section>
 
-  <!-- Episodios: historias para elegir por interés, no una segunda cronología. -->
-  <section id="episodios" class="screen episodes-hub" data-surface="noche" aria-labelledby="episodes-title">
-    <div class="episodes-inner">
-      <header class="episodes-heading">
-        <p class="eyebrow">Relatos que puedes vivir</p>
-        <h2 id="episodes-title" class="display-title"><span class="gold">Episodios</span> <span class="light">del universo</span></h2>
-        <p>Elige por el relato que te interese. No hace falta empezar por una fecha ni seguir un orden.</p>
-      </header>
+    <!-- ============================================================
+         02 · HISTORIAS DESTACADAS (puerta rápida en 3 minutos)
+         ============================================================ -->
+    <section class="home-section home-stories" aria-labelledby="stories-title">
+      <div class="section-header">
+        <p class="eyebrow">Empieza en tres minutos</p>
+        <h2 id="stories-title" class="display-title">
+          <span class="gold">Historias</span> <span class="light">del archivo</span>
+        </h2>
+        <div class="ornament-line"></div>
+        <p class="section-lead">
+          Crónicas de la Costa del Sol desde 1960 y relatos breves del presente. Sin orden obligatorio y en un clic.
+        </p>
+      </div>
 
-      {pacto && (
-        <article class="pacto-feature">
-          <div class="pacto-copy">
-            <p class="episode-kind">{pacto.data.eyebrow}</p>
-            <h3>{pacto.data.title} <span>· {pacto.data.year}</span></h3>
-            <p>{pacto.data.summary} Este relato pertenece a la ficción de Boke Noir.</p>
-            <div class="episode-actions">
-              <button type="button" class="episode-open-feature" data-open-showreader="el-pacto" aria-haspopup="dialog" aria-controls="showreader-dialog-el-pacto">Leer episodio →</button>
-              <a href="/expedientes#contexto-la-tormenta-perfecta">Contexto · La Tormenta Perfecta</a>
-            </div>
+      {featuredStory && (
+        <article class="featured-story">
+          <a class="featured-media" href={`/historias/${featuredStory.slug}`}>
+            {featuredStory.cover ? (
+              <img
+                src={featuredStory.cover}
+                alt={`Escena de ${featuredStory.title}`}
+                class={`shot-t-${featuredStory.tratamiento}`}
+                loading="lazy"
+              />
+            ) : (
+              <div class="featured-fallback">
+                <span>{featuredStory.era}</span>
+              </div>
+            )}
+          </a>
+          <div class="featured-copy">
+            <p class="story-meta">
+              <span>{featuredStory.eyebrow}</span>
+              {featuredStory.hasVisuals && (
+                <span>· {featuredStory.visualCount} {featuredStory.visualCount === 1 ? 'lámina' : 'láminas'}</span>
+              )}
+            </p>
+            <h3><a href={`/historias/${featuredStory.slug}`}>{featuredStory.title}</a></h3>
+            <p class="story-summary">{featuredStory.summary}</p>
+            <a class="btn-solid" href={`/historias/${featuredStory.slug}`}>
+              Leer esta crónica →
+            </a>
           </div>
-          <figure class="pacto-art">
-            <img src={pacto.data.cover ?? '/images/archivo/el-pacto-1962.jpg'} alt="Imagen recreada para el episodio ficticio El pacto, ambientado en Málaga en diciembre de 1962" loading="lazy" />
-            <figcaption>Imagen recreada · no es un documento histórico</figcaption>
-          </figure>
         </article>
       )}
 
-      <div class="episode-chooser-head">
-        <h3>Otras historias para descubrir</h3>
-        <span>El episodio cuenta el relato · el expediente aporta contexto y conexiones</span>
+      {quickPicks.length > 0 && (
+        <div class="stories-row">
+          {quickPicks.map(story => (
+            <a class="story-card" href={`/historias/${story.slug}`}>
+              <p class="story-meta">
+                <span>{story.era}</span>
+                <span>· {story.kind === 'diario' ? 'Diario' : story.hasVisuals ? 'Crónica ilustrada' : 'Crónica'}</span>
+              </p>
+              <h3>{story.title}</h3>
+              <p>{story.summary}</p>
+              <span class="story-link">Abrir historia →</span>
+            </a>
+          ))}
+        </div>
+      )}
+
+      <div class="section-foot">
+        <a class="section-cta-link" href="/historias">Ver todas las historias ({stories.length})</a>
       </div>
-      <div class="episode-grid">
-        {otherEpisodes.map(episode => (
-          <article class="episode-card">
-            {episode.src ? (
-              <button type="button" class={`episode-card-art shot-t-${episode.trat}`} data-open-showreader={episode.id} aria-label={`Leer el episodio ${episode.title}`} aria-haspopup="dialog" aria-controls={`showreader-dialog-${episode.id}`}>
-                <img src={episode.src} alt="" loading="lazy" />
-              </button>
-            ) : (
-              <button type="button" class="episode-card-art episode-card-pending" data-open-showreader={episode.id} aria-label={`Leer el relato de ${episode.title}`} aria-haspopup="dialog" aria-controls={`showreader-dialog-${episode.id}`}>
-                <span>{episode.title}<br /><small>Relato de texto</small></span>
-              </button>
-            )}
-            <div class="episode-card-copy">
-              <p class="episode-kind">{episode.media > 0 ? `Relato · ${episode.media} imágenes disponibles` : 'Relato · texto'}</p>
-              <h4>{episode.title}</h4>
-              <p>{episode.intro}</p>
-              <div class="episode-card-actions">
-                <button type="button" data-open-showreader={episode.id} aria-haspopup="dialog" aria-controls={`showreader-dialog-${episode.id}`}>Leer episodio →</button>
-                {episode.expediente && <a href={`/expedientes#contexto-${episode.expediente}`}>Ver expediente de contexto</a>}
-              </div>
-            </div>
-          </article>
+    </section>
+
+    <!-- ============================================================
+         03 · LAS NOVELAS (el núcleo editorial)
+         ============================================================ -->
+    <section class="home-section home-novels" aria-labelledby="novels-title">
+      <div class="section-header">
+        <p class="eyebrow">El núcleo editorial</p>
+        <h2 id="novels-title" class="display-title">
+          <span class="gold">Las</span> <span class="light">novelas</span>
+        </h2>
+        <div class="ornament-line"></div>
+        <p class="section-lead">
+          Tres novelas independientes unidas por el mismo mapa criminal. Cada ficha incluye sinopsis y muestra de lectura directa.
+        </p>
+      </div>
+
+      <div class="novels-grid">
+        {allNovels.map(novel => (
+          <NovelCard novel={novel} variant="grid" />
         ))}
       </div>
-      <p class="episodes-timeline-link">¿Buscas las fechas, los documentos y las conexiones? <a href="/expedientes">Consulta la cronología de Expedientes →</a></p>
-    </div>
-  </section>
 
-  <!-- ============================================================
-       07 · CIERRE · noche · core
-       ============================================================ -->
-  <section id="contacto-block" class="screen screen-close" data-surface="noche">
-    <div class="section-header">
-      <p class="eyebrow">Nivel de acceso</p>
-      <h2 class="display-title">
-        <span class="light">Ya sabes demasiado</span><br />
-        <span class="gold">para ser visitante.</span>
-      </h2>
-      <div class="ornament-line"></div>
-    </div>
-
-    <div class="contacto-text-wrap">
-      <p class="contacto-text">
-        Puedes cerrar el archivo y fingir que no has visto nada.<br />
-        O puedes volver cuando aparezca la próxima filtración.
-      </p>
-      <div class="complicity-actions">
-        <a class="contacto-cta" href="https://www.instagram.com/urielmonteroseijas/" target="_blank" rel="noopener">
-          Seguir la investigación
-        </a>
-        <a class="hypothesis-cta" href="/archivo#hipotesis">Dejar una hipótesis</a>
+      <div class="section-foot">
+        <a class="section-cta-link" href="/novelas">Ir al catálogo de novelas</a>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <span id="el-universo" class="universe-anchor" aria-hidden="true"></span>
+    <!-- ============================================================
+         04 · EXPLORA EL UNIVERSO (red limpia sin nodos rotos)
+         ============================================================ -->
+    <section class="home-section home-network" aria-labelledby="network-title">
+      <div class="section-header">
+        <p class="eyebrow">Todo está relacionado</p>
+        <h2 id="network-title" class="display-title">
+          <span class="light">Una historia es solo</span> <span class="gold">la primera pista.</span>
+        </h2>
+        <div class="ornament-line"></div>
+      </div>
+
+      <div class="network-grid">
+        <a class="net-card" href="/cronologia">
+          <span class="net-meta">{String(allExpedientes.length).padStart(2, '0')} registros · {clasificadosCount} clasificados</span>
+          <h3>Cronología 1960–2026</h3>
+          <p>Sesenta años de pactos, dinero viejo y silencios en la Costa del Sol, década a década.</p>
+          <span class="net-cta">Recorrer la línea temporal →</span>
+        </a>
+
+        <a class="net-card" href="/personajes">
+          <span class="net-meta">{String(allCharacters.length).padStart(2, '0')} fichas activas</span>
+          <h3>Personajes</h3>
+          <p>El Detective sin nombre, Abigaíl Pérez, Ray Salazar, Natalia Clemente y Eva Hernández.</p>
+          <span class="net-cta">Ver las fichas →</span>
+        </a>
+
+        <a class="net-card" href="/la-mirada-de-eva">
+          <span class="net-meta">Espacio periodístico · Ficción</span>
+          <h3>La Mirada de Eva</h3>
+          <p>El programa independiente de Eva Hernández: crónicas de la costa, reseñas y avisos del archivo.</p>
+          <span class="net-cta">Entrar en el programa →</span>
+        </a>
+
+        <a class="net-card" href="/hipotesis">
+          <span class="net-meta">Comunidad · Moderado</span>
+          <h3>Tablón de hipótesis</h3>
+          <p>Preguntas abiertas de la saga, teorías destacadas de lectores y réplicas del Archivo.</p>
+          <span class="net-cta">Leer y aportar hipótesis →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         05 · CIERRE · NIVEL DE ACCESO (Supabase)
+         ============================================================ -->
+    <section class="home-section home-close" aria-labelledby="close-title">
+      <div class="close-inner">
+        <p class="eyebrow">Nivel de acceso</p>
+        <h2 id="close-title" class="display-title">
+          <span class="light">Ya sabes demasiado</span><br />
+          <span class="gold">para ser visitante.</span>
+        </h2>
+        <div class="ornament-line"></div>
+        <p class="close-text">
+          Con una cuenta gratuita pasas a <strong>Iniciado</strong>: guardas tu recorrido, aportas hipótesis en los casos abiertos y, al investigar el archivo, desbloqueas los expedientes clasificados de 1995, 2006 y 2014–2019.
+        </p>
+        <div class="close-actions">
+          <a class="btn-solid" href="/acceso">Entrar o crear cuenta →</a>
+          <a class="btn-line" href="/genero">Leer el manifiesto</a>
+        </div>
+      </div>
+    </section>
+  </main>
 </Layout>
 
-
-
 <style>
-  .hero-cine-sub { max-width: 38rem; }
-  .hero-cine-cta { flex-wrap: wrap; justify-content: flex-start; }
-  .hero-cine-btn { cursor: pointer; }
-  .mini-title { text-decoration: none; }
-  .present-item-cta { padding: 0; border: 0; background: transparent; cursor: pointer; font: .62rem var(--font-mono); }
-  .present-section-intro { max-width: 45rem; text-align: center; color: var(--text-muted); font-size: .9rem; line-height: 1.6; margin: -1rem auto 0; }
-  .entry-dialog {
-    position: fixed; inset: 0; width: min(76rem, calc(100vw - 2rem)); height: min(52rem, calc(100dvh - 2rem));
-    max-width: none; max-height: none; margin: auto; padding: 0; border: 1px solid var(--gold-line);
-    color: var(--text-main); background: var(--bg-deep); box-shadow: 0 2rem 7rem rgba(0,0,0,.8); overflow: hidden;
+  :global(body) {
+    padding-top: var(--nav-height);
   }
-  .entry-dialog::backdrop { background: rgba(5,4,3,.84); backdrop-filter: blur(5px); }
-  .entry-panel { height: 100%; min-height: 0; padding: clamp(1rem, 3vw, 2.5rem); display: flex; flex-direction: column; }
-  .entry-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--gold-line); }
-  .entry-head h2 { margin: 0; font: 600 clamp(1.8rem, 4vw, 2.8rem)/1.05 var(--font-display); }
-  .entry-head h2 strong { color: var(--gold); }
-  .entry-head .eyebrow { margin: 0 0 .5rem; }
-  .entry-close { width: 2.6rem; height: 2.6rem; flex: 0 0 auto; border: 1px solid var(--gold-line); background: transparent; color: var(--text-main); font-size: 1.8rem; cursor: pointer; }
-  .present-grid { flex: 1; min-height: 0; padding: 1.25rem 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
-  .present-card { min-width: 0; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--gold-line); background: var(--bg-surface); }
-  .present-card > img { display: block; width: 100%; height: min(20vh, 12rem); object-fit: cover; object-position: center; border-bottom: 1px solid var(--gold-line); }
-  .present-card-copy { flex: 1; min-height: 0; padding: 1rem; display: flex; flex-direction: column; }
-  .present-status { margin: 0 0 .45rem; color: var(--green-soft); font: .62rem var(--font-mono); letter-spacing: .13em; text-transform: uppercase; }
-  .present-card h3 { margin: 0 0 .45rem; color: var(--gold); font: 600 1.35rem/1.1 var(--font-display); }
-  .present-card-copy > p:not(.present-status) { margin: 0; color: var(--text-muted); font-size: .88rem; line-height: 1.55; }
-  .present-actions { margin-top: auto; padding-top: 1rem; display: grid; gap: .55rem; }
-  .entry-action,.entry-buy,.entry-foot a { color: var(--green-soft); text-decoration: none; font: .68rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
-  .entry-action { display: block; width: 100%; text-align: left; padding: .75rem; border: 1px solid var(--green-line); background: transparent; cursor: pointer; }
-  .entry-action span { float: right; }
-  .entry-buy { text-decoration: underline; text-underline-offset: .25rem; }
-  .present-actions small { color: var(--text-faint); font-size: .72rem; line-height: 1.4; }
-  .present-availability { margin: 0; color: var(--text-muted); font-size: .72rem; line-height: 1.45; }
-  .present-pending { margin-top: auto !important; padding-top: 1rem; color: var(--gold-soft) !important; }
-  .entry-foot { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: .9rem; border-top: 1px solid var(--gold-line); color: var(--text-muted); font-size: .82rem; }
-  .entry-foot a { padding: .5rem 0; text-align: right; }
-  .entry-dialog :focus-visible { outline: 2px solid var(--green-soft); outline-offset: 3px; }
-  .universe-anchor { display: block; scroll-margin-top: var(--nav-height); }
-  @media (max-width: 720px) {
-    .entry-dialog { width: calc(100vw - 1rem); height: calc(100dvh - 1rem); }
-    .entry-panel { padding: 1rem; }
-    .present-grid { grid-template-columns: 1fr; overflow-y: auto; }
-    .present-card { display: grid; grid-template-columns: 6rem minmax(0,1fr); min-height: 10rem; }
-    .present-card > img { height: 100%; min-height: 10rem; object-fit: cover; border: 0; border-right: 1px solid var(--gold-line); }
-    .present-card-copy { padding: .75rem; }
-    .present-card h3 { font-size: 1.1rem; }
-    .present-card-copy > p:not(.present-status) { font-size: .78rem; }
-    .present-actions { padding-top: .5rem; }
-    .entry-buy,.present-actions small { display: none; }
-    .entry-foot { align-items: flex-start; font-size: .72rem; }
-    .entry-foot a { max-width: 11rem; }
-  }
-  /* =====================================================
-     PANTALLAS — cada una ocupa un viewport (scroll snap).
-     La superficie (noche/papel) y la voz (core/eva) las
-     declaran los atributos data-* y las resuelve tokens.css.
-     ===================================================== */
-  :global(body) { padding-top: var(--nav-height); }
-  :global(html) {
-    scroll-behavior: auto;
-    scroll-snap-type: y mandatory;
-    scroll-padding-top: var(--nav-height);
-  }
-  .hero-cine,
-  .screen {
-    width: 100%;
-    height: var(--slide-height);
-    min-height: var(--slide-height);
-    max-height: var(--slide-height);
-    overflow: hidden;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
-  .screen {
-    padding: clamp(1.5rem, 4vh, 3.5rem) 2rem;
+
+  .home {
     display: flex;
     flex-direction: column;
-    justify-content: safe center;
-    align-items: center;
-    gap: clamp(1rem, 2.5vh, 2rem);
   }
-  .episodes-hub {
-    height: auto;
-    min-height: var(--slide-height);
-    max-height: none;
-    overflow: visible;
-    align-items: stretch;
-    justify-content: flex-start;
-    scroll-snap-stop: normal;
-  }
-  .episodes-inner { width: min(100%, 76rem); margin: 0 auto; display: grid; gap: clamp(1.25rem, 3vh, 2rem); }
-  .episodes-heading { text-align: center; max-width: 52rem; margin: 0 auto; }
-  .episodes-heading .display-title { margin: 0 0 .6rem; }
-  .episodes-heading > p:last-child { max-width: 42rem; margin: 0 auto; color: var(--text-muted); line-height: 1.6; }
-  .pacto-feature { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(18rem,.85fr); gap: clamp(1rem,3vw,2.5rem); align-items: stretch; border: 1px solid var(--gold-line); background: var(--bg-surface); padding: clamp(1rem,2.5vw,2rem); }
-  .pacto-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
-  .episode-kind { margin: 0 0 .55rem; color: var(--blood-soft); font: .62rem var(--font-mono); letter-spacing: .17em; text-transform: uppercase; }
-  .pacto-copy h3 { margin: 0 0 .85rem; color: var(--gold); font: 700 clamp(2rem,4vw,3rem)/1 var(--font-display); }
-  .pacto-copy h3 span { color: var(--text-muted); font-size: .58em; font-weight: 500; }
-  .pacto-copy > p:not(.episode-kind) { max-width: 42rem; margin: 0 0 .8rem; color: var(--text-muted); line-height: 1.6; }
-  .pacto-copy .episode-availability { color: var(--gold-soft); font-size: .85rem; }
-  .episode-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: .45rem; }
-  .episode-actions a,.episode-card-actions a { color: var(--green-soft); font: .65rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; text-underline-offset: .25rem; }
-  .episode-open-feature,.episode-card-actions button { padding: .75rem 1rem; color: var(--bg-deep); background: var(--green); border: 1px solid var(--green); font: .66rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
-  .pacto-art { min-height: 16rem; margin: 0; position: relative; border: 1px solid var(--gold-line); overflow: hidden; background: var(--bg-deep); display: flex; flex-direction: column; }
-  .pacto-art > a:first-child { display: grid; flex: 1; min-height: 16rem; place-items: center; }
-  .pacto-art img { display: block; width: 100%; height: 100%; min-height: 16rem; object-fit: contain; filter: grayscale(.35) sepia(.12); }
-  .pacto-art figcaption { position: absolute; inset: auto 0 0; padding: .6rem .8rem; color: var(--text-main); background: rgba(10,8,7,.82); font: .58rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
-  .pacto-art-full { position: absolute; top: .7rem; right: .7rem; z-index: 1; padding: .45rem .6rem; color: var(--text-main); background: rgba(10,8,7,.86); font: .58rem var(--font-mono); letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
-  .episode-chooser-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--gold-line); padding-bottom: .55rem; }
-  .episode-chooser-head h3 { margin: 0; color: var(--gold); font: 600 1.3rem var(--font-display); }
-  .episode-chooser-head span { color: var(--text-faint); font-size: .76rem; }
-  .episode-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
-  .episode-card { min-width: 0; overflow: hidden; border: 1px solid var(--gold-line); background: var(--bg-surface); display: flex; flex-direction: column; }
-  .episode-card-art { display: grid; place-items: center; width: 100%; aspect-ratio: 16/8; padding: 0; overflow: hidden; border: 0; border-bottom: 1px solid var(--gold-line); background: var(--bg-deep); cursor: pointer; }
-  .episode-card-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .episode-card-art.shot-t-bn img { filter: grayscale(1) contrast(1.05) sepia(.12); }
-  .episode-card-pending { color: var(--text-muted); font: .66rem var(--font-mono); line-height: 1.7; text-align: center; }
-  .episode-card-pending small { color: var(--text-faint); }
-  .episode-card-copy { flex: 1; padding: 1rem; display: flex; flex-direction: column; align-items: flex-start; }
-  .episode-card-copy h4 { margin: 0 0 .45rem; color: var(--gold); font: 600 1.25rem/1.15 var(--font-display); }
-  .episode-card-copy > p:not(.episode-kind) { margin: 0 0 1rem; color: var(--text-muted); font-size: .82rem; line-height: 1.5; }
-  .episode-card-actions { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
-  .episode-card-actions button { padding: .55rem .7rem; }
-  .episodes-timeline-link { margin: 0; color: var(--text-muted); text-align: center; font-size: .86rem; }
-  .episodes-timeline-link a { color: var(--green-soft); text-underline-offset: .25rem; }
-  .episodes-hub :focus-visible { outline: 2px solid var(--green-soft); outline-offset: 3px; }
-  @media (max-width: 900px) { .episode-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-  @media (max-width: 700px) {
-    .pacto-feature { grid-template-columns: 1fr; }
-    .pacto-art { grid-row: 1; min-height: 12rem; max-height: 18rem; }
-    .pacto-art > a:first-child,.pacto-art img { min-height: 12rem; }
-    .episode-grid { grid-template-columns: 1fr; }
-    .episode-card { display: grid; grid-template-columns: 6rem minmax(0,1fr); }
-    .episode-card-art { height: 100%; min-height: 100%; aspect-ratio: auto; border: 0; border-right: 1px solid var(--gold-line); }
-    .episode-card-copy { padding: .75rem; }
-    .episode-card-copy h4 { font-size: 1.05rem; }
-    .episode-card-copy > p:not(.episode-kind) { font-size: .75rem; }
-    .episode-chooser-head { align-items: flex-start; flex-direction: column; gap: .35rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html) { scroll-snap-type: none; }
-  }
-  :global(footer) { scroll-snap-align: start; }
 
-  /* Botones compartidos: se recolorean solos por superficie y voz. */
-  .btn-solid,
-  .btn-line {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.9rem 1.4rem;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    text-decoration: none;
-    border-radius: 2px;
-    border: 1px solid transparent;
-    cursor: pointer;
-    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-  }
-  .btn-solid { background: var(--green); border-color: var(--green); color: var(--bg-deep); }
-  .btn-solid:hover { background: var(--green-soft); border-color: var(--green-soft); }
-  .btn-solid:disabled { opacity: 0.6; cursor: default; }
-  .btn-line { background: transparent; border-color: var(--gold-line); color: var(--gold); }
-  .btn-line:hover { border-color: var(--gold); color: var(--gold-soft); }
-  .btn-line::after { content: '→'; letter-spacing: 0; }
-
-  /* =====================================================
-     01 · HERO CINEMATOGRÁFICO
-     ===================================================== */
+  /* ---------- 01 · HERO ---------- */
   .hero-cine {
     position: relative;
+    min-height: min(84svh, 52rem);
     display: flex;
     align-items: center;
     isolation: isolate;
+    border-bottom: 1px solid var(--gold-line);
+    overflow: hidden;
   }
-  .hero-cine-bg { position: absolute; inset: 0; z-index: -2; }
+
+  .hero-cine-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
   .hero-cine-bg img {
     position: absolute;
     inset: 0;
@@ -437,82 +260,111 @@ const otherEpisodes = secuencias
     object-fit: cover;
     object-position: center;
   }
+
   .hero-cine-scrim {
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(90deg,
+      linear-gradient(
+        90deg,
         var(--bg-deep) 0%,
-        rgba(10, 8, 7, 0.92) 24%,
-        rgba(10, 8, 7, 0.55) 46%,
-        rgba(10, 8, 7, 0.12) 72%,
-        rgba(10, 8, 7, 0.45) 100%),
-      linear-gradient(0deg, var(--bg-deep) 0%, rgba(10, 8, 7, 0) 38%);
+        rgba(10, 8, 7, 0.92) 28%,
+        rgba(10, 8, 7, 0.6) 52%,
+        rgba(10, 8, 7, 0.2) 78%,
+        rgba(10, 8, 7, 0.45) 100%
+      ),
+      linear-gradient(0deg, var(--bg-deep) 0%, rgba(10, 8, 7, 0) 42%);
   }
+
   .hero-cine-smoke {
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
     mix-blend-mode: screen;
-    opacity: 0.55;
+    opacity: 0.48;
   }
-  .hero-cine-smoke .smoke { position: absolute; border-radius: 50%; filter: blur(60px); }
+
+  .hero-cine-smoke .smoke {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+  }
+
   .smoke-1 {
-    width: 48vw; height: 48vw; left: 40%; top: 18%;
-    background: radial-gradient(circle, rgba(42, 133, 103, 0.55), transparent 65%);
+    width: 44vw;
+    height: 44vw;
+    left: 42%;
+    top: 18%;
+    background: radial-gradient(circle, rgba(42, 133, 103, 0.5), transparent 65%);
     animation: smoke-drift-1 26s ease-in-out infinite;
   }
+
   .smoke-2 {
-    width: 36vw; height: 36vw; left: 60%; top: 44%;
-    background: radial-gradient(circle, rgba(75, 169, 138, 0.5), transparent 65%);
+    width: 34vw;
+    height: 34vw;
+    left: 60%;
+    top: 44%;
+    background: radial-gradient(circle, rgba(75, 169, 138, 0.42), transparent 65%);
     animation: smoke-drift-2 32s ease-in-out infinite;
   }
+
   .smoke-3 {
-    width: 28vw; height: 28vw; left: 46%; top: 60%;
-    background: radial-gradient(circle, rgba(42, 133, 103, 0.45), transparent 60%);
-    animation: smoke-drift-3 38s ease-in-out infinite;
+    width: 26vw;
+    height: 26vw;
+    left: 46%;
+    top: 60%;
+    background: radial-gradient(circle, rgba(217, 162, 78, 0.25), transparent 60%);
+    animation: smoke-drift-3 36s ease-in-out infinite;
   }
+
   @keyframes smoke-drift-1 {
-    0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
-    50% { transform: translate(-6%, -8%) scale(1.15); opacity: 0.78; }
+    0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.48; }
+    50% { transform: translate(-5%, -7%) scale(1.12); opacity: 0.72; }
   }
   @keyframes smoke-drift-2 {
-    0%, 100% { transform: translate(0, 0) scale(1.05); opacity: 0.45; }
-    50% { transform: translate(8%, 6%) scale(1.2); opacity: 0.7; }
+    0%, 100% { transform: translate(0, 0) scale(1.04); opacity: 0.42; }
+    50% { transform: translate(7%, 5%) scale(1.16); opacity: 0.65; }
   }
   @keyframes smoke-drift-3 {
-    0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
-    50% { transform: translate(-5%, 7%) scale(1.18); opacity: 0.65; }
+    0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.35; }
+    50% { transform: translate(-4%, 6%) scale(1.14); opacity: 0.55; }
   }
+
   @media (prefers-reduced-motion: reduce) {
-    .hero-cine-smoke .smoke { animation: none; }
+    .hero-cine-smoke .smoke {
+      animation: none;
+    }
   }
+
   .hero-cine-content {
     position: relative;
     width: 100%;
     max-width: 80rem;
     margin: 0 auto;
-    padding: 7rem 2rem 4rem;
+    padding: clamp(4rem, 10vh, 7rem) 2rem;
   }
+
   .hero-cine-eyebrow {
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: 0.36em;
+    letter-spacing: 0.32em;
     color: var(--green-soft);
-    margin: 0 0 1.5rem;
+    margin: 0 0 1.25rem;
   }
+
   .hero-cine-title {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(2.8rem, 9vw, 6.5rem);
+    font-size: clamp(3rem, 9vw, 6.4rem);
     line-height: 0.9;
     letter-spacing: -0.02em;
     margin: 0;
     font-variation-settings: 'opsz' 144, 'SOFT' 40;
   }
+
   .hero-cine-title .bn-gold {
     background: linear-gradient(165deg, #f4dca0 0%, var(--gold) 45%, var(--gold-dim) 100%);
     -webkit-background-clip: text;
@@ -520,637 +372,360 @@ const otherEpisodes = secuencias
     color: transparent;
     -webkit-text-fill-color: transparent;
   }
-  .hero-cine-title .bn-light { color: var(--text-main); }
+
+  .hero-cine-title .bn-light {
+    color: var(--text-main);
+  }
+
   .hero-cine-sub {
     font-family: var(--font-display);
     font-style: italic;
-    font-weight: 400;
-    font-size: clamp(1.05rem, 1.9vw, 1.4rem);
+    font-size: clamp(1.08rem, 2vw, 1.42rem);
     line-height: 1.5;
     color: var(--text-muted);
-    max-width: 34rem;
-    margin: 1.75rem 0 2.5rem;
+    max-width: 38rem;
+    margin: 1.65rem 0 2.4rem;
   }
-  .hero-cine-cta { display: flex; gap: 1.25rem; flex-wrap: wrap; }
-  .hero-cine-btn {
+
+  .hero-cine-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .hero-btn,
+  .btn-solid,
+  .btn-line {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 1rem 1.75rem;
+    gap: 0.55rem;
+    padding: 0.9rem 1.5rem;
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     font-weight: 500;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     text-decoration: none;
     border-radius: 2px;
     border: 1px solid transparent;
-    cursor: pointer;
-    transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
-  .hero-cine-btn-primary { background: var(--green); color: var(--bg-deep); border-color: var(--green); }
-  .hero-cine-btn-primary:hover {
+
+  .hero-btn-primary,
+  .btn-solid {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--bg-deep);
+  }
+
+  .hero-btn-primary:hover,
+  .btn-solid:hover {
     background: var(--green-soft);
     border-color: var(--green-soft);
-    box-shadow: 0 0 28px rgba(42, 133, 103, 0.45);
+    box-shadow: 0 0 24px rgba(42, 133, 103, 0.35);
   }
-  .hero-cine-btn-primary::after { content: '↓'; }
-  .hero-cine-btn-ghost {
-    background: rgba(10, 8, 7, 0.4);
-    color: var(--gold);
+
+  .hero-btn-ghost,
+  .btn-line {
+    background: rgba(10, 8, 7, 0.45);
     border-color: var(--gold-line);
+    color: var(--gold);
     backdrop-filter: blur(6px);
   }
-  .hero-cine-btn-ghost:hover { border-color: var(--gold); color: var(--gold-soft); }
-  .hero-cine-cue {
-    position: absolute;
-    bottom: 1.5rem;
-    left: 50%;
-    transform: translateX(-50%);
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--text-faint);
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    text-decoration: none;
-    animation: float 2.4s ease-in-out infinite;
-    z-index: 6;
-  }
-  .hero-cine-cue:hover { color: var(--green-soft); }
-  @keyframes float {
-    0%, 100% { transform: translateX(-50%) translateY(0); }
-    50% { transform: translateX(-50%) translateY(0.4rem); }
-  }
-  @media (max-width: 600px) {
-    .hero-cine-title .bn-gold,
-    .hero-cine-title .bn-light { display: block; }
-    .hero-cine-title { font-size: clamp(3.2rem, 17vw, 5rem); line-height: 0.92; }
-    .hero-cine-content { padding-top: 6rem; }
+
+  .hero-btn-ghost:hover,
+  .btn-line:hover {
+    border-color: var(--gold);
+    color: var(--gold-soft);
+    background: rgba(217, 162, 78, 0.08);
   }
 
-  /* =====================================================
-     02 · EVA TE RECIBE
-     ===================================================== */
-  .eva-grid {
-    width: min(100%, 72rem);
-    display: grid;
-    grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr);
-    align-items: center;
-    gap: clamp(2rem, 5vw, 5rem);
-  }
-  .eva-figure { margin: 0; position: relative; }
-  .eva-home-portrait,
-  .eva-video {
-    display: block;
+  /* ---------- SECCIONES EDITORIALES ---------- */
+  .home-section {
     width: 100%;
-    max-height: calc(var(--slide-height) - 9rem);
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    object-position: center 20%;
-    background: var(--bg-elevated);
-    box-shadow: var(--shadow-card);
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: clamp(4.5rem, 10vh, 7.5rem) 2rem 0;
   }
-  .eva-video { aspect-ratio: auto; height: auto; }
-  .eva-video[hidden],
-  .eva-home-portrait[hidden] { display: none; }
-  .eva-caption {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 0.75rem;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-faint);
-  }
-  .eva-caption span:last-child { color: var(--gold); }
-  .eva-eyebrow { margin-bottom: 1rem; }
-  .eva-title {
-    margin: 0 0 1.25rem;
-    font-family: var(--font-display);
-    font-size: clamp(2.3rem, 4.6vw, 4.2rem);
-    line-height: 1.02;
-    letter-spacing: -0.025em;
-    font-variation-settings: 'opsz' 144, 'SOFT' 40;
-  }
-  .eva-title span,
-  .eva-title strong { display: block; }
-  .eva-title span { color: var(--text-main); font-weight: 650; }
-  .eva-title strong { color: var(--gold); font-weight: 700; }
-  .eva-lead {
-    margin: 0 0 1.25rem;
-    max-width: 34rem;
+
+  .section-lead {
+    margin: 1.5rem auto 0;
+    max-width: 40rem;
     font-family: var(--font-display);
     font-style: italic;
-    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
-    line-height: 1.45;
-    color: var(--green);
-  }
-  .eva-pacto {
-    margin: 0 0 1.25rem;
-    padding-left: 1.25rem;
-    border-left: 2px solid var(--gold);
-  }
-  .eva-pacto p {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(1.15rem, 2vw, 1.6rem);
-    line-height: 1.25;
-    color: var(--text-main);
-  }
-  .eva-text { max-width: 36rem; }
-  .eva-text p {
-    margin: 0;
-    font-size: clamp(0.92rem, 1.2vw, 1.02rem);
-    line-height: 1.7;
+    font-size: 1.05rem;
+    line-height: 1.6;
     color: var(--text-muted);
   }
-  .eva-text .eva-choice {
-    margin-top: 0.75rem;
-    font-family: var(--font-display);
-    font-style: italic;
-    color: var(--text-main);
-  }
-  .eva-actions { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 1.75rem; }
 
-  @media (max-width: 800px) {
-    .eva-grid { grid-template-columns: 1fr; gap: 1.5rem; }
-    .eva-home-portrait, .eva-video { max-height: 46vh; aspect-ratio: 4 / 3; }
-  }
-
-  /* =====================================================
-     03 · CÓMO SE LEE ESTE ARCHIVO
-     ===================================================== */
-  .help-head { width: min(100%, 60rem); text-align: center; }
-  .help-head .eyebrow {
-    display: flex; align-items: center; justify-content: center; gap: 1.25rem; white-space: nowrap;
-  }
-  .help-head .eyebrow::before,
-  .help-head .eyebrow::after {
-    content: ''; width: clamp(2.5rem, 6vw, 5rem); height: 1px;
-    background: linear-gradient(90deg, transparent, var(--blood-soft));
-  }
-  .help-head .eyebrow::after { transform: scaleX(-1); }
-  .help-title {
-    margin: 0 0 1rem;
-    font-family: var(--font-display);
-    font-size: clamp(2.2rem, 4.5vw, 4rem);
-    line-height: 1.02;
-    letter-spacing: -0.025em;
-    font-variation-settings: 'opsz' 144, 'SOFT' 40;
-  }
-  .help-title span { color: var(--text-main); font-weight: 650; }
-  .help-title strong { color: var(--gold); font-style: italic; font-weight: 600; }
-  .help-intro { margin: 0 auto; max-width: 38rem; color: var(--text-muted); line-height: 1.65; font-size: 0.98rem; }
-
-  .help-sheet {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    width: min(100%, 60rem);
-    border-top: 1px solid var(--gold-line);
-  }
-  .help-sheet li { border-bottom: 1px solid var(--gold-line); }
-  .help-sheet a {
-    display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1.25rem;
-    padding: 1rem 0.5rem;
-    color: inherit;
-    text-decoration: none;
-    transition: background 0.2s ease, padding-left 0.2s ease;
-  }
-  .help-sheet a:hover { background: var(--bg-surface); padding-left: 1rem; }
-  .help-num {
-    font-family: var(--font-mono);
-    font-size: 1.1rem;
-    color: var(--blood-soft);
-    letter-spacing: 0.1em;
-  }
-  .help-body { display: flex; flex-direction: column; gap: 0.2rem; }
-  .help-body strong {
-    font-family: var(--font-display);
-    font-size: clamp(1.15rem, 1.8vw, 1.5rem);
-    font-weight: 700;
-    color: var(--gold);
-    line-height: 1.15;
-  }
-  .help-body span { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
-  .help-meta {
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--text-faint);
-    white-space: nowrap;
-  }
-  .help-foot {
-    width: min(100%, 60rem);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-  }
-  .help-foot .section-cta-link { margin-top: 0; background: none; border-top: 0; border-left: 0; border-right: 0; cursor: pointer; }
-  .help-levels {
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-  .help-levels-label { color: var(--blood-soft); margin-right: 0.5rem; }
-  .help-levels .sep { color: var(--text-faint); }
-
-  @media (max-width: 700px) {
-    .help-sheet a { grid-template-columns: 2.5rem minmax(0, 1fr); }
-    .help-meta { grid-column: 2; }
-    .help-levels { flex-wrap: wrap; }
-  }
-
-  /* =====================================================
-     04 · LAS FILTRACIONES
-     ===================================================== */
-  .novels-head { margin-bottom: 0; }
-  .filtraciones-row {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 12rem));
-    gap: clamp(1.25rem, 3vw, 2.5rem);
-    justify-content: center;
-    width: 100%;
-  }
-  .filtracion-mini {
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-    text-decoration: none;
-    color: inherit;
+  .section-foot {
     text-align: center;
-    transition: transform 0.35s ease;
+    margin-top: 0.5rem;
   }
-  .present-item-cta { margin-top: .2rem; color: var(--green-soft); font: .62rem var(--font-mono); letter-spacing: .11em; text-transform: uppercase; text-decoration: underline; text-underline-offset: .25rem; }
-  .filtracion-mini:hover { transform: translateY(-4px); }
-  .mini-cover {
-    position: relative;
-    display: block;
+
+  /* ---------- 02 · HISTORIAS ---------- */
+  .featured-story {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    border: 1px solid var(--gold-line);
+    background: var(--bg-surface);
     border-radius: 3px;
     overflow: hidden;
-    box-shadow: var(--shadow-card);
-    filter: grayscale(0.5) contrast(1.05);
-    transition: filter 0.4s ease, box-shadow 0.35s ease;
-    line-height: 0;
+    box-shadow: var(--shadow-card-soft);
   }
-  .filtracion-mini:hover .mini-cover {
-    filter: grayscale(0);
-    box-shadow: var(--shadow-card), 0 0 24px rgba(217, 162, 78, 0.18);
+
+  .featured-media {
+    display: block;
+    position: relative;
+    min-height: 18rem;
+    background: var(--bg-deep);
+    overflow: hidden;
   }
-  .mini-cover img { width: 100%; height: auto; display: block; max-height: min(40svh, 20rem); object-fit: cover; }
-  .mini-status {
-    position: absolute;
-    top: 0.6rem;
-    right: 0.6rem;
+
+  .featured-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .featured-story:hover .featured-media img {
+    transform: scale(1.03);
+  }
+
+  .shot-t-bn {
+    filter: grayscale(0.85) contrast(1.08) sepia(0.12);
+  }
+
+  .featured-fallback {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--gold);
+  }
+
+  .featured-copy {
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+
+  .story-meta {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
     font-family: var(--font-mono);
-    font-size: 0.5rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    padding: 0.22rem 0.5rem;
-    border-radius: 2px;
-    background: rgba(10, 8, 7, 0.8);
-    line-height: 1.4;
-  }
-  .status-publicada { color: var(--green-soft); border: 1px solid var(--green-line); }
-  .status-proximamente { color: var(--gold); border: 1px solid var(--gold-line); }
-  .mini-caption {
-    font-family: var(--font-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.22em;
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--blood-soft);
   }
-  .mini-title {
+
+  .featured-copy h3 {
+    margin: 0;
     font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1rem;
+    font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+    line-height: 1.08;
+    color: var(--gold);
+  }
+
+  .featured-copy h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .featured-copy h3 a:hover {
+    color: var(--gold-soft);
+  }
+
+  .story-summary {
+    margin: 0 0 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  .stories-row {
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .story-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.4rem 1.5rem;
+    border: 1px solid rgba(217, 162, 78, 0.22);
+    border-radius: 3px;
+    background: rgba(21, 17, 15, 0.6);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
+  }
+
+  .story-card:hover {
+    border-color: var(--gold);
+    background: var(--bg-surface);
+    transform: translateY(-3px);
+  }
+
+  .story-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
     line-height: 1.2;
     color: var(--gold);
   }
-  .entry-strip {
-    width: min(100%, 52rem);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem 1.5rem;
-    padding: 0.9rem 1.5rem;
-    border: 1px solid var(--gold-line);
-    background: rgba(21, 17, 15, 0.6);
-    text-align: center;
-  }
-  .entry-strip-label {
+
+  .story-card p:not(.story-meta) {
     margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .story-link {
+    margin-top: auto;
+    padding-top: 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+  }
+
+  /* ---------- 03 · NOVELAS ---------- */
+  .novels-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+    max-width: 58rem;
+    margin: 0 auto;
+  }
+
+  /* ---------- 04 · RED DE EXPLORACIÓN ---------- */
+  .network-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .net-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.75rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 3px;
+    background: var(--bg-surface);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .net-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-soft);
+  }
+
+  .net-meta {
     font-family: var(--font-mono);
     font-size: 0.62rem;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--blood-soft);
   }
-  .entry-rule {
+
+  .net-card h3 {
     margin: 0;
     font-family: var(--font-display);
-    font-style: italic;
-    font-size: clamp(1rem, 1.6vw, 1.25rem);
-    color: var(--text-main);
-  }
-  .entry-strip-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; flex-basis: 100%; }
-  @media (max-width: 560px) {
-    .filtraciones-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
-    .mini-title { font-size: 0.8rem; }
-  }
-
-  /* =====================================================
-     05 · EL ÁLBUM (hoja de contactos)
-     ===================================================== */
-  .album-head {
-    width: min(100%, 68rem);
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 2rem;
-    flex-wrap: wrap;
-  }
-  .album-head .eyebrow { margin-bottom: 0.6rem; }
-  .album-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 4vw, 3.4rem);
-    line-height: 1;
-    letter-spacing: -0.02em;
-    font-variation-settings: 'opsz' 144, 'SOFT' 40;
-  }
-  .album-title span { color: var(--text-main); font-weight: 650; }
-  .album-title strong { color: var(--gold); font-style: italic; font-weight: 600; }
-  .album-intro { margin: 0; max-width: 26rem; font-size: 0.92rem; line-height: 1.6; color: var(--text-muted); text-align: right; }
-
-  .contact-sheet {
-    list-style: none;
-    margin: 0;
-    padding: 1rem;
-    width: min(100%, 68rem);
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-    background: var(--bg-surface);
-    border: 1px solid var(--gold-line);
-  }
-  /* La imagen abre el visor; el texto enlaza a la página. */
-  .shot-frame {
-    position: relative;
-    display: block;
-    aspect-ratio: 4 / 3;
-    max-height: 24svh;
-    width: 100%;
-    padding: 0;
-    overflow: hidden;
-    background: var(--bg-elevated);
-    border: 1px solid var(--gold-line);
-    cursor: zoom-in;
-    transition: filter 0.4s ease, border-color 0.3s ease;
-  }
-  .shot-frame.shot-t-bn { filter: grayscale(1) contrast(1.05) sepia(0.12); }
-  .shot-frame.shot-t-sepia { filter: sepia(0.55) contrast(1.05) saturate(0.7); }
-  .shot-frame.shot-t-desvaido { filter: saturate(0.55) contrast(0.95) sepia(0.15); }
-  .shot-frame.shot-t-limpio { filter: saturate(0.85); }
-  .shot-frame:hover, .shot-frame:focus-visible { filter: none; border-color: var(--gold); }
-  .shot-pending {
-    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
-    border: 1px dashed var(--text-faint); background: var(--bg-surface);
-  }
-  .shot-pending span { font-family: var(--font-display); font-size: 2rem; color: var(--text-faint); line-height: 1; }
-  .shot-pending small { font-family: var(--font-mono); font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-faint); }
-  .shot-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .shot-count {
-    position: absolute; right: 0.4rem; bottom: 0.4rem;
-    padding: 0.15rem 0.4rem; background: rgba(10, 8, 7, 0.75); color: var(--gold);
-    font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.14em;
-  }
-  .shot-caption {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 0.5rem;
-    margin-top: 0.45rem;
-    font-family: var(--font-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    line-height: 1.5;
-    color: inherit;
-    text-decoration: none;
-  }
-  .shot-caption:hover .shot-label { color: var(--gold); }
-  .shot-caption:hover .shot-sub { color: var(--green); }
-  .shot-idx { color: var(--blood-soft); grid-row: span 2; }
-  .shot-label { color: var(--text-main); transition: color 0.2s ease; }
-  .shot-sub { color: var(--text-faint); transition: color 0.2s ease; }
-
-
-  .album-foot { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; }
-  .album-foot .section-cta-link { margin-top: 0; }
-
-  @media (max-width: 800px) {
-    .contact-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .album-intro { text-align: left; }
-  }
-
-  /* =====================================================
-     06 · EMISIONES
-     ===================================================== */
-  .tv-grid {
-    width: min(100%, 76rem);
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.85fr);
-    gap: clamp(2rem, 4vw, 4rem);
-    align-items: center;
-  }
-  .tv-screen { position: relative; }
-  .tv-screen video {
-    display: block;
-    width: 100%;
-    max-height: calc(var(--slide-height) - 8rem);
-    aspect-ratio: 16 / 9;
-    background: #000;
-    border: 1px solid var(--gold-line);
-    box-shadow: var(--shadow-card), 0 0 60px rgba(184, 154, 208, 0.12);
-  }
-  .tv-now {
-    margin: 0.75rem 0 0;
-    display: flex;
-    gap: 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-  .tv-now-code { color: var(--gold); }
-  .tv-eyebrow { margin-bottom: 0.75rem; }
-  .tv-title {
-    margin: 0 0 1.25rem;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 3.8vw, 3.2rem);
-    line-height: 1.02;
-    letter-spacing: -0.02em;
-    font-variation-settings: 'opsz' 144, 'SOFT' 40;
-  }
-  .tv-title span, .tv-title strong { display: block; }
-  .tv-title span { color: var(--text-main); font-weight: 650; }
-  .tv-title strong { color: var(--gold); font-weight: 700; }
-  .tv-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--gold-line); }
-  .tv-item {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 3.2rem minmax(0, 1fr);
-    align-items: baseline;
-    gap: 0.15rem 0.75rem;
-    padding: 0.7rem 0.4rem;
-    background: none;
-    border: 0;
-    border-bottom: 1px solid var(--gold-line);
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.2s ease;
-  }
-  .tv-item:hover, .tv-item[aria-pressed='true'] { background: var(--bg-surface); }
-  .tv-item-code { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.16em; color: var(--blood-soft); grid-row: span 2; }
-  .tv-item-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--text-main); line-height: 1.2; }
-  .tv-item[aria-pressed='true'] .tv-item-title { color: var(--gold); }
-  .tv-item-note { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-faint); }
-  .tv-contramarea { margin-top: 1.25rem; }
-  .tv-contramarea-head {
-    margin: 0 0 0.4rem;
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
+    font-size: 1.55rem;
     color: var(--gold);
   }
-  .tv-contramarea-head span:last-child { color: var(--text-faint); }
-  .tv-contramarea ul { list-style: none; margin: 0; padding: 0; }
-  .tv-contramarea li {
-    display: grid;
-    grid-template-columns: 3.2rem minmax(0, 1fr) auto;
-    gap: 0.75rem;
-    padding: 0.35rem 0.4rem;
-    font-size: 0.85rem;
+
+  .net-card p {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.6;
     color: var(--text-muted);
   }
-  .tv-entrega-code { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.16em; color: var(--blood-soft); }
-  .tv-entrega-status { font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-faint); }
-  .tv-entrega-status.is-emitido { color: var(--green-soft); }
-  .tv-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
 
-  @media (max-width: 860px) {
-    .tv-grid { grid-template-columns: 1fr; gap: 1.25rem; }
-    .tv-screen video { max-height: 40vh; }
-    .tv-contramarea { display: none; }
-  }
-
-  /* =====================================================
-     07 · CIERRE
-     ===================================================== */
-  .contacto-text-wrap { max-width: var(--max-line); margin: 0 auto; text-align: center; }
-  .contacto-text {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 1.15rem;
-    line-height: 1.55;
-    color: var(--text-muted);
-    margin: 0 0 2.5rem;
-  }
-  .complicity-actions { display: flex; align-items: center; justify-content: center; gap: 1.25rem; flex-wrap: wrap; }
-  .contacto-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.85rem;
-    padding: 1rem 1.75rem;
-    background: rgba(42, 133, 103, 0.08);
-    border: 1px solid var(--green);
-    border-radius: 4px;
+  .net-cta {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
     color: var(--green-soft);
-    text-decoration: none;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 500;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
-  }
-  .contacto-cta:hover { background: var(--green); color: var(--bg-deep); box-shadow: 0 0 24px rgba(42, 133, 103, 0.4); }
-  .hypothesis-cta {
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--gold-line);
-    color: var(--gold);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    text-decoration: none;
-  }
-  .hypothesis-cta:hover { color: var(--gold-soft); border-color: var(--gold); }
-
-  /* =====================================================
-     Portátiles bajos: mismo contenido, menos ritmo.
-     ===================================================== */
-  @media (max-height: 800px) and (min-width: 801px) {
-    .hero-cine-content { padding-top: 3rem; padding-bottom: 2rem; }
-    .hero-cine-title { font-size: clamp(3.5rem, 8vw, 5.5rem); }
-    .hero-cine-sub { margin-block: 1.1rem 1.5rem; }
-    .screen { padding-block: 1.25rem; gap: 0.9rem; }
-    .eva-title { font-size: 2.9rem; margin-bottom: 0.75rem; }
-    .eva-lead { margin-bottom: 0.75rem; }
-    .eva-pacto { margin-bottom: 0.75rem; }
-    .eva-text p { font-size: 0.88rem; line-height: 1.5; }
-    .eva-actions { margin-top: 1rem; }
-    .help-title { font-size: 2.8rem; margin-bottom: 0.5rem; }
-    .help-intro { font-size: 0.88rem; }
-    .help-sheet a { padding-block: 0.6rem; }
-    .help-body span { font-size: 0.82rem; }
-    .mini-cover img { max-height: 26svh; }
-    .novels-head .display-title { font-size: 2.4rem; margin-bottom: 0.75rem; }
-    .novels-head .eyebrow { margin-bottom: 0.75rem; }
-    .entry-strip { padding-block: 0.6rem; }
-    .shot-frame { max-height: 20svh; }
-    .tv-title { font-size: 2.4rem; }
-    .tv-item { padding-block: 0.45rem; }
-    .contacto-text { margin-bottom: 1.5rem; }
   }
 
-  /* Pantallas estrechas: cada bloque conserva al menos un viewport
-     pero crece si la lectura lo exige. */
-  @media (max-width: 800px) {
-    :global(html) { scroll-snap-type: y proximity; }
-    .hero-cine,
-    .screen {
-      height: auto;
-      max-height: none;
-      min-height: var(--slide-height);
-      overflow: visible;
-      scroll-snap-stop: normal;
+  /* ---------- 05 · CIERRE ---------- */
+  .home-close {
+    padding-bottom: 2rem;
+  }
+
+  .close-inner {
+    max-width: 46rem;
+    margin: 0 auto;
+    text-align: center;
+    padding: clamp(2.5rem, 6vw, 4rem) clamp(1.5rem, 4vw, 3rem);
+    border: 1px solid var(--gold-line);
+    background: linear-gradient(180deg, rgba(21, 17, 15, 0.85), rgba(10, 8, 7, 0.65));
+    border-radius: 3px;
+  }
+
+  .close-text {
+    margin: 1.75rem auto 2rem;
+    max-width: 36rem;
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+
+  .close-text strong {
+    color: var(--gold-soft);
+  }
+
+  .close-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  @media (max-width: 900px) {
+    .featured-story,
+    .stories-row,
+    .novels-grid,
+    .network-grid {
+      grid-template-columns: 1fr;
     }
-    .screen { padding-block: 5rem 3rem; justify-content: flex-start; }
+
+    .novels-grid {
+      max-width: 20rem;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .hero-cine-title .bn-gold,
+    .hero-cine-title .bn-light {
+      display: block;
+    }
+    .hero-cine-content {
+      padding-inline: 1.25rem;
+    }
+    .home-section {
+      padding-inline: 1.25rem;
+    }
   }
 </style>

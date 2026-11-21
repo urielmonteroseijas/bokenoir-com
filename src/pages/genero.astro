@@ -152,25 +152,15 @@ const declaraciones: readonly Declaracion[] = [
 <style>
   main { padding: 0; }
   :global(body) { padding-top: var(--nav-height); }
-  :global(html) {
-    scroll-behavior: auto;
-    scroll-snap-type: y mandatory;
-    scroll-padding-top: var(--nav-height);
-  }
 
   /* HERO */
   .hero {
-    height: var(--slide-height);
-    min-height: var(--slide-height);
-    max-height: var(--slide-height);
+    min-height: min(76svh, 46rem);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: clamp(2rem, 6vh, 4rem) 2rem;
+    padding: clamp(3rem, 8vh, 6rem) 2rem;
     position: relative;
-    overflow: hidden;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 
   .hero-content {
@@ -240,17 +230,12 @@ const declaraciones: readonly Declaracion[] = [
   .manifiesto-section {
     max-width: var(--max-content);
     margin: 0 auto;
-    height: var(--slide-height);
-    min-height: var(--slide-height);
-    padding: clamp(2rem, 7vh, 5rem) 0;
+    padding: clamp(3.5rem, 8vh, 6rem) 0;
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
     align-content: center;
-    overflow: hidden;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 
   .manifiesto-section + .manifiesto-section {
@@ -358,15 +343,10 @@ const declaraciones: readonly Declaracion[] = [
 
   .declaracion {
     position: relative;
-    height: var(--slide-height);
-    min-height: var(--slide-height);
-    padding: clamp(2rem, 8vh, 6rem) 0;
+    padding: clamp(3rem, 7vh, 5.5rem) 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    overflow: hidden;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 
   .declaracion::before {
@@ -432,15 +412,10 @@ const declaraciones: readonly Declaracion[] = [
   }
 
   @media (max-width: 900px) {
-    :global(html) { scroll-snap-type: y proximity; }
     .hero,
     .manifiesto-section,
     .declaracion {
-      height: auto;
-      max-height: none;
-      min-height: var(--slide-height);
-      overflow: visible;
-      scroll-snap-stop: normal;
+      min-height: auto;
     }
   }
 

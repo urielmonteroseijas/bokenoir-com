@@ -13,8 +13,8 @@ interface Props {
 const { novel, variant = 'grid' } = Astro.props;
 const { title, year, status, tagline, cover, order } = novel.data;
 
-const href = `/filtraciones/${novel.id}`;
-const statusLabel = status === 'publicada' ? 'Publicada' : 'Próximamente';
+const href = `/novelas/${novel.id}`;
+const statusLabel = status === 'publicada' ? 'Publicada' : 'En desarrollo';
 ---
 
 <a class={`card card-${variant}`} href={href}>
@@ -24,7 +24,7 @@ const statusLabel = status === 'publicada' ? 'Publicada' : 'Próximamente';
   </div>
 
   <div class="info">
-    <p class="eyebrow-mini">Filtración {order} · {year}</p>
+    <p class="eyebrow-mini">Novela {order} · {year}</p>
     <h3 class="title">{title}</h3>
     <p class="tagline">{tagline}</p>
   </div>

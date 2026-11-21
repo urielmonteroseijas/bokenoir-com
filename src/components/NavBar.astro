@@ -4,226 +4,135 @@ const pathname = Astro.url.pathname;
 type NavItem = {
   href: string;
   label: string;
-  /** Match exact path or prefix (for nested routes like /personajes/[slug]) */
-  match: 'exact' | 'prefix';
 };
 
 const items: readonly NavItem[] = [
-  { href: '/#presente', label: 'Presente', match: 'exact' },
-  { href: '/#episodios', label: 'Episodios', match: 'exact' },
-  { href: '/expedientes', label: 'Expedientes', match: 'prefix' },
-  { href: '/#el-universo', label: 'El universo', match: 'exact' },
+  { href: '/novelas', label: 'Novelas' },
+  { href: '/historias', label: 'Historias' },
+  { href: '/cronologia', label: 'Cronología' },
+  { href: '/personajes', label: 'Personajes' },
 ] as const;
 
-function isActive(item: NavItem): boolean {
-  if (item.match === 'exact') return pathname === item.href;
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+function isActive(href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+const isAccountActive =
+  pathname === '/archivo' ||
+  pathname.startsWith('/archivo/') ||
+  pathname === '/acceso' ||
+  pathname === '/admin';
 ---
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Navegación principal">
   <div class="navbar-inner">
-    <div class="brand">
-      <a
-        class="brand-seal-button"
-        href="/"
-        aria-label="Inicio de Boke Noir"
-        title="Inicio"
-      >
-        <img class="brand-seal" src="/images/branding/sello_boke_noir.png" alt="" />
-      </a>
-      <a class="brand-home" href="/" aria-label="Ir al inicio de Boke Noir">
+    <a class="brand" href="/" aria-label="Ir al inicio de Boke Noir">
+      <img class="brand-seal" src="/images/branding/sello_boke_noir.png" alt="" width="40" height="40" />
       <span class="brand-text">
         <span class="gold">BOKE</span><span class="light">NOIR</span>
       </span>
-      </a>
-    </div>
-
-    <button class="mobile-toggle" aria-label="Abrir menú" aria-controls="nav-links" aria-expanded="false" id="menu-toggle">
-      <span class="line"></span>
-      <span class="line"></span>
-      <span class="line"></span>
-    </button>
+    </a>
 
     <ul class="nav-links" id="nav-links">
       {items.map(item => (
         <li>
-          {item.label === 'El universo' ? (
-            <button class="nav-link" type="button" data-about-open aria-haspopup="dialog" aria-controls="about-boke-noir">{item.label}</button>
-          ) : (
-            <a class="nav-link" href={item.href} aria-current={isActive(item) ? 'page' : undefined}>{item.label}</a>
-          )}
+          <a
+            class="nav-link"
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
         </li>
       ))}
-      <li class="mobile-only"><a class="nav-link" href="/contacto">Contacto</a></li>
-
+      <li class="mobile-only">
+        <a class="nav-link" href="/hipotesis" aria-current={isActive('/hipotesis') ? 'page' : undefined}>Hipótesis</a>
+      </li>
+      <li class="mobile-only">
+        <a class="nav-link" href="/la-mirada-de-eva" aria-current={isActive('/la-mirada-de-eva') ? 'page' : undefined}>La Mirada de Eva</a>
+      </li>
+      <li class="mobile-only">
+        <a class="nav-link nav-link-account" id="mobile-account-link" href="/acceso">Entrar</a>
+      </li>
     </ul>
+
     <div class="nav-actions">
-      <a class="utility-link eva-trigger" href="/filtraciones/la-mirada-de-eva" aria-label="La mirada de Eva" title="La mirada de Eva">
-        <img src="/images/characters/eva-presenter.png" alt="" width="40" height="40" />
-        <span class="eva-play" aria-hidden="true">▶</span>
+      <a
+        class="account-link"
+        id="nav-account-link"
+        href="/acceso"
+        aria-current={isAccountActive ? 'page' : undefined}
+        title="Acceder a tu archivo de lector"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+        </svg>
+        <span id="nav-account-label">Entrar</span>
       </a>
-      <a class="utility-link contact-link" href="/contacto" aria-label="Contacto" title="Contacto" aria-current={pathname === '/contacto' ? 'page' : undefined}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
-      </a>
-      <button class="utility-link" type="button" id="access-trigger" title="Acceder al archivo" aria-label="Acceder al archivo" aria-haspopup="dialog" aria-controls="access-dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
+
+      <button
+        class="mobile-toggle"
+        type="button"
+        aria-label="Abrir menú"
+        aria-controls="nav-links"
+        aria-expanded="false"
+        id="menu-toggle"
+      >
+        <span class="line"></span>
+        <span class="line"></span>
+        <span class="line"></span>
       </button>
     </div>
   </div>
 </nav>
 
-<dialog class="about-dialog" id="about-boke-noir" aria-labelledby="about-boke-title">
-  <div class="about-panel">
-    <header class="about-head">
-      <div>
-        <p class="about-kicker">Guía de entrada</p>
-        <h2 id="about-boke-title">
-          <span>El universo</span> <strong>Boke Noir</strong>
-        </h2>
-      </div>
-      <button class="about-close" type="button" aria-label="Cerrar información" id="about-boke-close">
-        <span aria-hidden="true">×</span>
-      </button>
-    </header>
-
-    <div class="about-content">
-      <section>
-        <p class="about-index">01 · El universo</p>
-        <h3>Un universo que puedes explorar a tu manera</h3>
-        <p>
-          Boke Noir es un universo de ficción criminal, social e histórica, ambientado sobre todo
-          en Málaga y la Costa del Sol. Sus historias comparten lugares, instituciones y consecuencias;
-          no hace falta que todos sus personajes se conozcan. Puedes recorrer el portal sin comprar
-          las novelas y leer cada historia por sí sola.
-        </p>
-      </section>
-
-      <section>
-        <p class="about-index">02 · Por dónde empezar</p>
-        <h3>Dos formas de entrar</h3>
-        <p><a href="/#presente">El presente</a> reúne las novelas; <a href="/expedientes">la cronología</a> permite recorrer sus antecedentes. También puedes abrir un episodio por sí solo: no hay un orden obligatorio.</p>
-        <p>Las muestras y episodios se leen en ventanas emergentes. Cierra el visor para volver al punto donde empezaste.</p>
-        <div class="about-paths"><a href="/#presente">Entrar en el presente</a><a href="/expedientes">Explorar la cronología</a></div>
-      </section>
-    </div>
-
-    <footer class="about-foot">
-      <span>Boke Noir · Uriel Montero Seijas</span>
-      <a href="/contacto">Contacto</a>
-    </footer>
-  </div>
-</dialog>
-
-<dialog class="about-dialog" id="access-dialog" aria-labelledby="access-title">
-  <div class="about-panel">
-    <header class="about-head">
-      <div><p class="about-kicker">Área de lectores</p><h2 id="access-title"><span>Acceso al</span> <strong>archivo</strong></h2></div>
-      <button class="about-close" type="button" id="access-close" aria-label="Cerrar acceso">×</button>
-    </header>
-    <div class="about-content">
-      <section id="access-anon">
-        <p class="about-index">Visitante</p>
-        <h3>El archivo público está abierto</h3>
-        <p>Con una cuenta gratuita pasas a <em>Iniciado</em>: guardas tu actividad, dejas hipótesis y, si sigues las pistas, el archivo te abre expedientes clasificados. Sin contraseña: un enlace al correo.</p>
-        <div class="access-options"><a class="access-btn" href="/acceso">Entrar o crear cuenta</a></div>
-        <a href="/expedientes">Explorar los expedientes</a>
-      </section>
-      <section id="access-logged" hidden>
-        <p class="about-index" id="access-nivel">Iniciado</p>
-        <h3 id="access-alias">—</h3>
-        <p>Tu actividad cuenta. Cuantos más expedientes abras y más hipótesis dejes, más te enseña el archivo.</p>
-        <div class="access-options">
-          <a class="access-btn" href="/archivo">Tu archivo</a>
-          <a class="access-btn" href="/archivo/lecturas">Lecturas</a>
-          <a class="access-btn access-btn-admin" href="/admin" id="access-admin" hidden>Administración</a>
-        </div>
-        <form method="post" action="/api/salir" class="access-salir"><button type="submit">Cerrar sesión</button></form>
-      </section>
-    </div>
-  </div>
-</dialog>
-
 <script>
   const toggle = document.getElementById('menu-toggle');
   const navLinks = document.getElementById('nav-links');
-  const aboutTriggers = document.querySelectorAll('[data-about-open]');
-  const aboutDialog = document.getElementById('about-boke-noir') as HTMLDialogElement | null;
-  const aboutClose = document.getElementById('about-boke-close');
+
+  function closeMenu() {
+    toggle?.setAttribute('aria-expanded', 'false');
+    navLinks?.classList.remove('is-active');
+  }
+
   toggle?.addEventListener('click', () => {
     const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
     toggle.setAttribute('aria-expanded', (!isExpanded).toString());
     navLinks?.classList.toggle('is-active');
   });
 
-  // Cerrar menú al hacer clic en enlaces
-  const links = navLinks?.querySelectorAll('a');
-  links?.forEach(link => {
-    link.addEventListener('click', () => {
-      toggle?.setAttribute('aria-expanded', 'false');
-      navLinks?.classList.remove('is-active');
-    });
+  navLinks?.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', closeMenu);
   });
 
-  aboutTriggers.forEach(trigger => trigger.addEventListener('click', () => {
-    toggle?.setAttribute('aria-expanded', 'false');
-    navLinks?.classList.remove('is-active');
-    aboutDialog?.showModal();
-    document.body.classList.add('dialog-open');
-  }));
-  aboutDialog?.querySelectorAll<HTMLAnchorElement>('a[href^="/#"]').forEach(link => link.addEventListener('click', () => aboutDialog.close()));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMenu();
+  });
 
-  // Estado de sesión (solo se consulta si hay cookie de Supabase).
+  // Detecta sesión activa de Supabase sin mostrar modales intermedios.
   if (document.cookie.includes('-auth-token')) {
     fetch('/api/yo', { credentials: 'same-origin' })
       .then(r => (r.ok ? r.json() : null))
       .then((data: { user: { alias: string | null; nivel: string; es_admin: boolean } | null } | null) => {
         const u = data?.user;
         if (!u) return;
-        const labels: Record<string, string> = { iniciado: 'Iniciado', complice: 'Cómplice', cronista: 'Cronista' };
-        document.getElementById('access-anon')?.setAttribute('hidden', '');
-        document.getElementById('access-logged')?.removeAttribute('hidden');
-        const alias = document.getElementById('access-alias');
-        if (alias) alias.textContent = u.alias ?? 'Lector';
-        const nivel = document.getElementById('access-nivel');
-        if (nivel) nivel.textContent = labels[u.nivel] ?? u.nivel;
-        if (u.es_admin) document.getElementById('access-admin')?.removeAttribute('hidden');
-        document.getElementById('access-trigger')?.classList.add('is-logged');
+        const desktopLink = document.getElementById('nav-account-link') as HTMLAnchorElement | null;
+        const desktopLabel = document.getElementById('nav-account-label');
+        const mobileLink = document.getElementById('mobile-account-link') as HTMLAnchorElement | null;
+        if (desktopLink) {
+          desktopLink.href = '/archivo';
+          desktopLink.classList.add('is-logged');
+          desktopLink.title = u.alias ? `Tu archivo · ${u.alias}` : 'Tu archivo';
+        }
+        if (desktopLabel) desktopLabel.textContent = 'Mi archivo';
+        if (mobileLink) {
+          mobileLink.href = '/archivo';
+          mobileLink.textContent = 'Mi archivo';
+        }
       })
       .catch(() => {});
   }
-
-  const accessDialog = document.getElementById('access-dialog') as HTMLDialogElement | null;
-  document.getElementById('access-trigger')?.addEventListener('click', () => {
-    toggle?.setAttribute('aria-expanded', 'false');
-    navLinks?.classList.remove('is-active');
-    accessDialog?.showModal();
-    document.body.classList.add('dialog-open');
-  });
-  document.getElementById('access-close')?.addEventListener('click', () => accessDialog?.close());
-  accessDialog?.addEventListener('close', () => document.body.classList.remove('dialog-open'));
-  accessDialog?.addEventListener('click', event => { if (event.target === accessDialog) accessDialog.close(); });
-
-  aboutClose?.addEventListener('click', () => aboutDialog?.close());
-
-  aboutDialog?.addEventListener('click', event => {
-    if (event.target === aboutDialog) aboutDialog.close();
-  });
-
-  aboutDialog?.addEventListener('close', () => {
-    document.body.classList.remove('dialog-open');
-  });
-
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      toggle?.setAttribute('aria-expanded', 'false');
-      navLinks?.classList.remove('is-active');
-    }
-    if (event.key === 'Escape' && aboutDialog?.open) {
-      event.preventDefault();
-      aboutDialog.close();
-    }
-  });
 </script>
 
 <style>
@@ -235,7 +144,7 @@ function isActive(item: NavItem): boolean {
     z-index: var(--z-navbar);
     backdrop-filter: blur(14px) saturate(140%);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
-    background: rgba(10, 8, 7, 0.7);
+    background: rgba(10, 8, 7, 0.82);
     border-bottom: 1px solid var(--gold-line);
   }
 
@@ -251,57 +160,37 @@ function isActive(item: NavItem): boolean {
   }
 
   .brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 1.25rem;
-    color: inherit;
-  }
-
-  .brand-home {
+    gap: 0.9rem;
     color: inherit;
     text-decoration: none;
-  }
-
-  .brand-seal-button {
-    position: relative;
     flex-shrink: 0;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    border-radius: 50%;
-  }
-
-  .brand-seal-button:focus-visible {
-    outline: 1px solid var(--green-soft);
-    outline-offset: 4px;
   }
 
   .brand-seal {
-    width: 2.75rem;
-    height: 2.75rem;
-    flex-shrink: 0;
+    width: 2.4rem;
+    height: 2.4rem;
     object-fit: contain;
-    filter: drop-shadow(0 0 10px rgba(217, 162, 78, 0.35));
+    filter: drop-shadow(0 0 10px rgba(217, 162, 78, 0.3));
     transition: filter 0.3s ease, transform 0.3s ease;
   }
 
-  .brand-seal-button:hover .brand-seal,
-  .brand-seal-button:focus-visible .brand-seal {
+  .brand:hover .brand-seal,
+  .brand:focus-visible .brand-seal {
     filter: drop-shadow(0 0 16px rgba(217, 162, 78, 0.55));
     transform: rotate(-4deg);
   }
 
   .brand-text {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: 1.45rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     line-height: 1;
     white-space: nowrap;
   }
+
   .brand-text .gold {
     background: linear-gradient(165deg, #f4dca0 0%, var(--gold) 45%, var(--gold-dim) 100%);
     -webkit-background-clip: text;
@@ -310,182 +199,14 @@ function isActive(item: NavItem): boolean {
     -webkit-text-fill-color: transparent;
     display: inline-block;
   }
-  .brand-text .light { color: var(--text-main); }
 
-  :global(html:has(dialog.about-dialog[open])),
-  :global(body.dialog-open) {
-    overflow: hidden;
-    scrollbar-gutter: auto;
-  }
-
-  .about-dialog {
-    position: fixed;
-    inset: 0 0 0 auto;
-    width: min(38rem, 100%);
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    margin: 0 0 0 auto;
-    padding: 0;
-    border: 0;
-    border-left: 1px solid var(--gold-line);
-    background: var(--bg-surface);
+  .brand-text .light {
     color: var(--text-main);
-    overflow: hidden; /* solo hace scroll la zona de contenido */
-    box-shadow: -2rem 0 6rem rgba(0, 0, 0, 0.7);
-  }
-
-  .about-dialog[open] { animation: panel-in 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
-  .about-dialog::backdrop {
-    background: rgba(5, 4, 3, 0.76);
-    backdrop-filter: blur(5px);
-  }
-
-  /* Cabecera y pie fijos; scroll solo en .about-content */
-  .about-panel {
-    height: 100%;
-    min-height: 0;
-    padding: clamp(1.5rem, 5vw, 3rem);
-    display: flex;
-    flex-direction: column;
-  }
-  .about-content {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .about-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 2rem;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--gold-line);
-  }
-  .about-kicker,
-  .about-index {
-    margin: 0 0 0.65rem;
-    color: var(--blood-soft);
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-  }
-  .about-kicker {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    white-space: nowrap;
-  }
-  .about-kicker::before,
-  .about-kicker::after {
-    content: '';
-    width: 2.5rem;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--blood-soft));
-  }
-  .about-kicker::after { transform: scaleX(-1); }
-  .about-head h2 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 5vw, 3rem);
-    line-height: 1;
-  }
-  .about-head h2 span {
-    color: var(--text-main);
-    font-weight: 600;
-  }
-  .about-head h2 strong {
-    color: var(--gold);
-    font-weight: 700;
-  }
-  .about-close {
-    width: 2.5rem;
-    height: 2.5rem;
-    flex: 0 0 auto;
-    border: 1px solid var(--gold-line);
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 1.7rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .about-close:hover { color: var(--gold); border-color: var(--gold); }
-
-  .about-content { display: grid; }
-  .about-content section {
-    padding: 2rem 0;
-    border-bottom: 1px solid rgba(217, 162, 78, 0.14);
-  }
-  .about-content h3 {
-    margin: 0 0 0.85rem;
-    font-family: var(--font-display);
-    font-size: 1.45rem;
-    color: var(--text-main);
-  }
-  .about-index {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  .about-index::after {
-    content: '';
-    width: 4rem;
-    height: 1px;
-    background: linear-gradient(90deg, rgba(168, 58, 79, 0.7), transparent);
-  }
-  .about-content p:not(.about-index),
-  .about-content blockquote {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 0.92rem;
-    line-height: 1.7;
-  }
-  .about-content blockquote {
-    margin-bottom: 0.75rem;
-    color: var(--gold-soft);
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-style: italic;
-  }
-  .about-content em { color: var(--text-main); }
-  .about-content a,
-  .about-foot a {
-    display: inline-block;
-    margin-top: 1rem;
-    color: var(--green-soft);
-    font-family: var(--font-mono);
-    font-size: 0.67rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    text-decoration: none;
-    border-bottom: 1px solid var(--green-line);
-  }
-  .about-content a:hover,
-  .about-foot a:hover { color: var(--gold); border-color: var(--gold); }
-  .about-foot {
-    margin-top: auto;
-    padding-top: 2rem;
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    color: var(--text-faint);
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    letter-spacing: 0.08em;
-  }
-  .about-foot a { margin-top: 0; }
-
-  @keyframes panel-in {
-    from { opacity: 0; transform: translateX(2rem); }
-    to { opacity: 1; transform: translateX(0); }
   }
 
   .nav-links {
-    margin-left: auto;
     display: flex;
+    align-items: center;
     gap: 2.25rem;
     list-style: none;
     margin: 0;
@@ -493,9 +214,7 @@ function isActive(item: NavItem): boolean {
   }
 
   .nav-link {
-    background: none;
-    border: 0;
-    cursor: pointer;
+    display: inline-block;
     font-family: var(--font-body);
     font-size: 0.78rem;
     font-weight: 500;
@@ -505,9 +224,9 @@ function isActive(item: NavItem): boolean {
     text-decoration: none;
     transition: color 0.25s ease;
     position: relative;
-    padding-bottom: 0.25rem;
+    padding: 0.3rem 0;
   }
-  .nav-link:focus-visible { outline: 2px solid var(--green-soft); outline-offset: 4px; }
+
   .nav-link::after {
     content: '';
     position: absolute;
@@ -518,7 +237,7 @@ function isActive(item: NavItem): boolean {
     background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%);
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .nav-link:hover,
@@ -529,17 +248,74 @@ function isActive(item: NavItem): boolean {
 
   .nav-link:hover::after,
   .nav-link:focus-visible::after,
-  .nav-link[aria-current='page']::after { transform: scaleX(1); }
-
   .nav-link[aria-current='page']::after {
-    transition-duration: 220ms;
+    transform: scaleX(1);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .nav-link::after { transition-duration: 0.01ms; }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
   }
 
-  /* Estilos del toggle móvil */
+  .account-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 2px;
+    background: rgba(21, 17, 15, 0.55);
+    color: var(--text-main);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+  }
+
+  .account-link svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+
+  .account-link:hover,
+  .account-link:focus-visible,
+  .account-link[aria-current='page'] {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(217, 162, 78, 0.08);
+  }
+
+  .account-link.is-logged {
+    border-color: var(--green-line);
+    color: var(--green-soft);
+  }
+
+  .account-link.is-logged::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green-soft);
+    box-shadow: 0 0 6px var(--green-soft);
+  }
+
+  .navbar :focus-visible {
+    outline: 2px solid var(--green-soft);
+    outline-offset: 3px;
+  }
+
+  .mobile-only {
+    display: none;
+  }
+
   .mobile-toggle {
     display: none;
     flex-direction: column;
@@ -560,76 +336,45 @@ function isActive(item: NavItem): boolean {
     transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease;
   }
 
-  .mobile-toggle[aria-expanded="true"] .line:nth-child(1) {
+  .mobile-toggle[aria-expanded='true'] .line:nth-child(1) {
     transform: translateY(7px) rotate(45deg);
     background-color: var(--gold);
   }
 
-  .mobile-toggle[aria-expanded="true"] .line:nth-child(2) {
+  .mobile-toggle[aria-expanded='true'] .line:nth-child(2) {
     opacity: 0;
   }
 
-  .mobile-toggle[aria-expanded="true"] .line:nth-child(3) {
+  .mobile-toggle[aria-expanded='true'] .line:nth-child(3) {
     transform: translateY(-7px) rotate(-45deg);
     background-color: var(--gold);
   }
 
-  .nav-actions { display: flex; align-items: center; gap: 0.75rem; }
-  .eva-trigger { position: relative; padding: 2px; flex-shrink: 0; }
-  .eva-trigger img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; border: 1px solid var(--gold); }
-  .eva-play { position: absolute; right: 0; bottom: 0; width: 17px; height: 17px; display: grid; place-items: center; padding-left: 2px; border-radius: 50%; background: var(--gold); color: var(--bg-deep); font-size: 9px; letter-spacing: 0; }
-  .eva-portrait { display: block; width: min(100%, 20rem); height: auto; max-height: 40dvh; object-fit: cover; object-position: center 30%; margin-bottom: 1.5rem; border: 1px solid var(--gold-line); }
-  /* #eva-dialog es papel · voz Eva: los roles vienen de tokens.css. */
-  #eva-dialog { background: var(--bg-deep); color: var(--text-main); }
-  #eva-dialog .about-panel { background: var(--bg-deep); height: 100%; min-height: 0; padding: clamp(1rem, 3dvh, 2rem); gap: 1rem; }
-  #eva-dialog a:focus-visible, #eva-dialog button:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
-  #eva-dialog .about-head { padding-bottom: 1rem; gap: 1rem; flex-shrink: 0; }
-  #eva-dialog .about-head h2 { font-size: clamp(1.75rem, 4dvh, 2.5rem); }
-  #eva-dialog .about-content { flex: 1; min-height: 0; }
-  #eva-dialog .about-content section { padding: 0; border: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto auto; gap: 0.75rem; }
-  #eva-dialog .eva-portrait { height: 100%; min-height: 0; max-height: none; width: 100%; object-fit: contain; margin: 0; border: 0; }
-  #eva-dialog .about-index, #eva-dialog h3 { margin: 0; }
-  #eva-dialog .about-index { letter-spacing: 0.12em; font-size: 0.6rem; }
-  #eva-dialog .about-content p:not(.about-index) { line-height: 1.5; }
-  .eva-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
-  #eva-dialog .eva-links a { margin: 0; padding-block: 0.5rem; letter-spacing: 0.1em; }
-  @media (max-height: 540px) {
-    #eva-dialog .about-panel { gap: 0.5rem; }
-    #eva-dialog .about-content section { gap: 0.4rem; }
-    #eva-dialog .about-content h3 { font-size: 1.1rem; }
-    #eva-dialog .about-kicker { display: none; }
-  }
-  .utility-link { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-width: 44px; min-height: 44px; background: none; border: 0; color: var(--text-muted); cursor: pointer; text-decoration: none; font: 0.75rem var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; }
-  .utility-link svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
-  .utility-link:hover, .utility-link[aria-current] { color: var(--gold); }
-  .navbar :focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
-  .mobile-only { display: none; }
-  .seal-tooltip { display: none; position: absolute; top: calc(100% + 10px); left: 0; padding: 0.65rem; white-space: nowrap; background: var(--bg-surface); border: 1px solid var(--gold-line); color: var(--text-main); font: 0.75rem var(--font-body); }
-  .brand-seal-button:hover .seal-tooltip, .brand-seal-button:focus-visible .seal-tooltip { display: block; }
-  .access-options { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
-  .access-btn {
-    display: inline-flex; align-items: center; padding: 0.8rem 1.1rem; margin: 0 !important;
-    border: 1px solid var(--green) !important; background: rgba(42, 133, 103, 0.08); color: var(--green-soft) !important;
-    font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none;
-  }
-  .access-btn:hover { background: var(--green); color: var(--bg-deep) !important; }
-  .access-btn-admin { border-color: var(--gold-line) !important; background: transparent; color: var(--gold) !important; }
-  .access-salir { margin-top: 1.25rem; }
-  .access-salir button { background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--gold-line); }
-  .access-salir button:hover { color: var(--gold); }
-  .utility-link.is-logged { position: relative; color: var(--gold); }
-  .utility-link.is-logged::after { content: ''; position: absolute; top: 9px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--green-soft); box-shadow: 0 0 6px var(--green-soft); }
+  @media (max-width: 900px) {
+    .navbar-inner {
+      padding-inline: 1.15rem;
+      gap: 0.75rem;
+    }
 
-  @media (max-width: 960px) {
-    .navbar-inner { gap: 0.5rem; padding-inline: 1rem; }
-    .brand { gap: 0.75rem; margin-right: auto; }
-    .brand-text { font-size: 1.25rem; }
-    .nav-actions { order: 2; }
-    .contact-link { display: none; }
-    .nav-actions { gap: 0.25rem; }
-    .mobile-only { display: block; }
+    .brand-text {
+      font-size: 1.25rem;
+    }
+
+    .brand-seal {
+      width: 2.1rem;
+      height: 2.1rem;
+    }
+
+    .account-link {
+      padding: 0.45rem 0.7rem;
+      font-size: 0.6rem;
+    }
+
+    .mobile-only {
+      display: block;
+    }
+
     .mobile-toggle {
-      order: 3;
       min-width: 44px;
       min-height: 44px;
       padding: 14px 10px;
@@ -646,40 +391,23 @@ function isActive(item: NavItem): boolean {
       right: 0;
       flex-direction: column;
       align-items: center;
-      gap: 1.5rem;
-      background: rgba(10, 8, 7, 0.95);
+      gap: 1.35rem;
+      background: rgba(10, 8, 7, 0.96);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--gold-line);
-      padding: 2.5rem 2rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      padding: 2rem 1.5rem 2.25rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
     }
 
     .nav-links.is-active {
       display: flex;
-      animation: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-
-    .about-dialog {
-      width: 100%;
-      border-left: 0;
-    }
-
-    .about-panel { padding: 1.5rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .about-dialog[open] { animation: none; }
-  }
-
-  @keyframes slideDown {
-    from {
-      opacity: 0;
-      transform: translateY(-10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
+    .nav-link::after {
+      transition-duration: 0.01ms;
     }
   }
 </style>

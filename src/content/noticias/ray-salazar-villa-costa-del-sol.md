@@ -6,12 +6,12 @@ lead: 'Ray Salazar, al que en Nueva York llamaban el Rey de las Criptos, habría
 ancla: 'Ray Salazar · Canaan'
 fuente:
   label: 'La Pequeña Fenicia, 2026'
-  href: '/filtraciones/la-pequena-fenicia'
+  href: '/novelas/la-pequena-fenicia'
 relacionado:
   - label: 'Ficha de Ray Salazar'
-    href: '/fichas/ray-salazar'
+    href: '/personajes/ray-salazar'
   - label: 'Ficha de Natalia Clemente'
-    href: '/fichas/natalia-clemente'
+    href: '/personajes/natalia-clemente'
 ---
 
 Veinte años fuera y vuelve con una herencia que no pidió. La villa, si existe, no está a su nombre. Lo que sí está a su nombre es una pregunta que en esta costa nadie quiere hacer en voz alta: quién le ha abierto la puerta.

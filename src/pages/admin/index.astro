@@ -18,7 +18,7 @@ const admin = createSupabaseAdmin();
 const [{ data: perfiles }, { data: eventos }, { data: hipotesis }, { data: invitaciones }, { data: overrides }] = await Promise.all([
   admin.from('perfiles').select('id, email, alias, nivel, es_admin, created_at').order('created_at', { ascending: false }),
   admin.from('eventos').select('user_id, tipo, ref, created_at').order('created_at', { ascending: false }).limit(2000),
-  admin.from('hipotesis').select('id, user_id, texto, ref, estado, created_at').order('created_at', { ascending: false }).limit(200),
+  admin.from('hipotesis').select('id, user_id, texto, ref, estado, nota_archivo, nota_autor, created_at').order('created_at', { ascending: false }).limit(200),
   admin.from('invitaciones').select('codigo, nivel, usos, usos_max, created_at').order('created_at', { ascending: false }),
   admin.from('contenido_overrides').select('coleccion, slug, visibilidad, nivel_minimo, updated_at'),
 ]);
@@ -127,10 +127,13 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
       </section>
 
       <section id="hipotesis" aria-labelledby="h-title">
-        <div class="cuenta-heading"><div><p class="eyebrow">Complicidad</p><h2 id="h-title">Hipótesis de los lectores</h2></div></div>
+        <div class="cuenta-heading">
+          <div><p class="eyebrow">Complicidad</p><h2 id="h-title">Hipótesis de los lectores</h2></div>
+          <p>Las marcadas como <strong>destacada</strong> aparecen en el <a href="/hipotesis">Tablón público</a> con alias y réplica opcional.</p>
+        </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Lector</th><th>Sobre</th><th>Hipótesis</th><th>Fecha</th><th>Estado</th></tr></thead>
+            <thead><tr><th>Lector</th><th>Sobre</th><th>Hipótesis</th><th>Fecha</th><th>Moderación y réplica</th></tr></thead>
             <tbody>
               {(hipotesis ?? []).map(h => (
                 <tr>
@@ -139,13 +142,26 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
                   <td>{h.texto}</td>
                   <td class="muted">{fmt(h.created_at)}</td>
                   <td>
-                    <form method="post" action="/api/admin">
+                    <form method="post" action="/api/admin" style="display:grid; gap:.4rem; min-width:15rem">
                       <input type="hidden" name="accion" value="hipotesis" />
                       <input type="hidden" name="id" value={h.id} />
-                      <select name="estado" aria-label="Estado">
-                        {['recibida', 'leida', 'destacada', 'descartada'].map(s => <option value={s} selected={h.estado === s}>{s}</option>)}
-                      </select>
-                      <button type="submit" class="btn-line">Ok</button>
+                      <div style="display:flex; gap:.4rem">
+                        <select name="estado" aria-label="Estado">
+                          {['recibida', 'leida', 'destacada', 'descartada'].map(s => <option value={s} selected={h.estado === s}>{s}</option>)}
+                        </select>
+                        <select name="nota_autor" aria-label="Firma de réplica">
+                          <option value="Archivo" selected={!h.nota_autor || h.nota_autor === 'Archivo'}>Archivo</option>
+                          <option value="Eva Hernández" selected={h.nota_autor === 'Eva Hernández'}>Eva Hernández</option>
+                        </select>
+                      </div>
+                      <input
+                        type="text"
+                        name="nota_archivo"
+                        value={h.nota_archivo ?? ''}
+                        maxlength="600"
+                        placeholder="Réplica opcional de Eva o del Archivo…"
+                      />
+                      <button type="submit" class="btn-line">Guardar</button>
                     </form>
                   </td>
                 </tr>

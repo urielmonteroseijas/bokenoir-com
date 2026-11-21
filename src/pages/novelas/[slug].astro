@@ -1,0 +1,528 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import CharacterCard from '../../components/CharacterCard.astro';
+import NovelCard from '../../components/NovelCard.astro';
+import ShowReader from '../../components/ShowReader.astro';
+import HypothesisPrompt from '../../components/HypothesisPrompt.astro';
+import { showreaderBooks } from '../../data/showreaderData';
+import { openQuestionFor } from '../../lib/stories';
+
+export const getStaticPaths = (async () => {
+  const novels = await getCollection('novels');
+  return novels.map(novel => ({
+    params: { slug: novel.id },
+    props: { novel },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  novel: CollectionEntry<'novels'>;
+}
+
+const { novel } = Astro.props;
+const { Content } = await render(novel);
+const data = novel.data;
+
+const allCharacters = await getCollection('characters');
+const protagonists = data.protagonists
+  .map(slug => allCharacters.find(c => c.id === slug))
+  .filter((c): c is CollectionEntry<'characters'> => c !== undefined)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const otherNovels = (await getCollection('novels'))
+  .filter(n => n.id !== novel.id)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const readerBook = showreaderBooks.find(b => b.bookId === novel.id);
+const description = `${data.title} — ${data.tagline} · Universo Boke Noir.`;
+const statusLabel = data.status === 'publicada' ? 'Publicada' : 'En desarrollo';
+const question = openQuestionFor(novel.id, data.preguntaAbierta);
+
+function getYouTubeEmbedUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (url.includes('youtube.com/embed/')) return url;
+  let videoId = '';
+  if (url.includes('youtube.com/watch')) {
+    try {
+      videoId = new URL(url).searchParams.get('v') || '';
+    } catch {
+      const match = url.match(/[?&]v=([^&#]+)/);
+      videoId = match ? match[1] : '';
+    }
+  } else if (url.includes('youtu.be/')) {
+    videoId = url.split('youtu.be/')[1]?.split('?')[0] || '';
+  }
+  return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+}
+
+const embedUrl = getYouTubeEmbedUrl(data.youtubeTeaser);
+---
+
+<Layout title={`${data.title} — Novelas · Boke Noir`} description={description} ogImage={data.cover}>
+  <div class="novel-shell">
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+      <a href="/">Inicio</a>
+      <span class="sep">·</span>
+      <a href="/novelas">Novelas</a>
+      <span class="sep">·</span>
+      <span class="current">{data.title}</span>
+    </nav>
+
+    <header class="hero-split">
+      <div class="hero-cover">
+        <img src={data.cover} alt={`Portada de ${data.title}`} />
+        <span class={`status status-${data.status}`}>{statusLabel}</span>
+      </div>
+
+      <div class="hero-info">
+        <p class="hero-eyebrow">Novela {data.order} · {data.year}</p>
+        <h1 class="hero-title">{data.title}</h1>
+        {data.subtitle && <p class="hero-subtitle">{data.subtitle}</p>}
+        <blockquote class="hero-tagline">{data.tagline}</blockquote>
+
+        {protagonists.length > 0 && (
+          <p class="hero-protagonists">
+            <span class="hero-protagonists-label">Personajes</span>
+            {protagonists.map((p, i) => (
+              <>
+                <a href={`/personajes/${p.id}`} class="hero-protagonist-link">{p.data.name}</a>
+                {i < protagonists.length - 1 ? ', ' : ''}
+              </>
+            ))}
+          </p>
+        )}
+
+        <!-- Máximo 2 acciones principales claras en el hero -->
+        <div class="hero-actions">
+          {readerBook && (
+            <button
+              type="button"
+              class="hero-cta hero-cta-primary"
+              data-open-showreader={novel.id}
+              aria-haspopup="dialog"
+              aria-controls={`showreader-dialog-${novel.id}`}
+            >
+              {data.status === 'publicada' ? 'Leer muestra ahora →' : 'Leer introducción disponible →'}
+            </button>
+          )}
+
+          {data.amazonUrl ? (
+            <a class="hero-cta hero-cta-secondary" href={data.amazonUrl} target="_blank" rel="noopener noreferrer">
+              Edición Amazon ↗
+            </a>
+          ) : (
+            <a class="hero-cta hero-cta-secondary" href="/cronologia">
+              Explorar antecedentes →
+            </a>
+          )}
+        </div>
+      </div>
+    </header>
+
+    <main class="novel-main">
+      <!-- SINOPSIS -->
+      <section class="novel-section sinopsis">
+        <div class="section-header">
+          <p class="eyebrow">Sinopsis</p>
+          <h2 class="display-title">
+            <span class="gold">De</span> <span class="light">qué va</span>
+          </h2>
+          <div class="ornament-line"></div>
+        </div>
+
+        <div class="sinopsis-body">
+          <Content />
+        </div>
+
+        {data.presentacion && (
+          <aside class="eva-ref-note">
+            <span>La Mirada de Eva</span>
+            <p>Eva Hernández comenta esta novela en su programa antes de que decidas leerla.</p>
+            <a href={`/la-mirada-de-eva/resenas/${novel.id}`}>Ver la reseña de Eva →</a>
+          </aside>
+        )}
+      </section>
+
+      <!-- VÍDEO SOLO SI EXISTE REALMENTE (sin placeholders vacíos) -->
+      {embedUrl && (
+        <section class="novel-section">
+          <div class="section-header">
+            <p class="eyebrow">Material audiovisual</p>
+            <h2 class="display-title">
+              <span class="gold">Avance</span> <span class="light">en vídeo</span>
+            </h2>
+            <div class="ornament-line"></div>
+          </div>
+          <div class="video-wrapper">
+            <iframe
+              src={embedUrl}
+              title={`Teaser de ${data.title}`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </section>
+      )}
+
+      <!-- PERSONAJES -->
+      {protagonists.length > 0 && (
+        <section class="novel-section">
+          <div class="section-header">
+            <p class="eyebrow">Implicados</p>
+            <h2 class="display-title">
+              <span class="gold">Quién</span> <span class="light">aparece</span>
+            </h2>
+            <div class="ornament-line"></div>
+          </div>
+          <div class="protagonistas-grid">
+            {protagonists.map(p => (
+              <CharacterCard character={p} variant="compact" />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- TABLÓN DE HIPÓTESIS DE LA NOVELA -->
+      <div class="novel-hypothesis-wrap">
+        <HypothesisPrompt
+          refSlug={novel.id}
+          refLabel={data.title}
+          question={question}
+        />
+      </div>
+
+      <!-- OTRAS NOVELAS -->
+      {otherNovels.length > 0 && (
+        <section class="novel-section">
+          <div class="section-header">
+            <p class="eyebrow">Sigue leyendo</p>
+            <h2 class="display-title">
+              <span class="gold">Otras</span> <span class="light">novelas</span>
+            </h2>
+            <div class="ornament-line"></div>
+          </div>
+          <div class="otras-grid">
+            {otherNovels.map(n => (
+              <NovelCard novel={n} variant="compact" />
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+  </div>
+
+  {readerBook && <ShowReader bookId={novel.id} />}
+</Layout>
+
+<style>
+  :global(body) {
+    padding-top: var(--nav-height);
+  }
+
+  .novel-shell {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: 2rem 2rem 2rem;
+  }
+
+  .breadcrumb {
+    margin-bottom: 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .breadcrumb a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--gold);
+  }
+
+  .breadcrumb .sep {
+    margin: 0 0.7rem;
+  }
+
+  .breadcrumb .current {
+    color: var(--gold);
+  }
+
+  .hero-split {
+    display: grid;
+    grid-template-columns: minmax(180px, 18rem) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+    padding-bottom: 4rem;
+    border-bottom: 1px solid var(--gold-line);
+  }
+
+  .hero-cover {
+    position: relative;
+    width: 100%;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--gold-line);
+    line-height: 0;
+  }
+
+  .hero-cover img {
+    width: 100%;
+    height: auto;
+  }
+
+  .status {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.65rem;
+    border-radius: 2px;
+    background: rgba(10, 8, 7, 0.86);
+  }
+
+  .status-publicada {
+    color: var(--green-soft);
+    border: 1px solid var(--green-line);
+  }
+
+  .status-proximamente {
+    color: var(--gold);
+    border: 1px solid var(--gold-line);
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.28em;
+    color: var(--blood-soft);
+    margin: 0 0 1rem;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    color: var(--gold);
+    margin: 0 0 0.85rem;
+  }
+
+  .hero-subtitle {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--gold-soft);
+    margin: 0 0 1.25rem;
+  }
+
+  .hero-tagline {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.18rem, 2.2vw, 1.55rem);
+    line-height: 1.45;
+    color: var(--text-main);
+    margin: 0 0 1.75rem;
+    padding-left: 1.2rem;
+    border-left: 2px solid var(--gold);
+  }
+
+  .hero-protagonists {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin: 0 0 2rem;
+  }
+
+  .hero-protagonists-label {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-right: 0.7rem;
+  }
+
+  .hero-protagonist-link {
+    color: var(--green-soft);
+    text-decoration: none;
+    border-bottom: 1px solid var(--green-line);
+  }
+
+  .hero-protagonist-link:hover {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.9rem 1.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .hero-cta-primary {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--bg-deep);
+  }
+
+  .hero-cta-primary:hover {
+    background: var(--green-soft);
+    border-color: var(--green-soft);
+  }
+
+  .hero-cta-secondary {
+    background: transparent;
+    border-color: var(--gold-line);
+    color: var(--gold);
+  }
+
+  .hero-cta-secondary:hover {
+    border-color: var(--gold);
+    background: rgba(217, 162, 78, 0.08);
+    color: var(--gold-soft);
+  }
+
+  .novel-section {
+    padding-top: clamp(3.5rem, 8vh, 5.5rem);
+  }
+
+  .sinopsis-body {
+    max-width: var(--max-line);
+    margin: 0 auto;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text-main);
+  }
+
+  .sinopsis-body :global(p) {
+    margin: 0 0 1.4rem;
+  }
+
+  .sinopsis-body :global(strong) {
+    color: var(--gold);
+  }
+
+  .sinopsis-body :global(em) {
+    color: var(--green-soft);
+  }
+
+  .eva-ref-note {
+    max-width: var(--max-line);
+    margin: 2.25rem auto 0;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid rgba(184, 154, 208, 0.35);
+    border-radius: 3px;
+    background: var(--noche-eva-surface);
+  }
+
+  .eva-ref-note span {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--purple);
+  }
+
+  .eva-ref-note p {
+    margin: 0 0 0.75rem;
+    font-size: 0.94rem;
+    color: var(--text-muted);
+  }
+
+  .eva-ref-note a {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--purple-soft);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(184, 154, 208, 0.4);
+  }
+
+  .video-wrapper {
+    position: relative;
+    max-width: 52rem;
+    margin: 0 auto;
+    padding-bottom: 56.25%;
+    height: 0;
+    border: 1px solid var(--gold-line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .video-wrapper iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .protagonistas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1.5rem;
+    max-width: 44rem;
+    margin: 0 auto;
+  }
+
+  .novel-hypothesis-wrap {
+    max-width: 52rem;
+    margin: 0 auto;
+  }
+
+  .otras-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    max-width: 36rem;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 780px) {
+    .novel-shell {
+      padding-inline: 1.25rem;
+    }
+    .hero-split {
+      grid-template-columns: 1fr;
+    }
+    .hero-cover {
+      max-width: 15rem;
+      margin: 0 auto;
+    }
+    .otras-grid {
+      grid-template-columns: 1fr;
+      max-width: 18rem;
+    }
+  }
+</style>

@@ -11,9 +11,9 @@
 export const EVA_FOLDER = '/Eva%20Hern%C3%A1ndez/La%20Mirada%20de%20Eva';
 
 export const programa = {
-  title: 'La mirada de Eva',
+  title: 'La Mirada de Eva',
   slug: 'la-mirada-de-eva',
-  base: '/filtraciones/la-mirada-de-eva',
+  base: '/la-mirada-de-eva',
   presenta: 'Eva Hernández',
   fichaSlug: 'eva-hernandez',
   avatar: '/images/characters/eva-programa.jpg',

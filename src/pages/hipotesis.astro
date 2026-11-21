@@ -1,0 +1,560 @@
+---
+/**
+ * TABLÓN DE HIPÓTESIS (/hipotesis) — punto de encuentro moderado del archivo.
+ *   - Lectura pública de las hipótesis marcadas como `destacada` (alias + nivel, nunca correo).
+ *   - Preguntas abiertas de las historias y novelas activas.
+ *   - Envío directo para lectores registrados (Iniciado en adelante); CTA de acceso para visitantes.
+ */
+import { createClient } from '@supabase/supabase-js';
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, NIVEL_LABEL } from '../lib/supabase';
+import { getPublicStories, openQuestionFor } from '../lib/stories';
+
+export const prerender = false;
+
+const { user, perfil } = Astro.locals;
+const refFilter = Astro.url.searchParams.get('ref')?.trim() || '';
+const hipStatus = Astro.url.searchParams.get('hip');
+
+const [stories, novels] = await Promise.all([
+  getPublicStories(),
+  getCollection('novels'),
+]);
+
+const openCases = [
+  ...novels
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(n => ({
+      slug: n.id,
+      title: n.data.title,
+      kind: 'Novela',
+      href: `/novelas/${n.id}`,
+      question: openQuestionFor(n.id, n.data.preguntaAbierta),
+    })),
+  ...stories.slice(0, 6).map(s => ({
+    slug: s.slug,
+    title: s.title,
+    kind: s.kind === 'diario' ? 'Diario' : 'Crónica',
+    href: `/historias/${s.slug}`,
+    question: s.preguntaAbierta,
+  })),
+];
+
+const caseLabelMap = new Map(openCases.map(c => [c.slug, c]));
+
+type Destacada = {
+  id: number;
+  alias: string;
+  nivel: 'iniciado' | 'complice' | 'cronista';
+  ref: string | null;
+  texto: string;
+  nota_archivo: string | null;
+  nota_autor: string | null;
+  created_at: string;
+};
+
+let destacadas: Destacada[] = [];
+if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data } = await sb.rpc('hipotesis_destacadas', { p_ref: refFilter || null });
+  destacadas = (data as Destacada[] | null) ?? [];
+}
+
+const fmt = (d: string) =>
+  new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+
+<Layout
+  title="Tablón de Hipótesis — Boke Noir"
+  description="Preguntas abiertas de la saga Boke Noir, teorías destacadas de la comunidad y notas del Archivo."
+>
+  <main class="hip-page">
+    <header class="page-head">
+      <p class="eyebrow">Investigación abierta · Comunidad</p>
+      <h1 class="display-title">
+        <span class="gold">Tablón</span> <span class="light">de hipótesis</span>
+      </h1>
+      <div class="ornament-line"></div>
+      <p class="lead">
+        Lo que los documentos no confirman, lo discuten los lectores. Las teorías aprobadas se publican con alias y pueden recibir réplica del Archivo o de Eva Hernández.
+      </p>
+    </header>
+
+    <!-- Preguntas abiertas -->
+    <section class="cases-section" aria-labelledby="cases-title">
+      <div class="section-bar">
+        <h2 id="cases-title">Preguntas abiertas</h2>
+        {refFilter && <a class="clear-filter" href="/hipotesis">Ver todas las hipótesis ×</a>}
+      </div>
+
+      <div class="cases-grid">
+        {openCases.slice(0, 6).map(c => (
+          <article class={`case-card ${refFilter === c.slug ? 'is-active' : ''}`}>
+            <p class="case-kind">{c.kind} · {c.title}</p>
+            <h3>{c.question}</h3>
+            <div class="case-links">
+              <a href={`/hipotesis?ref=${encodeURIComponent(c.slug)}#teorias`}>Filtrar teorías</a>
+              <a href={c.href}>Abrir pieza →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Formulario o acceso -->
+    <section class="submit-section" id="hipotesis-caso" aria-labelledby="submit-title">
+      <h2 id="submit-title">Aportar una hipótesis</h2>
+
+      {hipStatus === 'ok' && (
+        <p class="msg is-ok" role="status">
+          Hipótesis recibida. Pasará por moderación del Archivo antes de destacarse en el tablón.
+        </p>
+      )}
+      {hipStatus === 'error' && (
+        <p class="msg is-error" role="status">
+          Escribe al menos 10 caracteres para registrar tu hipótesis.
+        </p>
+      )}
+
+      {user ? (
+        <form method="post" action="/api/hipotesis" class="hip-form">
+          <input type="hidden" name="next" value={refFilter ? `/hipotesis?ref=${encodeURIComponent(refFilter)}` : '/hipotesis'} />
+          <div class="form-row">
+            <label for="hip-ref">Caso o historia</label>
+            <select id="hip-ref" name="ref">
+              <option value="">General · Universo Boke Noir</option>
+              {openCases.map(c => (
+                <option value={c.slug} selected={refFilter === c.slug}>
+                  {c.kind}: {c.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="hip-texto">Tu hipótesis (se firmará como «{perfil?.alias ?? 'Lector'}»)</label>
+            <textarea
+              id="hip-texto"
+              name="texto"
+              required
+              minlength="10"
+              maxlength="2000"
+              rows="4"
+              placeholder="Quién miente, quién firmó el pacto, qué pieza no encaja…"
+            ></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-solid">Enviar al archivo</button>
+            <a class="btn-link" href="/archivo">Ver mi historial en Mi archivo →</a>
+          </div>
+        </form>
+      ) : (
+        <div class="anon-box">
+          <p>
+            Cualquier visitante puede leer las hipótesis destacadas. Para publicar la tuya —y empezar a sumar progreso hacia <strong>Cómplice</strong>— crea una cuenta gratuita sin contraseña.
+          </p>
+          <a class="btn-solid" href="/acceso?next=/hipotesis">Entrar o crear cuenta →</a>
+        </div>
+      )}
+    </section>
+
+    <!-- Feed público de hipótesis destacadas -->
+    <section class="feed-section" id="teorias" aria-labelledby="feed-title">
+      <div class="section-bar">
+        <h2 id="feed-title">
+          {refFilter
+            ? `Hipótesis destacadas · ${caseLabelMap.get(refFilter)?.title ?? refFilter}`
+            : 'Hipótesis destacadas'}
+        </h2>
+        <span class="feed-count">{destacadas.length} {destacadas.length === 1 ? 'teoría' : 'teorías'}</span>
+      </div>
+
+      {destacadas.length > 0 ? (
+        <ol class="feed-list">
+          {destacadas.map(h => {
+            const matched = h.ref ? caseLabelMap.get(h.ref) : undefined;
+            return (
+              <li class="feed-card">
+                <header class="feed-meta">
+                  <strong>{h.alias}</strong>
+                  <span class={`nivel-pill nivel-${h.nivel}`}>{NIVEL_LABEL[h.nivel] ?? h.nivel}</span>
+                  {h.ref && (
+                    matched ? (
+                      <a class="ref-pill" href={matched.href}>{matched.title}</a>
+                    ) : (
+                      <span class="ref-pill">{h.ref}</span>
+                    )
+                  )}
+                  <time datetime={h.created_at}>{fmt(h.created_at)}</time>
+                </header>
+                <p class="feed-text">{h.texto}</p>
+                {h.nota_archivo && (
+                  <aside class="feed-reply">
+                    <span class="reply-author">{h.nota_autor || 'Archivo'}</span>
+                    <p>{h.nota_archivo}</p>
+                  </aside>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <div class="feed-empty">
+          <p>
+            {refFilter
+              ? 'Todavía no hay ninguna hipótesis destacada para este caso. Puedes abrir la investigación arriba.'
+              : 'El tablón acaba de abrirse. Las primeras hipótesis destacadas aparecerán aquí en cuanto pasen por el Archivo.'}
+          </p>
+        </div>
+      )}
+    </section>
+  </main>
+</Layout>
+
+<style>
+  :global(body) {
+    padding-top: var(--nav-height);
+  }
+
+  .hip-page {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vh, 4.5rem) 2rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+  }
+
+  .page-head {
+    text-align: center;
+    max-width: 46rem;
+    margin: 0 auto;
+  }
+
+  .lead {
+    margin: 1.5rem auto 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1rem, 1.7vw, 1.2rem);
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--gold-line);
+  }
+
+  .section-bar h2,
+  .submit-section h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
+    color: var(--gold);
+  }
+
+  .clear-filter,
+  .feed-count {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+    text-decoration: none;
+  }
+
+  .cases-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .case-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 1.35rem;
+    border: 1px solid rgba(217, 162, 78, 0.22);
+    border-radius: 3px;
+    background: var(--bg-surface);
+  }
+
+  .case-card.is-active {
+    border-color: var(--gold);
+    background: rgba(217, 162, 78, 0.08);
+  }
+
+  .case-kind {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .case-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    line-height: 1.4;
+    color: var(--text-main);
+    font-weight: 500;
+  }
+
+  .case-links {
+    margin-top: auto;
+    padding-top: 0.65rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .case-links a {
+    color: var(--green-soft);
+    text-decoration: none;
+  }
+
+  .case-links a:hover {
+    color: var(--gold);
+  }
+
+  .submit-section {
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
+    border: 1px solid var(--gold-line);
+    border-radius: 3px;
+    background: var(--bg-surface);
+  }
+
+  .submit-section h2 {
+    margin-bottom: 1.15rem;
+  }
+
+  .msg {
+    margin: 0 0 1.15rem;
+    padding: 0.75rem 1rem;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .msg.is-ok {
+    border: 1px solid var(--green-line);
+    background: rgba(42, 133, 103, 0.12);
+    color: var(--green-soft);
+  }
+
+  .msg.is-error {
+    border: 1px solid rgba(168, 58, 79, 0.45);
+    background: rgba(139, 34, 56, 0.14);
+    color: var(--blood-soft);
+  }
+
+  .hip-form {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .form-row {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .form-row label {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+  }
+
+  .form-row select,
+  .form-row textarea {
+    width: 100%;
+    padding: 0.8rem 0.95rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 2px;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .anon-box p {
+    margin: 0 0 1.25rem;
+    max-width: 44rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .anon-box strong {
+    color: var(--gold-soft);
+  }
+
+  .btn-solid {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.8rem 1.3rem;
+    background: var(--green);
+    border: 1px solid var(--green);
+    border-radius: 2px;
+    color: var(--bg-deep);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .btn-solid:hover {
+    background: var(--green-soft);
+    border-color: var(--green-soft);
+  }
+
+  .btn-link {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold-line);
+  }
+
+  .feed-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .feed-card {
+    padding: 1.4rem 1.6rem;
+    border: 1px solid rgba(217, 162, 78, 0.24);
+    border-radius: 3px;
+    background: var(--bg-surface);
+  }
+
+  .feed-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .feed-meta strong {
+    color: var(--gold);
+  }
+
+  .nivel-pill {
+    padding: 0.14rem 0.5rem;
+    border: 1px solid var(--green-line);
+    color: var(--green-soft);
+    font-size: 0.56rem;
+  }
+
+  .ref-pill {
+    padding: 0.14rem 0.55rem;
+    border: 1px solid var(--gold-line);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.56rem;
+  }
+
+  a.ref-pill:hover {
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .feed-meta time {
+    margin-left: auto;
+    color: var(--text-faint);
+  }
+
+  .feed-text {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.68;
+    color: var(--text-main);
+  }
+
+  .feed-reply {
+    margin-top: 1rem;
+    padding: 0.85rem 1.1rem;
+    border-left: 2px solid var(--gold);
+    background: rgba(217, 162, 78, 0.06);
+  }
+
+  .reply-author {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .feed-reply p {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.96rem;
+    line-height: 1.55;
+    color: var(--text-main);
+  }
+
+  .feed-empty {
+    padding: 2rem;
+    border: 1px dashed var(--gold-line);
+    text-align: center;
+    color: var(--text-muted);
+    font-family: var(--font-display);
+    font-style: italic;
+  }
+
+  @media (max-width: 900px) {
+    .cases-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hip-page {
+      padding-inline: 1.25rem;
+    }
+    .feed-meta time {
+      margin-left: 0;
+    }
+  }
+</style>

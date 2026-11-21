@@ -1,0 +1,15 @@
+# Plantilla oculta de episodio de cómic canónico (Abigaíl Pérez — identidad castaña v2).
+# Cambiar `visibilidad: 'publico'` cuando las viñetas definitivas estén generadas.
+title: 'Cortesía de la casa (plantilla)'
+series: 'Abigaíl Pérez, Detective & Hacker'
+episodeCode: 'EP01'
+logline: 'Un depredador elige a la presa equivocada en una discoteca de Marbella.'
+style: 'comic'
+visibilidad: 'oculto'
+nivelMinimo: 'visitante'
+relatedCharacters:
+  - abigail-perez
+relatedNovel: 'la-sota-de-corazones'
+preguntaAbierta: '¿Quién filtró el aviso de Puerto Banús a Eva Hernández antes de que actuara Abigaíl?'
+order: 1
+panels: []

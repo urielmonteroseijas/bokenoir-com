@@ -24,8 +24,6 @@ voice:
 orbital: null
 instagram: 'https://www.instagram.com/urielmonteroseijas/'
 order: 2
-canal: '/abigail'
-canalLabel: 'Abigaíl, Detective & Hacker'
 spoilerNote: |
   Imagen oficial cinematográfica al MVP. La imagen diegética
   (gafas redondas + sala de servidores con cartel "Ricardo 'Risky' Muguruza")

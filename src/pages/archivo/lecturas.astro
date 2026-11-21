@@ -48,38 +48,38 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
       <ul class="lc-list">
         {libros.map(({ n, book, bloques, escenas, ultima }) => (
           <li class="lc-item">
-            <a class="lc-cover" href={`/filtraciones/${n.id}`} aria-label={`Examinar la filtración ${n.data.title}`}>
+            <a class="lc-cover" href={`/novelas/${n.id}`} aria-label={`Ver la novela ${n.data.title}`}>
               <img src={n.data.cover} alt={`Portada de ${n.data.title}`} width="200" height="300" loading="lazy" />
             </a>
             <div class="lc-body">
               <p class="lc-meta">
-                <span>Filtración {n.data.order} · {n.data.year}</span>
-                <span class={`nivel-badge ${n.data.status === 'publicada' ? 'nivel-complice' : 'nivel-visitante'}`}>{n.data.status === 'publicada' ? 'Publicada' : 'Borrador'}</span>
+                <span>Novela {n.data.order} · {n.data.year}</span>
+                <span class={`nivel-badge ${n.data.status === 'publicada' ? 'nivel-complice' : 'nivel-visitante'}`}>{n.data.status === 'publicada' ? 'Publicada' : 'En desarrollo'}</span>
               </p>
               <h2 class="lc-title">{n.data.title}</h2>
               <p class="lc-tagline">{n.data.tagline}</p>
               <p class="lc-disp">
                 {book
                   ? `${bloques} ${bloques === 1 ? 'bloque' : 'bloques'} · ${escenas} escenas disponibles en el Reader`
-                  : 'Todavía sin extracto en el Reader'}
+                  : 'Todavía sin muestra en el Reader'}
                 {ultima && <> · última lectura {fmt(ultima)}</>}
               </p>
-              <p class="lc-restr">Capítulos restringidos por nivel: se liberarán aquí. De momento, el extracto abierto.</p>
+              <p class="lc-restr">Capítulos restringidos por nivel: se liberarán aquí. De momento, la muestra abierta.</p>
               <div class="lc-actions">
                 {book ? (
                   <button
                     type="button"
                     class="btn-solid"
                     data-lectura={n.id}
-                    onclick={`window.dispatchEvent(new CustomEvent('open-showreader-${n.id}'))`}
+                    data-open-showreader={n.id}
                   >
-                    {n.data.status === 'publicada' ? 'Abrir en el Reader' : 'Inspeccionar el borrador'}
+                    {n.data.status === 'publicada' ? 'Abrir muestra' : 'Leer introducción'}
                   </button>
                 ) : (
-                  <a class="btn-line" href={`/filtraciones/${n.id}`}>Examinar la filtración</a>
+                  <a class="btn-line" href={`/novelas/${n.id}`}>Ver la novela</a>
                 )}
-                {n.data.presentacion && <a class="btn-line" href={`/filtraciones/la-mirada-de-eva/resenas/${n.id}`}>Reseña de Eva</a>}
-                {n.data.amazonUrl && <a class="btn-line" href={n.data.amazonUrl} target="_blank" rel="noopener">Comprar</a>}
+                {n.data.presentacion && <a class="btn-line" href={`/la-mirada-de-eva/resenas/${n.id}`}>Reseña de Eva</a>}
+                {n.data.amazonUrl && <a class="btn-line" href={n.data.amazonUrl} target="_blank" rel="noopener noreferrer">Comprar</a>}
               </div>
             </div>
           </li>

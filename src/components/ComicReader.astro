@@ -1,0 +1,204 @@
+---
+/**
+ * Lector unificado de cómics / novela gráfica.
+ *   - Por defecto: tira vertical fluida (ideal para móvil y lectura relajada, sin scroll-snap).
+ *   - Opcional: conmutador limpio a vista "Plano a plano" (teclado ←/→ y botones).
+ *   - Bocadillos HTML/CSS encima de las viñetas limpias (editables y legibles).
+ */
+import ComicPanel from './ComicPanel.astro';
+import type { ComicPanelItem } from '../lib/stories';
+
+interface Props {
+  title: string;
+  panels: ComicPanelItem[];
+}
+
+const { title, panels } = Astro.props;
+const readerId = `comic-reader-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<section class="cr" id={readerId} data-comic-reader>
+  <div class="cr-toolbar">
+    <span class="cr-count">{String(panels.length).padStart(2, '0')} viñetas</span>
+    <button type="button" class="cr-mode-btn" data-cr-toggle aria-pressed="false">
+      Ver plano a plano
+    </button>
+  </div>
+
+  <div class="cr-strip" data-cr-strip>
+    {panels.map((panel, index) => (
+      <article class="cr-frame" data-cr-frame={index}>
+        <header class="cr-frame-meta">
+          <span class="cr-num">{String(index + 1).padStart(2, '0')}</span>
+          {panel.caption && <span class="cr-caption">{panel.caption}</span>}
+        </header>
+        <ComicPanel image={panel.image} alt={panel.alt || `${title} — Viñeta ${index + 1}`} bubbles={panel.bubbles} />
+      </article>
+    ))}
+  </div>
+
+  <nav class="cr-pager" data-cr-pager hidden aria-label="Navegación de viñetas">
+    <button type="button" class="cr-nav-btn" data-cr-prev>← Anterior</button>
+    <span class="cr-pager-pos" data-cr-pos>01 / {String(panels.length).padStart(2, '0')}</span>
+    <button type="button" class="cr-nav-btn" data-cr-next>Siguiente →</button>
+  </nav>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-comic-reader]').forEach(root => {
+    const toggle = root.querySelector<HTMLButtonElement>('[data-cr-toggle]');
+    const pager = root.querySelector<HTMLElement>('[data-cr-pager]');
+    const frames = Array.from(root.querySelectorAll<HTMLElement>('[data-cr-frame]'));
+    const prev = root.querySelector<HTMLButtonElement>('[data-cr-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-cr-next]');
+    const pos = root.querySelector<HTMLElement>('[data-cr-pos]');
+    if (!frames.length) return;
+
+    let singleMode = false;
+    let current = 0;
+
+    function render() {
+      root.classList.toggle('is-single', singleMode);
+      if (pager) pager.hidden = !singleMode;
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', String(singleMode));
+        toggle.textContent = singleMode ? 'Volver a tira vertical' : 'Ver plano a plano';
+      }
+      frames.forEach((f, idx) => {
+        f.hidden = singleMode && idx !== current;
+      });
+      if (pos) pos.textContent = `${String(current + 1).padStart(2, '0')} / ${String(frames.length).padStart(2, '0')}`;
+      if (prev) prev.disabled = current === 0;
+      if (next) next.disabled = current === frames.length - 1;
+    }
+
+    toggle?.addEventListener('click', () => {
+      singleMode = !singleMode;
+      render();
+    });
+
+    prev?.addEventListener('click', () => {
+      if (current > 0) {
+        current -= 1;
+        render();
+      }
+    });
+
+    next?.addEventListener('click', () => {
+      if (current < frames.length - 1) {
+        current += 1;
+        render();
+      }
+    });
+
+    document.addEventListener('keydown', ev => {
+      if (!singleMode) return;
+      if (ev.key === 'ArrowRight') {
+        if (current < frames.length - 1) {
+          current += 1;
+          render();
+        }
+      } else if (ev.key === 'ArrowLeft') {
+        if (current > 0) {
+          current -= 1;
+          render();
+        }
+      }
+    });
+  });
+</script>
+
+<style>
+  .cr {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .cr-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--gold-line);
+  }
+
+  .cr-count {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .cr-mode-btn,
+  .cr-nav-btn {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--gold);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+
+  .cr-mode-btn:hover,
+  .cr-nav-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: rgba(217, 162, 78, 0.1);
+  }
+
+  .cr-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .cr-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .cr-frame-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .cr-num {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    color: var(--gold-dim);
+  }
+
+  .cr-caption {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+  }
+
+  .cr-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--gold-line);
+  }
+
+  .cr-pager-pos {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+  }
+</style>

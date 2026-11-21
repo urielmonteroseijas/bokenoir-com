@@ -13,16 +13,17 @@ interface Props {
   crumb?: string;
 }
 const { active, crumb } = Astro.props;
+const activeSecciones = secciones.filter(s => s.status === 'activa');
 ---
 
 <div class="ph-edition">
-  <a class="ph-back" href="/filtraciones">← Filtraciones</a>
+  <a class="ph-back" href="/historias">← Historias</a>
   <span class="ph-crumb">
     <a href={programa.base}>{programa.title}</a>
     {active && (
       <>
         <span class="sep">·</span>
-        <a href={`${programa.base}/${active}`}>{secciones.find(s => s.slug === active)?.title}</a>
+        <a href={`${programa.base}/${active}`}>{activeSecciones.find(s => s.slug === active)?.title}</a>
       </>
     )}
     {crumb && (
@@ -35,7 +36,7 @@ const { active, crumb } = Astro.props;
 </div>
 
 <header class="ph">
-  <a class="ph-avatar" href={`/fichas/${programa.fichaSlug}`} aria-label={`Ficha de ${programa.presenta}`}>
+  <a class="ph-avatar" href={`/personajes/${programa.fichaSlug}`} aria-label={`Ficha de ${programa.presenta}`}>
     <img src={programa.avatar} alt={programa.presenta} width="72" height="72" />
   </a>
   <div class="ph-copy">
@@ -54,23 +55,15 @@ const { active, crumb } = Astro.props;
 </header>
 
 <nav class="ph-nav" aria-label="Secciones del programa">
-  {secciones.map(s => (
-    s.status === 'activa' ? (
-      <a
-        class="ph-tab"
-        href={`${programa.base}/${s.slug}`}
-        aria-current={active === s.slug ? 'page' : undefined}
-      >
-        <span class="ph-tab-code">{s.code}</span>
-        <span>{s.title}</span>
-      </a>
-    ) : (
-      <span class="ph-tab ph-tab-pronto" aria-disabled="true" title="En preparación">
-        <span class="ph-tab-code">{s.code}</span>
-        <span>{s.title}</span>
-        <span class="ph-tab-soon">pronto</span>
-      </span>
-    )
+  {activeSecciones.map(s => (
+    <a
+      class="ph-tab"
+      href={`${programa.base}/${s.slug}`}
+      aria-current={active === s.slug ? 'page' : undefined}
+    >
+      <span class="ph-tab-code">{s.code}</span>
+      <span>{s.title}</span>
+    </a>
   ))}
 </nav>
 

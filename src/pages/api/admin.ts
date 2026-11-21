@@ -75,8 +75,14 @@ export const POST: APIRoute = async ({ locals, request, redirect }) => {
   if (accion === 'hipotesis') {
     const id = Number(form.get('id'));
     const estado = String(form.get('estado') ?? '');
+    const notaArchivo = String(form.get('nota_archivo') ?? '').trim().slice(0, 600) || null;
+    const notaAutorRaw = String(form.get('nota_autor') ?? '').trim().slice(0, 60);
+    const notaAutor = notaArchivo ? (notaAutorRaw || 'Archivo') : null;
     if (!id || !['recibida', 'leida', 'destacada', 'descartada'].includes(estado)) return redirect('/admin?error=hipotesis', 303);
-    await admin.from('hipotesis').update({ estado }).eq('id', id);
+    await admin
+      .from('hipotesis')
+      .update({ estado, nota_archivo: notaArchivo, nota_autor: notaAutor })
+      .eq('id', id);
     return redirect('/admin?ok=hipotesis#hipotesis', 303);
   }
 

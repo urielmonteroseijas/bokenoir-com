@@ -1,6 +1,7 @@
 ---
 title: 'Alerta por sumisión química en reservados de Puerto Banús'
 tipo: 'cronica'
+visibilidad: 'oculto'
 fecha: 2026-11-08
 lead: 'Tres ingresos en el Hospital Costa del Sol en las últimas setenta y dos horas. El parte médico habla de intoxicación etílica severa, pero los análisis que no se han filtrado a prensa dicen otra cosa: escopolamina pura. Burundanga. Y alguien acaba de reventar el servidor de seguridad del club antes de que borrasen las grabaciones.'
 ancla: 'Abigaíl Pérez · discoteca de Puerto Banús'
