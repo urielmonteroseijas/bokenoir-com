@@ -19,7 +19,7 @@ const eras = [
 ] as const;
 
 const expedientes = (await getCollection('expedientes'))
-  .filter(e => e.data.visibilidad !== 'oculto')
+  .filter(e => e.data.visibilidad !== 'oculto' && !e.data.excludeFromChronology)
   .sort((a, b) => (a.data.year ?? 9999) - (b.data.year ?? 9999) || a.data.order - b.data.order);
 
 const byEra = eras.map(era => ({

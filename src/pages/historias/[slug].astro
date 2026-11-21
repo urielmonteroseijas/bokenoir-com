@@ -6,6 +6,7 @@ import ComicReader from '../../components/ComicReader.astro';
 import ShowReader from '../../components/ShowReader.astro';
 import HypothesisPrompt from '../../components/HypothesisPrompt.astro';
 import {
+  STORY_SERIES,
   buildShowReaderBookForStory,
   getPublicStories,
   publicAssetExists,
@@ -66,6 +67,9 @@ const boqueronAudio =
   story.boqueronIntro?.audio && publicAssetExists(story.boqueronIntro.audio)
     ? story.boqueronIntro.audio
     : null;
+const serieMeta = story.storySeries
+  ? STORY_SERIES.find(s => s.id === story.storySeries)
+  : undefined;
 ---
 
 <Layout
@@ -80,7 +84,15 @@ const boqueronAudio =
     <nav class="breadcrumb" aria-label="Ruta de navegación">
       <a href="/">Inicio</a>
       <span class="sep">·</span>
-      <a href="/historias">Historias</a>
+      {serieMeta ? (
+        <>
+          <a href="/historias">Historias</a>
+          <span class="sep">·</span>
+          <a href={`/historias?serie=${serieMeta.id}`}>{serieMeta.tabLabel}</a>
+        </>
+      ) : (
+        <a href="/cronologia">Cronología</a>
+      )}
       <span class="sep">·</span>
       <span class="current">{story.title}</span>
     </nav>
@@ -110,12 +122,23 @@ const boqueronAudio =
       )}
     </header>
 
-    <!-- Intro del Boquerón (<30 s) — se activa en cuanto exista vídeo/audio asociado -->
-    {story.boqueronIntro && (boqueronVideo || boqueronAudio) && (
-      <aside class="boqueron-intro" aria-label="Introducción en voz en off">
-        <div class="boqueron-meta">
-          <span class="boqueron-kicker">Intro en voz en off · El Boquerón {story.boqueronIntro.duration ? `(${story.boqueronIntro.duration})` : ''}</span>
-          <p class="boqueron-hook">«{story.boqueronIntro.hook}»</p>
+    <!-- Intro del Boquerón (<30 s) — siempre muestra el gancho del Boquerón y activa vídeo/audio si existen -->
+    {story.boqueronIntro && (
+      <aside class="boqueron-intro" aria-label="Introducción de El Boquerón">
+        <div class="boqueron-row">
+          <img
+            class="boqueron-seal"
+            src="/images/branding/sello_boke_noir.png"
+            alt=""
+            width="42"
+            height="42"
+          />
+          <div class="boqueron-meta">
+            <span class="boqueron-kicker">
+              ⌁ El Boquerón presenta · Intro {story.boqueronIntro.duration ? `(${story.boqueronIntro.duration})` : '(< 0:30)'}
+            </span>
+            <p class="boqueron-hook">«{story.boqueronIntro.hook}»</p>
+          </div>
         </div>
         {boqueronVideo ? (
           <video controls playsinline preload="metadata" poster="/images/branding/sello_boke_noir.png">
@@ -724,13 +747,28 @@ const boqueronAudio =
 
   .boqueron-intro {
     margin: 0 0 2.5rem;
-    padding: 1.25rem 1.4rem;
-    border: 1px solid var(--gold-line);
+    padding: 1.15rem 1.35rem;
+    border: 1px solid var(--green-line);
+    border-left: 3px solid var(--gold);
     border-radius: 3px;
-    background: var(--bg-surface);
+    background: rgba(14, 24, 20, 0.55);
     display: flex;
     flex-direction: column;
     gap: 0.9rem;
+  }
+
+  .boqueron-row {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: center;
+  }
+
+  .boqueron-seal {
+    width: 2.6rem;
+    height: 2.6rem;
+    object-fit: contain;
+    filter: drop-shadow(0 0 10px rgba(217, 162, 78, 0.35));
   }
 
   .boqueron-kicker {

@@ -11,9 +11,16 @@ relatedFichas:
   - ray-salazar
   - natalia-clemente
   - mario-salazar
-order: 2
+order: 4
 year: 2026
 decade: 'Dossier transversal · 1960 – 2026'
+cover: '/images/archivo/canaan-20s.png'
+storyKind: 'dossier'
+storySeries: 'salazar'
+novelOrigin: 'Seguimiento policial · antesala de La Pequeña Fenicia'
+boqueronIntro:
+  duration: '0:25'
+  hook: 'Sesenta años después del sótano, el dinero viejo de los Salazar vuelve desde Nueva York convertido en servidores offshore y criptoactivos. Y la inspectora Natalia Clemente lleva meses esperando el tropiezo.'
 ---
 
 > ▢ **REGISTRO DE HECHOS CONDENSADOS.** Este expediente recopila las anotaciones de seguimiento cronológico de la firma **Canaan Investments** y la familia Salazar. La información está clasificada por décadas, correspondiendo al trasfondo investigado en la novela *La Pequeña Fenicia*.

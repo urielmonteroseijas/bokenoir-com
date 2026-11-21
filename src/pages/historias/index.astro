@@ -1,277 +1,242 @@
 ---
-import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import Footer from '../../components/Footer.astro';
 import ShowReader from '../../components/ShowReader.astro';
-import { getPublicStories } from '../../lib/stories';
+import {
+  STORY_SERIES,
+  buildShowReaderBookForStory,
+  getPublicStories,
+} from '../../lib/stories';
 
-const [stories, allNovels] = await Promise.all([
-  getPublicStories(),
-  getCollection('novels'),
-]);
+const allStories = await getPublicStories();
+const seriesStories = allStories.filter(s => Boolean(s.storySeries));
 
-const publishedNovels = allNovels
-  .filter(n => n.data.status === 'publicada')
-  .sort((a, b) => a.data.order - b.data.order);
+const seriesGroups = STORY_SERIES.map(meta => {
+  const items = seriesStories
+    .filter(s => s.storySeries === meta.id)
+    .sort((a, b) => a.year - b.year || a.order - b.order);
+  return {
+    ...meta,
+    items,
+  };
+});
 
-const triada = stories.filter(s => s.arc === 'origen-1962');
-const triadaSlugs = new Set(triada.map(s => s.slug));
-const cronicas = stories.filter(s => !triadaSlugs.has(s.slug) && (s.kind === 'cronica' || s.kind === 'relato' || s.kind === 'biografia'));
-const presente = stories.filter(s => !triadaSlugs.has(s.slug) && (s.kind === 'diario' || s.kind === 'dossier'));
-const comics = stories.filter(s => s.kind === 'comic');
+const readerBooks = seriesStories
+  .map(s => buildShowReaderBookForStory(s))
+  .filter((b): b is NonNullable<ReturnType<typeof buildShowReaderBookForStory>> => b !== null);
 ---
 
 <Layout
-  title="Historias — Boke Noir"
-  description="Crónicas históricas, relatos inéditos, biografías y archivos derivados del universo Boke Noir en la Costa del Sol."
+  title="Historias y Series — Boke Noir"
+  description="Series episódicas por personaje del universo Boke Noir: El Detective, Abigaíl Pérez (Detective & Hacker) y La Dinastía Salazar, presentadas por El Boquerón."
+  hideFooter={true}
 >
-  <main class="historias-page">
-    <header class="page-head">
-      <p class="eyebrow">Crónicas, relatos y biografías</p>
-      <h1 class="display-title">
-        <span class="gold">Las</span> <span class="light">historias</span>
-      </h1>
-      <div class="ornament-line"></div>
-      <p class="lead">
-        Piezas sueltas que cruzan sesenta y cinco años de la Costa del Sol. Cada historia se lee por separado en tres o cinco minutos, en web o en el modo lector.
-      </p>
-
-      <nav class="filter-bar" aria-label="Filtrar historias por bloque">
-        <button type="button" class="filter-pill is-active" data-filter="all">Todas ({stories.length})</button>
-        <button type="button" class="filter-pill" data-filter="triada">Tríada 1959–1962 ({triada.length})</button>
-        <button type="button" class="filter-pill" data-filter="cronicas">Crónicas 1963–2009 ({cronicas.length})</button>
-        <button type="button" class="filter-pill" data-filter="presente">Presente ({presente.length + comics.length})</button>
-      </nav>
-    </header>
-
-    <!-- ============================================================
-         01 · TRÍADA FUNDACIONAL (1959–1962)
-         ============================================================ -->
-    {triada.length > 0 && (
-      <section class="group" data-group="triada" aria-labelledby="triada-title">
-        <div class="group-head">
-          <div>
-            <p class="group-kicker">Empieza aquí · 1959 – 1962</p>
-            <h2 id="triada-title">La tríada fundacional</h2>
+  <div class="historias-shell">
+    <main class="historias-page">
+      <header class="desk-header">
+        <div class="desk-title-block">
+          <p class="eyebrow">Colecciones episódicas por protagonista</p>
+          <div class="desk-heading-row">
+            <h1 class="display-title">
+              <span class="gold">Las</span> <span class="light">historias</span>
+            </h1>
+            <p class="desk-lead">
+              Tres cabeceras independientes fuera de las novelas. Antes de cada historia, <strong>El Boquerón</strong> te pone en antecedentes en menos de medio minuto.
+            </p>
           </div>
-          <p class="group-note">
-            Tres puertas distintas al origen de la Costa del Sol: contexto histórico real, la primera escena de <em>La Pequeña Fenicia</em> y la biografía de Mario Salazar.
-          </p>
         </div>
 
-        <div class="cards-grid triada-grid">
-          {triada.map(story => (
-            <article class="story-card story-card-triad">
-              {story.cover && (
-                <a class="card-media" href={`/historias/${story.slug}`}>
+        <div class="series-tabs" role="tablist" aria-label="Series de personajes">
+          {seriesGroups.map((serie, idx) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${serie.id}`}
+              class:list={['series-tab', { 'is-active': idx === 0 }]}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls={`panel-${serie.id}`}
+              data-series-tab={serie.id}
+            >
+              <span class="tab-main">
+                <span class="tab-num">{serie.number} ·</span>
+                <strong class="tab-name">{serie.tabLabel}</strong>
+              </span>
+              <span class="tab-count">
+                {serie.items.length}{serie.upcomingEpisode ? '+1' : ''} {serie.items.length === 1 && !serie.upcomingEpisode ? 'caso' : 'casos'}
+              </span>
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <div class="series-stage">
+        {seriesGroups.map((serie, idx) => (
+          <section
+            role="tabpanel"
+            id={`panel-${serie.id}`}
+            aria-labelledby={`tab-${serie.id}`}
+            class:list={['series-panel', { 'is-active': idx === 0 }]}
+            data-series-panel={serie.id}
+            hidden={idx !== 0}
+          >
+            <!-- COLUMNA IZQUIERDA: CABECERA DE LA SERIE + INTRO DEL BOQUERÓN -->
+            <aside class="series-profile">
+              <div class="profile-top">
+                <div class="profile-portrait">
                   <img
-                    src={story.cover}
-                    alt={story.title}
-                    class={`shot-t-${story.tratamiento}`}
-                    style={story.kind === 'biografia' ? 'object-position: center 22%' : undefined}
-                    loading="eager"
+                    src={serie.portrait}
+                    alt={serie.title}
+                    style={serie.portraitPosition ? `object-position: ${serie.portraitPosition}` : undefined}
                   />
+                </div>
+                <div class="profile-headlines">
+                  <p class="profile-kicker">{serie.kicker}</p>
+                  <h2 class="profile-title">{serie.title}</h2>
+                  <p class="profile-subtitle">{serie.subtitle}</p>
+                </div>
+              </div>
+
+              <p class="profile-desc">{serie.description}</p>
+
+              <div class="boqueron-box" aria-label="Presentación de El Boquerón">
+                <img
+                  class="boqueron-seal"
+                  src="/images/branding/sello_boke_noir.png"
+                  alt=""
+                  width="36"
+                  height="36"
+                />
+                <div class="boqueron-copy">
+                  <p class="boqueron-label">⌁ El Boquerón presenta · Intro &lt; 30 s</p>
+                  <p class="boqueron-quote">«{serie.boqueronHook}»</p>
+                </div>
+              </div>
+
+              <div class="profile-links">
+                <a class="profile-link" href={`/personajes/${serie.characterSlug}`}>
+                  {serie.characterLabel} →
                 </a>
-              )}
-              <div class="card-body">
-                <p class="card-meta">
-                  <span class={`kind-badge kind-${story.kind}`}>{story.kindLabel}</span>
-                  <span>{story.era}</span>
-                </p>
-                <h3><a href={`/historias/${story.slug}`}>{story.title}</a></h3>
-                {story.novelOrigin && <p class="card-origin">{story.novelOrigin}</p>}
-                <p class="card-summary">{story.summary}</p>
-                <div class="card-actions">
-                  {story.slug === 'el-pacto' ? (
-                    <>
+                <a class="profile-link" href={`/novelas/${serie.relatedNovelSlug}`}>
+                  Novela: {serie.relatedNovelTitle} →
+                </a>
+              </div>
+            </aside>
+
+            <!-- COLUMNA DERECHA: ENTREGAS DE LA SERIE -->
+            <div class="series-episodes" aria-label={`Entregas de ${serie.title}`}>
+              {serie.items.map((story, storyIdx) => (
+                <article class="episode-card">
+                  <div class="episode-top">
+                    <div class="episode-badges">
+                      <span class="episode-num">#{String(storyIdx + 1).padStart(2, '0')}</span>
+                      <span class={`kind-badge kind-${story.kind}`}>{story.kindLabel}</span>
+                      {story.caseCode && <span class="episode-code">{story.caseCode}</span>}
+                      <span class="episode-era">· {story.era}</span>
+                    </div>
+
+                    <div class="episode-actions">
                       <button
                         type="button"
-                        class="card-btn-reader"
-                        data-open-showreader="el-pacto"
+                        class="btn-reader"
+                        data-open-showreader={story.slug}
                         aria-haspopup="dialog"
-                        aria-controls="showreader-dialog-el-pacto"
+                        aria-controls={`showreader-dialog-${story.slug}`}
                       >
                         Leer en ShowReader →
                       </button>
-                      <a class="card-cta-subtle" href={`/historias/${story.slug}`}>Ver ficha</a>
-                    </>
-                  ) : (
-                    <a class="card-cta" href={`/historias/${story.slug}`}>
-                      {story.kind === 'biografia' ? 'Leer biografía →' : 'Leer crónica →'}
-                    </a>
+                      <a class="btn-ficha" href={`/historias/${story.slug}`}>
+                        Ficha →
+                      </a>
+                    </div>
+                  </div>
+
+                  <h3 class="episode-title">
+                    <a href={`/historias/${story.slug}`}>{story.title}</a>
+                  </h3>
+                  <p class="episode-summary">{story.summary}</p>
+
+                  {story.boqueronIntro && (
+                    <p class="episode-boqueron">
+                      <span class="boqueron-tag">
+                        ⌁ Intro Boquerón ({story.boqueronIntro.duration ?? '< 0:30'}):
+                      </span>{' '}
+                      «{story.boqueronIntro.hook}»
+                    </p>
                   )}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    )}
+                </article>
+              ))}
 
-    <!-- ============================================================
-         02 · CÓMICS CANÓNICOS (cuando existan publicados)
-         ============================================================ -->
-    {comics.length > 0 && (
-      <section class="group" data-group="presente" aria-labelledby="comics-title">
-        <div class="group-head">
-          <div>
-            <p class="group-kicker">Novela gráfica · casos autoconclusivos</p>
-            <h2 id="comics-title">Cómics del universo</h2>
-          </div>
-          <p class="group-note">Episodios en viñetas con lectura vertical fluida.</p>
-        </div>
-        <div class="cards-grid">
-          {comics.map(story => (
-            <a class="story-card story-card-link" href={`/historias/${story.slug}`}>
-              {story.cover && (
-                <div class="card-media">
-                  <img src={story.cover} alt={story.title} loading="lazy" />
-                </div>
+              {serie.upcomingEpisode && (
+                <article class="episode-card episode-card-upcoming" aria-label="Próxima entrega en preparación">
+                  <div class="episode-top">
+                    <div class="episode-badges">
+                      <span class="episode-num">#{String(serie.items.length + 1).padStart(2, '0')}</span>
+                      <span class="kind-badge kind-upcoming">{serie.upcomingEpisode.kindLabel}</span>
+                      <span class="episode-code">{serie.upcomingEpisode.code}</span>
+                      <span class="episode-era">· {serie.upcomingEpisode.era}</span>
+                    </div>
+                    <a class="btn-ficha" href="/hipotesis">Proponer idea en Hipótesis →</a>
+                  </div>
+
+                  <h3 class="episode-title">{serie.upcomingEpisode.title}</h3>
+                  <p class="episode-summary">{serie.upcomingEpisode.summary}</p>
+                  <p class="episode-boqueron">
+                    <span class="boqueron-tag">⌁ Avance del Boquerón:</span> «{serie.upcomingEpisode.boqueronHook}»
+                  </p>
+                </article>
               )}
-              <div class="card-body">
-                <p class="card-meta">
-                  <span class="kind-badge kind-comic">{story.kindLabel}</span>
-                  <span>{story.eyebrow}</span>
-                </p>
-                <h3>{story.title}</h3>
-                <p class="card-summary">{story.summary}</p>
-                <span class="card-cta">Leer episodio →</span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-    )}
-
-    <!-- ============================================================
-         03 · CRÓNICAS SUELTAS DE LA COSTA (1963–2009)
-         ============================================================ -->
-    <section class="group" data-group="cronicas" aria-labelledby="cronicas-title">
-      <div class="group-head">
-        <div>
-          <p class="group-kicker">1963 – 2009 · Camino hacia La Pequeña Fenicia</p>
-          <h2 id="cronicas-title">Crónicas sueltas de la Costa</h2>
-        </div>
-        <p class="group-note">
-          Flashbacks y décadas sueltas que conducen a la tercera novela (en desarrollo). Al final de cada lectura puedes dejar tus hipótesis en el archivo.
-        </p>
-      </div>
-
-      <div class="cards-grid">
-        {cronicas.map(story => (
-          <a class="story-card story-card-link" href={`/historias/${story.slug}`}>
-            {story.cover && (
-              <div class="card-media">
-                <img
-                  src={story.cover}
-                  alt={story.title}
-                  class={`shot-t-${story.tratamiento}`}
-                  loading="lazy"
-                />
-              </div>
-            )}
-            <div class="card-body">
-              <p class="card-meta">
-                <span class={`kind-badge kind-${story.kind}`}>{story.kindLabel}</span>
-                <span>{story.era}</span>
-                {story.hasVisuals && <span>· {story.visualCount} láminas</span>}
-              </p>
-              <h3>{story.title}</h3>
-              <p class="card-summary">{story.summary}</p>
-              <span class="card-cta">Leer crónica →</span>
             </div>
-          </a>
+          </section>
         ))}
       </div>
-    </section>
+    </main>
 
-    <!-- ============================================================
-         04 · ARCHIVOS DEL PRESENTE (puente a las novelas publicadas)
-         ============================================================ -->
-    {presente.length > 0 && (
-      <section class="group" data-group="presente" aria-labelledby="presente-title">
-        <div class="group-head">
-          <div>
-            <p class="group-kicker">Presente · cuadernos y dossiers</p>
-            <h2 id="presente-title">Archivos del presente</h2>
-          </div>
-          <p class="group-note">Entradas del cuaderno del Detective y seguimiento de sociedades activas que conectan con las novelas.</p>
-        </div>
+    <Footer flush={true} />
+  </div>
 
-        <div class="cards-grid cards-grid-two">
-          {presente.map(story => (
-            <a class="story-card story-card-link" href={`/historias/${story.slug}`}>
-              <div class="card-body">
-                <p class="card-meta">
-                  <span class={`kind-badge kind-${story.kind}`}>{story.kindLabel}</span>
-                  <span>{story.caseCode ?? story.eyebrow}</span>
-                  <span>· {story.era}</span>
-                </p>
-                <h3>{story.title}</h3>
-                <p class="card-summary">{story.summary}</p>
-                <span class="card-cta">Abrir lectura →</span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-    )}
-
-    <!-- ============================================================
-         05 · PUENTE DUAL: NOVELAS PUBLICADAS + FEEDBACK FENICIA
-         ============================================================ -->
-    <section class="bridge-panel" aria-label="Continúa en las novelas o aporta feedback">
-      <div class="bridge-col">
-        <p class="group-kicker">Ya disponibles</p>
-        <h2>Entra en las novelas publicadas</h2>
-        <p class="bridge-text">
-          Si estas historias te dejan con ganas de novela negra larga en la Costa del Sol, las dos primeras entregas ya se pueden leer hoy.
-        </p>
-        <div class="bridge-novels">
-          {publishedNovels.map(novel => (
-            <a class="bridge-novel-link" href={`/novelas/${novel.id}`}>
-              <span>Novela {novel.data.order} · {novel.data.year}</span>
-              <strong>{novel.data.title} →</strong>
-            </a>
-          ))}
-        </div>
-      </div>
-
-      <div class="bridge-col bridge-col-feedback">
-        <p class="group-kicker">Tercera novela · En desarrollo</p>
-        <h2>Opina sobre La Pequeña Fenicia</h2>
-        <p class="bridge-text">
-          Las crónicas de 1959 a 2009 sostienen los sesenta y cinco años de memoria de la tercera novela. ¿Qué hilo te intriga más? ¿Qué sospechas que ocurrió fuera del acta?
-        </p>
-        <a class="bridge-feedback-cta" href="/hipotesis">Ir al Tablón de Hipótesis →</a>
-      </div>
-    </section>
-
-    <aside class="eva-strip" aria-label="La Mirada de Eva">
-      <div>
-        <p class="group-kicker">Espacio independiente de ficción</p>
-        <h2>La Mirada de Eva</h2>
-        <p>Las crónicas en vídeo, noticias sin verificar y reseñas de Eva Hernández tienen su propia redacción aparte.</p>
-      </div>
-      <a class="eva-strip-cta" href="/la-mirada-de-eva">Entrar en La Mirada de Eva →</a>
-    </aside>
-  </main>
-
-  <ShowReader bookId="el-pacto" />
+  {readerBooks.map(book => (
+    <ShowReader bookId={book.bookId} bookOverride={book} />
+  ))}
 </Layout>
 
 <script>
-  const pills = [...document.querySelectorAll<HTMLButtonElement>('.filter-pill[data-filter]')];
-  const groups = [...document.querySelectorAll<HTMLElement>('.group[data-group]')];
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-series-tab]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-series-panel]')];
 
-  pills.forEach(pill => {
-    pill.addEventListener('click', () => {
-      const target = pill.dataset.filter ?? 'all';
-      pills.forEach(p => p.classList.toggle('is-active', p === pill));
-      groups.forEach(g => {
-        g.hidden = target !== 'all' && g.dataset.group !== target;
-      });
+  function activateSeries(seriesId: string, updateUrl = false) {
+    const exists = tabs.some(t => t.dataset.seriesTab === seriesId);
+    if (!exists) return;
+
+    tabs.forEach(tab => {
+      const active = tab.dataset.seriesTab === seriesId;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    panels.forEach(panel => {
+      const active = panel.dataset.seriesPanel === seriesId;
+      panel.classList.toggle('is-active', active);
+      panel.hidden = !active;
+    });
+
+    if (updateUrl) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('serie', seriesId);
+      window.history.replaceState({}, '', url);
+    }
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const id = tab.dataset.seriesTab;
+      if (id) activateSeries(id, true);
     });
   });
+
+  const initialSerie = new URLSearchParams(window.location.search).get('serie');
+  if (initialSerie) {
+    activateSeries(initialSerie, false);
+  }
 </script>
 
 <style>
@@ -279,196 +244,375 @@ const comics = stories.filter(s => s.kind === 'comic');
     padding-top: var(--nav-height);
   }
 
+  .historias-shell {
+    min-height: var(--slide-height);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
   .historias-page {
+    flex: 1;
+    width: 100%;
     max-width: 78rem;
     margin: 0 auto;
-    padding: clamp(2.5rem, 6vh, 4.5rem) 2rem 2.5rem;
+    padding: clamp(0.5rem, 1.3vh, 1.4rem) 2rem;
     display: flex;
     flex-direction: column;
-    gap: 4rem;
+    gap: clamp(0.55rem, 1.3vh, 1.1rem);
   }
 
-  .page-head {
-    text-align: center;
-    max-width: 48rem;
-    margin: 0 auto;
+  /* Monopantalla sin barra de scroll en escritorio */
+  @media (min-width: 1024px) and (min-height: 620px) {
+    :global(html),
+    :global(body) {
+      height: 100%;
+    }
+
+    .historias-shell {
+      height: var(--slide-height);
+      max-height: var(--slide-height);
+      overflow: hidden;
+    }
+
+    .historias-page {
+      min-height: 0;
+      overflow: hidden;
+    }
   }
 
-  .lead {
-    margin: 1.5rem auto 0;
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: clamp(1rem, 1.8vw, 1.2rem);
-    line-height: 1.6;
-    color: var(--text-muted);
+  /* ---------- CABECERA Y SELECTOR DE LAS 3 SERIES ---------- */
+  .desk-header {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.42rem, 1vh, 0.85rem);
+    flex-shrink: 0;
   }
 
-  .filter-bar {
-    margin-top: 1.85rem;
+  .desk-title-block .eyebrow {
+    font-size: 0.64rem;
+    margin: 0 0 0.12rem;
+  }
+
+  .desk-heading-row {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.55rem;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1.5rem;
   }
 
-  .filter-pill {
-    padding: 0.5rem 0.95rem;
-    border: 1px solid var(--gold-line);
-    border-radius: 2px;
-    background: rgba(21, 17, 15, 0.7);
+  .desk-heading-row .display-title {
+    font-size: clamp(1.65rem, 2.7vw, 2.4rem);
+    margin: 0;
+  }
+
+  .desk-lead {
+    margin: 0;
+    max-width: 52rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(0.84rem, 1.12vw, 0.96rem);
+    line-height: 1.35;
     color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
   }
 
-  .filter-pill:hover {
-    border-color: var(--gold);
+  .desk-lead strong {
     color: var(--gold-soft);
+    font-weight: 600;
   }
 
-  .filter-pill.is-active {
-    border-color: var(--green);
-    background: var(--green);
-    color: var(--bg-deep);
+  .series-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
   }
 
-  .group {
+  .series-tab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.48rem 0.85rem;
+    border: 1px solid rgba(217, 162, 78, 0.26);
+    border-radius: 3px;
+    background: rgba(21, 17, 15, 0.72);
+    color: var(--text-muted);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .series-tab:hover {
+    border-color: var(--gold);
+    color: var(--text-main);
+  }
+
+  .series-tab.is-active {
+    border-color: var(--gold);
+    background: linear-gradient(90deg, rgba(217, 162, 78, 0.14), rgba(42, 133, 103, 0.1));
+    color: var(--text-main);
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+
+  .tab-main {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .tab-num {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
+    white-space: nowrap;
+  }
+
+  .series-tab.is-active .tab-num {
+    color: var(--gold);
+  }
+
+  .tab-name {
+    font-family: var(--font-display);
+    font-size: clamp(0.86rem, 1.12vw, 1.02rem);
+    font-weight: 700;
+    color: var(--gold-soft);
+    white-space: nowrap;
+  }
+
+  .series-tab.is-active .tab-name {
+    color: var(--gold);
+  }
+
+  .tab-count {
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .series-tab.is-active .tab-count {
+    color: var(--green-soft);
+  }
+
+  /* ---------- MESA DE SERIE (2 COLUMNAS) ---------- */
+  .series-stage {
+    flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 1.75rem;
   }
 
-  .group[hidden] {
+  .series-panel {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(19rem, 0.88fr) minmax(0, 1.32fr);
+    gap: 1.15rem;
+    align-items: stretch;
+  }
+
+  .series-panel[hidden] {
     display: none;
   }
 
-  .group-head {
+  /* Columna izquierda: Ficha de la Serie */
+  .series-profile {
+    padding: clamp(0.85rem, 1.8vh, 1.25rem) 1.25rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 3px;
+    background: var(--bg-surface);
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     justify-content: space-between;
-    align-items: flex-end;
-    gap: 0.75rem 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--gold-line);
+    gap: 0.65rem;
   }
 
-  .group-kicker {
-    margin: 0 0 0.35rem;
+  .profile-top {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    gap: 0.95rem;
+    align-items: center;
+  }
+
+  .profile-portrait {
+    width: 5.25rem;
+    height: 6.4rem;
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid var(--gold-line);
+    background: var(--bg-deep);
+    flex-shrink: 0;
+  }
+
+  .profile-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .profile-kicker {
+    margin: 0 0 0.2rem;
     font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.22em;
+    font-size: 0.54rem;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--blood-soft);
   }
 
-  .group-head h2,
-  .bridge-panel h2,
-  .eva-strip h2 {
-    margin: 0;
+  .profile-title {
+    margin: 0 0 0.2rem;
     font-family: var(--font-display);
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-size: clamp(1.22rem, 1.8vw, 1.55rem);
+    line-height: 1.08;
     color: var(--gold);
   }
 
-  .group-note {
+  .profile-subtitle {
     margin: 0;
-    max-width: 30rem;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    line-height: 1.5;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--text-main);
   }
 
-  .group-note em {
+  .profile-desc {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.46;
+    color: var(--text-muted);
+  }
+
+  .boqueron-box {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.7rem;
+    align-items: center;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--green-line);
+    border-left: 2px solid var(--gold);
+    border-radius: 3px;
+    background: rgba(14, 24, 20, 0.58);
+  }
+
+  .boqueron-seal {
+    width: 2.25rem;
+    height: 2.25rem;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(217, 162, 78, 0.35));
+  }
+
+  .boqueron-label {
+    margin: 0 0 0.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+  }
+
+  .boqueron-quote {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.77rem;
+    line-height: 1.38;
     color: var(--gold-soft);
   }
 
-  .cards-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
+  .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.9rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid rgba(217, 162, 78, 0.15);
   }
 
-  .cards-grid-two {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .profile-link {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+    text-decoration: none;
+    transition: color 0.2s ease;
   }
 
-  .story-card {
+  .profile-link:hover {
+    color: var(--gold);
+  }
+
+  .profile-link-chrono {
+    color: var(--text-muted);
+  }
+
+  /* Columna derecha: Lista de entregas */
+  .series-episodes {
     display: flex;
     flex-direction: column;
-    border: 1px solid rgba(217, 162, 78, 0.24);
+    justify-content: flex-start;
+    gap: 0.65rem;
+    min-height: 0;
+  }
+
+  .episode-card {
+    padding: clamp(0.65rem, 1.3vh, 0.95rem) 1.05rem;
+    border: 1px solid rgba(217, 162, 78, 0.25);
     border-radius: 3px;
     background: var(--bg-surface);
-    text-decoration: none;
-    color: inherit;
-    overflow: hidden;
-    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
-  }
-
-  .story-card-triad {
-    border-color: var(--gold-line);
-    box-shadow: var(--shadow-card-soft);
-  }
-
-  .story-card:hover {
-    border-color: var(--gold);
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-card-soft);
-  }
-
-  .card-media {
-    display: block;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    border-bottom: 1px solid rgba(217, 162, 78, 0.2);
-    background: var(--bg-deep);
-  }
-
-  .card-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.45s ease;
-  }
-
-  .story-card:hover .card-media img {
-    transform: scale(1.04);
-  }
-
-  .shot-t-bn {
-    filter: grayscale(0.85) contrast(1.08) sepia(0.12);
-  }
-
-  .card-body {
-    flex: 1;
-    padding: 1.35rem 1.45rem;
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: 0.28rem;
+    transition: border-color 0.2s ease;
   }
 
-  .card-meta {
-    margin: 0;
+  .episode-card:hover {
+    border-color: var(--gold);
+  }
+
+  .episode-card-upcoming {
+    border-style: dashed;
+    border-color: rgba(217, 162, 78, 0.32);
+    background: rgba(21, 17, 15, 0.52);
+  }
+
+  .episode-top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .episode-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
     font-family: var(--font-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.14em;
+    font-size: 0.54rem;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
     color: var(--text-faint);
   }
 
+  .episode-num {
+    color: var(--gold-dim);
+    font-weight: 500;
+  }
+
   .kind-badge {
-    padding: 0.14rem 0.45rem;
+    padding: 0.1rem 0.4rem;
     border-radius: 2px;
     border: 1px solid var(--gold-line);
     color: var(--gold-soft);
-    font-weight: 500;
   }
 
   .kind-relato {
@@ -483,232 +627,175 @@ const comics = stories.filter(s => s.kind === 'comic');
     background: rgba(139, 34, 56, 0.12);
   }
 
-  .story-card h3 {
+  .kind-upcoming {
+    border-color: rgba(217, 162, 78, 0.4);
+    color: var(--gold);
+    background: rgba(217, 162, 78, 0.08);
+  }
+
+  .episode-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .btn-reader {
+    padding: 0.34rem 0.72rem;
+    border: 1px solid var(--green);
+    border-radius: 2px;
+    background: var(--green);
+    color: var(--bg-deep);
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+  }
+
+  .btn-reader:hover {
+    background: var(--green-soft);
+  }
+
+  .btn-ficha {
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--gold-line);
+    padding-bottom: 0.05rem;
+  }
+
+  .btn-ficha:hover {
+    color: var(--gold-soft);
+    border-bottom-color: var(--gold);
+  }
+
+  .episode-title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 1.32rem;
-    line-height: 1.18;
+    font-size: clamp(1rem, 1.35vw, 1.15rem);
+    line-height: 1.15;
     color: var(--gold);
   }
 
-  .story-card h3 a {
+  .episode-title a {
     color: inherit;
     text-decoration: none;
   }
 
-  .story-card h3 a:hover {
+  .episode-title a:hover {
     color: var(--gold-soft);
   }
 
-  .card-origin {
+  .episode-summary {
     margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.38;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .episode-boqueron {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.73rem;
+    line-height: 1.32;
+    color: var(--text-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .boqueron-tag {
     font-family: var(--font-mono);
-    font-size: 0.58rem;
+    font-style: normal;
+    font-size: 0.52rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--green-soft);
   }
 
-  .card-summary {
-    margin: 0;
-    font-size: 0.89rem;
-    line-height: 1.55;
-    color: var(--text-muted);
-  }
-
-  .card-actions {
-    margin-top: auto;
-    padding-top: 0.85rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .card-btn-reader {
-    padding: 0.5rem 0.85rem;
-    border: 1px solid var(--green);
-    border-radius: 2px;
-    background: var(--green);
-    color: var(--bg-deep);
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 0.2s ease;
-  }
-
-  .card-btn-reader:hover {
-    background: var(--green-soft);
-  }
-
-  .card-cta-subtle {
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--gold);
-    text-decoration: none;
-    border-bottom: 1px solid var(--gold-line);
-  }
-
-  .card-cta {
-    margin-top: auto;
-    padding-top: 0.75rem;
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--green-soft);
-    text-decoration: none;
-  }
-
-  /* ---------- PUENTE DUAL ---------- */
-  .bridge-panel {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-
-  .bridge-col {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-    padding: 1.75rem 2rem;
-    border: 1px solid var(--gold-line);
-    border-radius: 3px;
-    background: var(--bg-surface);
-  }
-
-  .bridge-col-feedback {
-    border-color: var(--green-line);
-    background: linear-gradient(180deg, rgba(21, 17, 15, 0.92), rgba(14, 24, 20, 0.78));
-  }
-
-  .bridge-text {
-    margin: 0;
-    font-size: 0.94rem;
-    line-height: 1.6;
-    color: var(--text-muted);
-  }
-
-  .bridge-novels {
-    margin-top: auto;
-    padding-top: 0.5rem;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  .bridge-novel-link {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.75rem 0.9rem;
-    border: 1px solid rgba(217, 162, 78, 0.28);
-    border-radius: 2px;
-    text-decoration: none;
-    color: inherit;
-    background: rgba(10, 8, 7, 0.55);
-    transition: border-color 0.2s ease, background 0.2s ease;
-  }
-
-  .bridge-novel-link:hover {
-    border-color: var(--gold);
-    background: rgba(217, 162, 78, 0.08);
-  }
-
-  .bridge-novel-link span {
-    font-family: var(--font-mono);
-    font-size: 0.55rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--text-faint);
-  }
-
-  .bridge-novel-link strong {
-    font-family: var(--font-display);
-    font-size: 1.02rem;
-    color: var(--gold);
-  }
-
-  .bridge-feedback-cta {
-    margin-top: auto;
-    align-self: flex-start;
-    padding: 0.75rem 1.2rem;
-    border: 1px solid var(--green);
-    border-radius: 2px;
-    background: var(--green);
-    color: var(--bg-deep);
-    text-decoration: none;
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    transition: background 0.2s ease;
-  }
-
-  .bridge-feedback-cta:hover {
-    background: var(--green-soft);
-  }
-
-  .eva-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding: 1.75rem 2rem;
-    border: 1px solid rgba(184, 154, 208, 0.35);
-    border-radius: 3px;
-    background: var(--noche-eva-surface);
-  }
-
-  .eva-strip p:last-child {
-    margin: 0.45rem 0 0;
-    max-width: 38rem;
-    color: var(--text-muted);
-    font-size: 0.94rem;
-  }
-
-  .eva-strip-cta {
-    padding: 0.8rem 1.25rem;
-    border: 1px solid var(--purple);
-    border-radius: 2px;
-    color: var(--purple-soft);
-    text-decoration: none;
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    transition: background 0.2s ease, color 0.2s ease;
-  }
-
-  .eva-strip-cta:hover {
-    background: var(--purple);
-    color: var(--noche-eva-deep);
-  }
-
-  @media (max-width: 960px) {
-    .cards-grid,
-    .bridge-panel {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Ajuste específico para pantallas de escritorio de baja altura (ej. 1280x650) */
+  @media (min-width: 1024px) and (max-height: 720px) {
+    .series-profile {
+      padding: 0.7rem 1rem;
+      gap: 0.45rem;
     }
-    .bridge-panel {
+
+    .profile-top {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    .profile-portrait {
+      width: 4.5rem;
+      height: 5.4rem;
+    }
+
+    .profile-title {
+      font-size: 1.2rem;
+    }
+
+    .profile-subtitle {
+      font-size: 0.75rem;
+    }
+
+    .profile-desc {
+      font-size: 0.76rem;
+      line-height: 1.38;
+    }
+
+    .boqueron-box {
+      padding: 0.48rem 0.68rem;
+    }
+
+    .boqueron-quote {
+      font-size: 0.73rem;
+      line-height: 1.32;
+    }
+
+    .series-episodes {
+      gap: 0.48rem;
+    }
+
+    .episode-card {
+      padding: 0.5rem 0.9rem;
+      gap: 0.18rem;
+    }
+
+    .episode-title {
+      font-size: 0.98rem;
+    }
+
+    .episode-summary {
+      font-size: 0.75rem;
+      line-height: 1.32;
+      -webkit-line-clamp: 1;
+    }
+
+    .episode-boqueron {
+      font-size: 0.7rem;
+    }
+  }
+
+  @media (max-width: 1023px), (max-height: 619px) {
+    .series-tabs,
+    .series-panel {
       grid-template-columns: 1fr;
     }
-  }
 
-  @media (max-width: 640px) {
-    .historias-page {
-      padding-inline: 1.25rem;
-    }
-    .cards-grid,
-    .cards-grid-two,
-    .bridge-novels {
-      grid-template-columns: 1fr;
+    .episode-boqueron {
+      white-space: normal;
     }
   }
 </style>

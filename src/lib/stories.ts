@@ -4,6 +4,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { showreaderBooks, type BookShowReader, type Scene } from '../data/showreaderData';
 
 export type StoryKind = 'cronica' | 'relato' | 'biografia' | 'diario' | 'dossier' | 'comic';
+export type StorySeriesId = 'detective' | 'abigail' | 'salazar';
 export type StoryTreatment = 'bn' | 'sepia' | 'desvaido' | 'limpio';
 
 export const STORY_KIND_LABELS: Record<StoryKind, string> = {
@@ -21,6 +22,110 @@ export interface BoqueronIntro {
   video?: string;
   audio?: string;
 }
+
+export interface UpcomingSeriesEpisode {
+  code: string;
+  kindLabel: string;
+  title: string;
+  era: string;
+  summary: string;
+  boqueronHook: string;
+}
+
+export interface StorySeriesMeta {
+  id: StorySeriesId;
+  number: string;
+  tabLabel: string;
+  title: string;
+  kicker: string;
+  subtitle: string;
+  description: string;
+  portrait: string;
+  portraitPosition?: string;
+  boqueronHook: string;
+  relatedNovelSlug: string;
+  relatedNovelTitle: string;
+  characterSlug: string;
+  characterLabel: string;
+  upcomingEpisode?: UpcomingSeriesEpisode;
+}
+
+export const STORY_SERIES: readonly StorySeriesMeta[] = [
+  {
+    id: 'detective',
+    number: '01',
+    tabLabel: 'El Detective',
+    title: 'El Detective',
+    kicker: 'Serie 01 · Cuaderno de reglas y casos sin nombre',
+    subtitle: 'Sargento retirado de la UOE, agencia en Marbella y una lista de reglas que siempre salta por los aires.',
+    description:
+      'Ron Havana Club 7 en la calle, infusiones en casa y el alias Capablanca en el tablero. Esta cabecera reúne su cuaderno personal, sus relatos cortos y el próximo cómic en un escenario donde el crimen organizado goza de impunidad pactada.',
+    portrait: '/images/characters/detective-despacho.jpg',
+    portraitPosition: 'center center',
+    boqueronHook:
+      'Antes de cada historia salgo yo menos de medio minuto a ponerte en situación. El Detective tiene una libreta llena de normas para seguir vivo en Marbella... y la costumbre de incumplirlas en cuanto sube la tarifa.',
+    relatedNovelSlug: 'las-reglas-de-la-noche',
+    relatedNovelTitle: 'Las Reglas de la Noche',
+    characterSlug: 'el-detective',
+    characterLabel: 'Ficha de El Detective',
+    upcomingEpisode: {
+      code: 'CÓMIC · DET-01',
+      kindLabel: 'Cómic · En preparación',
+      title: 'Impunidad diplomática',
+      era: 'Costa del Sol · Años 60',
+      summary:
+        'El problema de investigar un crimen en plena dictadura cuando el propio régimen ha pactado en secreto que las organizaciones criminales extranjeras gocen de total impunidad.',
+      boqueronHook:
+        'Imagínate hacer de sabueso cuando los pistoleros llevan salvoconducto sellado en el sótano del Gobierno Civil.',
+    },
+  },
+  {
+    id: 'abigail',
+    number: '02',
+    tabLabel: 'Abigaíl Pérez, Detective & Hacker',
+    title: 'Abigaíl Pérez, Detective & Hacker',
+    kicker: 'Serie 02 · Intrusión digital y trabajo de calle',
+    subtitle: 'Veintisiete años, ex de Alhaurín de la Torre, secretaria de día y cirujana de servidores de madrugada.',
+    description:
+      'Entró en la agencia como secretaria y acabó de socia del Detective (a quien sigue llamando «jefe» mientras le gana al ajedrez). Cuando las sociedades pantalla y los yates de Puerto Banús no dejan rastro en papel, Abigaíl entra por la consola.',
+    portrait: '/images/characters/abigail-perez.jpg',
+    portraitPosition: 'center 18%',
+    boqueronHook:
+      'El jefe pone el deportivo rojo, pero quien abre las cajas fuertes que no tienen cerradura es Abigaíl. Medio minuto de intro y nos bajamos con ella al pantalán a las cuatro de la mañana.',
+    relatedNovelSlug: 'la-sota-de-corazones',
+    relatedNovelTitle: 'La Sota de Corazones',
+    characterSlug: 'abigail-perez',
+    characterLabel: 'Ficha de Abigaíl Pérez',
+    upcomingEpisode: {
+      code: 'CÓMIC · ABI-02',
+      kindLabel: 'Cómic · En preparación',
+      title: 'Cuentas opacas en El Paraíso',
+      era: 'Marbella · Novela gráfica',
+      summary:
+        'Doce fortunas blindadas en la urbanización más vigilada de la costa y una ventana de ciento ochenta segundos para clonar un servidor aislado antes de que salte la alarma privada.',
+      boqueronHook:
+        'En El Paraíso todas las cámaras apuntan hacia fuera; a Abigaíl le interesa bastante más lo que esconden dentro.',
+    },
+  },
+  {
+    id: 'salazar',
+    number: '03',
+    tabLabel: 'La Dinastía Salazar',
+    title: 'La Dinastía Salazar',
+    kicker: 'Serie 03 · El origen y La Pequeña Fenicia',
+    subtitle: 'De la rebotica de 1941 y el sótano de 1962 al regreso de Ray Salazar vigilado por Natalia Clemente.',
+    description:
+      'La columna genealógica del dinero viejo en la Costa del Sol: cómo Mario Salazar levantó un imperio empezando por revender fórmulas magistrales en la posguerra, cómo selló el pacto de 1962 y qué ocurre cuando su nieto Ray vuelve de Nueva York.',
+    portrait: '/images/characters/mario-salazar.jpg',
+    portraitPosition: 'center 22%',
+    boqueronHook:
+      'Aquí tienes las tres llaves de La Pequeña Fenicia: el aprendiz que robaba fórmulas maestras en una botica de Málaga, la noche en que se repartieron la costa en 1962 y el dossier policial que espera a su nieto.',
+    relatedNovelSlug: 'la-pequena-fenicia',
+    relatedNovelTitle: 'La Pequeña Fenicia',
+    characterSlug: 'mario-salazar',
+    characterLabel: 'Ficha de Mario Salazar',
+  },
+] as const;
 
 export interface StorySlide {
   titulo: string;
@@ -56,6 +161,8 @@ export interface PublicStory {
   summary: string;
   kind: StoryKind;
   kindLabel: string;
+  storySeries?: StorySeriesId;
+  excludeFromChronology?: boolean;
   novelOrigin?: string;
   arc?: string;
   boqueronIntro?: BoqueronIntro;
@@ -98,6 +205,8 @@ export const DEFAULT_OPEN_QUESTIONS: Record<string, string> = {
     '¿Quién es el misterioso «Señor X» que medió el pacto de 2009 cuando la costa ardía?',
   'diario-reglas-01':
     '¿Quién puso precio a la cabeza del Detective aquel verano en Marbella?',
+  'abigail-puerto-fantasma':
+    '¿Para quién movía realmente las carteras frías la gestora suiza que operaba a bordo del Astarté II?',
   'dossier-fenicia':
     '¿Qué busca realmente Ray Salazar al regresar a la Costa del Sol tras veinte años en Nueva York?',
   'las-reglas-de-la-noche':
@@ -119,8 +228,8 @@ export function openQuestionFor(slug: string, custom?: string): string {
 
 /**
  * Construye el catálogo unificado de historias públicas derivadas:
- *   - Las 8 Crónicas de la Costa (1960–2009)
- *   - Diarios y dossiers públicos del presente
+ *   - Series de personajes (/historias): El Detective, Abigaíl Pérez y La Dinastía Salazar
+ *   - Crónicas históricas de la Costa por décadas (/cronologia)
  *   - Cómics canónicos públicos (cuando existan en `src/content/comics/`)
  */
 export async function getPublicStories(): Promise<PublicStory[]> {
@@ -154,6 +263,8 @@ export async function getPublicStories(): Promise<PublicStory[]> {
         summary: exp.data.summary,
         kind,
         kindLabel: STORY_KIND_LABELS[kind],
+        storySeries: exp.data.storySeries,
+        excludeFromChronology: exp.data.excludeFromChronology,
         novelOrigin: exp.data.novelOrigin ?? 'Primera escena de La Pequeña Fenicia (novela en desarrollo)',
         arc: exp.data.arc,
         boqueronIntro: exp.data.boqueronIntro,
@@ -203,6 +314,8 @@ export async function getPublicStories(): Promise<PublicStory[]> {
         summary: exp.data.summary,
         kind,
         kindLabel: STORY_KIND_LABELS[kind],
+        storySeries: exp.data.storySeries,
+        excludeFromChronology: exp.data.excludeFromChronology,
         novelOrigin: exp.data.novelOrigin,
         arc: exp.data.arc,
         boqueronIntro: exp.data.boqueronIntro,
@@ -236,6 +349,8 @@ export async function getPublicStories(): Promise<PublicStory[]> {
       summary: exp.data.summary,
       kind,
       kindLabel: STORY_KIND_LABELS[kind],
+      storySeries: exp.data.storySeries,
+      excludeFromChronology: exp.data.excludeFromChronology,
       novelOrigin: exp.data.novelOrigin,
       arc: exp.data.arc,
       boqueronIntro: exp.data.boqueronIntro,
@@ -272,6 +387,8 @@ export async function getPublicStories(): Promise<PublicStory[]> {
       summary: comic.data.logline,
       kind: 'comic',
       kindLabel: STORY_KIND_LABELS.comic,
+      storySeries: comic.data.storySeries ?? 'abigail',
+      boqueronIntro: comic.data.boqueronIntro,
       caseCode: comic.data.episodeCode,
       cover,
       hasVisuals: comic.data.panels.some(p => publicAssetExists(p.image)),

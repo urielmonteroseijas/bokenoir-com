@@ -188,6 +188,10 @@ const expedientes = defineCollection({
     secuencia: z.string().optional(),
     /** Tipología editorial visible en /historias y /cronologia */
     storyKind: z.enum(['cronica', 'relato', 'biografia', 'diario', 'dossier']).optional(),
+    /** Cabecera o serie de personaje en /historias */
+    storySeries: z.enum(['detective', 'abigail', 'salazar']).optional(),
+    /** Excluye un relato de serie de la línea temporal histórica de /cronologia */
+    excludeFromChronology: z.boolean().default(false),
     /** Nota breve de procedencia respecto a las novelas (p. ej. "Primera escena de La Pequeña Fenicia") */
     novelOrigin: z.string().optional(),
     /** Arco editorial al que pertenece (p. ej. "origen-1962", "anos-60") */
@@ -325,12 +329,21 @@ const comics = defineCollection({
   schema: z.object({
     title: z.string(),
     series: z.string(),
+    storySeries: z.enum(['detective', 'abigail', 'salazar']).optional(),
     episodeCode: z.string(),
     logline: z.string(),
     style: z.enum(['comic', 'foto']).default('comic'),
     visibilidad: z.enum(['publico', 'clasificado', 'oculto']).default('oculto'),
     nivelMinimo: z.enum(['visitante', 'iniciado', 'complice', 'cronista']).default('visitante'),
     cover: z.string().optional(),
+    boqueronIntro: z
+      .object({
+        hook: z.string(),
+        duration: z.string().optional(),
+        video: z.string().optional(),
+        audio: z.string().optional(),
+      })
+      .optional(),
     relatedCharacters: z.array(z.string()).default([]),
     relatedNovel: z.string().optional(),
     preguntaAbierta: z.string().optional(),

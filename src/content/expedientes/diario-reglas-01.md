@@ -6,6 +6,7 @@ status: 'abierto'
 clasificacion: 'CONFIDENCIAL'
 summary: 'Primera entrada del diario del Detective. Verano en Marbella y una cabeza con precio.'
 eyebrow: 'Diario del Detective'
+cover: '/images/characters/detective-despacho.jpg'
 relatedFiltracion: 'las-reglas-de-la-noche'
 relatedFichas:
   - el-detective
@@ -13,6 +14,12 @@ relatedFichas:
 order: 1
 year: 2021
 decade: 'Verano de 2021'
+storyKind: 'diario'
+storySeries: 'detective'
+novelOrigin: 'Cuaderno previo a Las Reglas de la Noche'
+boqueronIntro:
+  duration: '0:22'
+  hook: 'Un detective sin nombre, ron Havana en la calle y tila en casa. Antes de que empiecen los tiros en Marbella, échale un ojo a la libreta donde apunta las reglas que luego nunca cumple.'
 ---
 
 Regla número uno: no aceptes trabajos en los que puedan matarte. El dinero solo sirve cuando estás vivo. La escribí yo, hace años, y llevo todo el verano incumpliéndola.

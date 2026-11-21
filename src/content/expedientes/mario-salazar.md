@@ -16,8 +16,12 @@ year: 1962
 decade: '1941 – 1969'
 visibilidad: 'publico'
 storyKind: 'biografia'
+storySeries: 'salazar'
 novelOrigin: 'Biografía ampliada del universo · antesala de La Pequeña Fenicia'
 arc: 'origen-1962'
+boqueronIntro:
+  duration: '0:26'
+  hook: 'Antes de los yates y las recalificaciones, Mario Salazar tenía trece años y pesaba polvos de bismuto y codeína en una rebotica de la calle Nueva. Así empezó el imperio del que nunca hubo una foto de frente.'
 preguntaAbierta: '¿Qué favor previo unía a Mario Salazar con la casa del teniente coronel Valcárcel antes de la reunión de 1962?'
 ---
 
