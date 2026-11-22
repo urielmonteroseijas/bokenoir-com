@@ -1,25 +1,123 @@
 ---
 /**
- * CRONOLOGÍA · 1960–2026 (scroll editorial fluido, 1 fila = 1 destino claro).
- *   - Expedientes públicos → enlace directo a /historias/[slug] (sin drawers duplicados).
- *   - Expedientes clasificados → acceso controlado en servidor (/api/desbloqueos + /api/contenido/expedientes/[slug]),
- *     desplegable en línea si el lector tiene nivel suficiente.
+ * CRONOLOGÍA · 1959–2026
+ *   - Dos modos conmutables en tiempo real:
+ *       1. "Vista continua" (por defecto): recorrido vertical con la cinta de 7 décadas
+ *          y el gran indicador de década fijo a la izquierda mientras avanza la columna derecha.
+ *       2. "Por década" (monopantalla): una sola década en pantalla sin barra de scroll,
+ *          navegable por la cinta de décadas, rueda del ratón o teclado.
+ *   - Contiene exclusivamente las 7 crónicas históricas por décadas (35mm) y los 3 expedientes
+ *     clasificados, más tarjetas-puente discretas hacia las series de /historias y /novelas.
  */
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import Footer from '../../components/Footer.astro';
+import ShowReader from '../../components/ShowReader.astro';
+import {
+  buildShowReaderBookForStory,
+  getPublicStories,
+} from '../../lib/stories';
 
-const eras = [
-  { dec: 1960, label: 'Años 60', title: 'El pacto', lead: 'Una habitación sin ventanas y dos condiciones.' },
-  { dec: 1970, label: 'Años 70', title: 'La Costa Nostra', lead: 'El pacto envejece. Las manos cambian.' },
-  { dec: 1980, label: 'Años 80', title: 'Jet Set', lead: 'El dinero se hace invisible a plena luz.' },
-  { dec: 1990, label: 'Años 90', title: 'Perestroika', lead: 'Llegan los que no firmaron nada.' },
-  { dec: 2000, label: 'Años 00', title: 'La Gran Fenicia', lead: 'La costa se descontrola y vuelve a pactar.' },
-  { dec: 2010, label: 'Años 10', title: 'Los años ocultos', lead: 'Cinco años sin registro.' },
-  { dec: 2020, label: 'Años 20', title: 'El presente', lead: 'Donde empiezan las novelas.' },
-] as const;
+interface BridgeItem {
+  kicker: string;
+  title: string;
+  summary: string;
+  href: string;
+  cta: string;
+}
 
-const expedientes = (await getCollection('expedientes'))
-  .filter(e => e.data.visibilidad !== 'oculto' && !e.data.excludeFromChronology)
+const eras: ReadonlyArray<{
+  dec: number;
+  shortLabel: string;
+  label: string;
+  title: string;
+  lead: string;
+  bridges?: readonly BridgeItem[];
+}> = [
+  {
+    dec: 1960,
+    shortLabel: '60s',
+    label: 'Años 60',
+    title: 'El pacto',
+    lead: 'Una habitación sin ventanas, dos condiciones y el nacimiento del refugio.',
+    bridges: [
+      {
+        kicker: 'Ficción de serie · Historias',
+        title: 'Serie 03 · La Dinastía Salazar (1941–1962)',
+        summary: 'Lee el relato fundacional «El pacto» y la biografía de Mario Salazar en la mesa de series.',
+        href: '/historias?serie=salazar',
+        cta: 'Abrir serie Salazar →',
+      },
+    ],
+  },
+  {
+    dec: 1970,
+    shortLabel: '70s',
+    label: 'Años 70',
+    title: 'La Costa Nostra',
+    lead: 'El pacto envejece. Llegan los clanes italianos y cambian las manos.',
+  },
+  {
+    dec: 1980,
+    shortLabel: '80s',
+    label: 'Años 80',
+    title: 'Jet Set',
+    lead: 'Champán en Puerto Banús mientras el dinero se hace invisible a plena luz.',
+  },
+  {
+    dec: 1990,
+    shortLabel: '90s',
+    label: 'Años 90',
+    title: 'Perestroika',
+    lead: 'Desembarcan desde el Este los que nunca firmaron las reglas de 1962.',
+  },
+  {
+    dec: 2000,
+    shortLabel: '00s',
+    label: 'Años 00',
+    title: 'La Gran Fenicia',
+    lead: 'La costa salta por los aires y un mediador en la sombra fuerza una nueva tregua.',
+  },
+  {
+    dec: 2010,
+    shortLabel: '10s',
+    label: 'Años 10',
+    title: 'Los años ocultos',
+    lead: 'Cinco años borrados de los archivos oficiales antes del salto digital.',
+  },
+  {
+    dec: 2020,
+    shortLabel: '20s',
+    label: 'Años 20',
+    title: 'El presente',
+    lead: 'Donde arrancan las novelas y operan los protagonistas de hoy.',
+    bridges: [
+      {
+        kicker: 'Colecciones por protagonista · Historias',
+        title: 'El Detective · Abigaíl Pérez · Operación Pequeña Fenicia',
+        summary: 'El cuaderno del Detective, el relato «Puerto fantasma» de Abigaíl y el dossier policial sobre Ray Salazar.',
+        href: '/historias',
+        cta: 'Ir a las 3 series →',
+      },
+      {
+        kicker: 'Canon principal · Novelas',
+        title: 'Las Reglas de la Noche · La Sota de Corazones · La Pequeña Fenicia',
+        summary: 'Las dos novelas ya publicadas ambientadas en la Marbella actual y la tercera entrega en desarrollo.',
+        href: '/novelas',
+        cta: 'Explorar novelas →',
+      },
+    ],
+  },
+];
+
+const [allExpedientes, publicStories] = await Promise.all([
+  getCollection('expedientes'),
+  getPublicStories(),
+]);
+
+// En Cronología listamos únicamente las crónicas históricas por décadas y los expedientes clasificados
+const expedientes = allExpedientes
+  .filter(e => e.data.visibilidad !== 'oculto' && !e.data.excludeFromChronology && !e.data.storySeries)
   .sort((a, b) => (a.data.year ?? 9999) - (b.data.year ?? 9999) || a.data.order - b.data.order);
 
 const byEra = eras.map(era => ({
@@ -31,8 +129,9 @@ const byEra = eras.map(era => ({
   }),
 }));
 
-const publicos = expedientes.filter(e => e.data.visibilidad === 'publico').length;
-const clasificados = expedientes.length - publicos;
+const publicosCount = expedientes.filter(e => e.data.visibilidad === 'publico').length;
+const clasificadosCount = expedientes.length - publicosCount;
+
 const nivelLabel: Record<string, string> = {
   visitante: 'Visitante',
   iniciado: 'Iniciado',
@@ -41,112 +140,320 @@ const nivelLabel: Record<string, string> = {
 };
 
 const kindLabels: Record<string, string> = {
-  cronica: 'Crónica',
+  cronica: 'Crónica 35mm',
   relato: 'Relato',
   biografia: 'Biografía',
   diario: 'Diario',
   dossier: 'Dossier',
 };
+
+const chronoSlugs = new Set(expedientes.filter(e => e.data.visibilidad === 'publico').map(e => e.id));
+const readerBooks = publicStories
+  .filter(s => chronoSlugs.has(s.slug))
+  .map(s => buildShowReaderBookForStory(s))
+  .filter((b): b is NonNullable<ReturnType<typeof buildShowReaderBookForStory>> => b !== null);
 ---
 
 <Layout
-  title="Cronología 1960–2026 — Boke Noir"
-  description="Sesenta años de historia criminal de la Costa del Sol antes de las novelas: el pacto de 1962, la Costa Nostra, la Jet Set, la Perestroika y la Gran Fenicia."
+  title="Cronología 1959–2026 — Boke Noir"
+  description="Sesenta y cinco años de historia criminal de la Costa del Sol década a década: el pacto de 1962, la Costa Nostra, la Jet Set, la Perestroika y la Gran Fenicia."
+  hideFooter={true}
 >
-  <main class="chrono-page">
-    <header class="page-head">
-      <p class="eyebrow">Archivo cronológico · 1960–2026</p>
-      <h1 class="display-title">
-        <span class="gold">La</span> <span class="light">cronología</span>
-      </h1>
-      <div class="ornament-line"></div>
-      <p class="lead">
-        La costa tiene sesenta años de historia antes de que empiecen las novelas. Década a década, esto es lo que se ha podido reunir y lo que sigue clasificado.
-      </p>
-      <p class="head-count">
-        {String(publicos).padStart(2, '0')} historias públicas · {String(clasificados).padStart(2, '0')} expedientes clasificados
-      </p>
+  <div class="chrono-shell" id="chrono-shell" data-mode="continua">
+    <main class="chrono-page">
+      <header class="chrono-header">
+        <div class="chrono-top-bar">
+          <div class="chrono-titles">
+            <p class="eyebrow">
+              Archivo histórico · 1959–2026 · {String(publicosCount).padStart(2, '0')} crónicas 35mm y {String(clasificadosCount).padStart(2, '0')} clasificados
+            </p>
+            <div class="chrono-heading-row">
+              <h1 class="display-title">
+                <span class="gold">La</span> <span class="light">cronología</span>
+              </h1>
+              <p class="chrono-lead">
+                La costa tiene sesenta años de memoria antes de que empiecen las novelas. Recórrela en scroll continuo o salta década a década.
+              </p>
+            </div>
+          </div>
 
-      <nav class="era-nav" aria-label="Saltar a década">
-        {byEra.map(era => (
-          <a href={`#era-${era.dec}`}>
-            <span>{era.label}</span>
-            <strong>{era.title}</strong>
-          </a>
-        ))}
-      </nav>
-    </header>
+          <div class="view-switch" role="group" aria-label="Modo de visualización de la cronología">
+            <button
+              type="button"
+              class="view-btn is-active"
+              data-view-mode="continua"
+              aria-pressed="true"
+            >
+              Vista continua
+            </button>
+            <button
+              type="button"
+              class="view-btn"
+              data-view-mode="decada"
+              aria-pressed="false"
+            >
+              Por década
+            </button>
+          </div>
+        </div>
 
-    <div class="timeline">
-      {byEra.map(era => (
-        <section id={`era-${era.dec}`} class="era" aria-labelledby={`era-title-${era.dec}`}>
-          <header class="era-head">
-            <p class="era-decade" aria-hidden="true">{String(era.dec).slice(2)}<span>s</span></p>
-            <p class="era-label">{era.label}</p>
-            <h2 id={`era-title-${era.dec}`} class="era-title">{era.title}</h2>
-            <p class="era-lead">{era.lead}</p>
-          </header>
+        <nav class="era-strip" aria-label="Décadas de la cronología">
+          {byEra.map((era, idx) => (
+            <a
+              href={`#era-${era.dec}`}
+              class:list={['era-pill', { 'is-active': idx === 0 }]}
+              data-era-pill={era.dec}
+              data-era-index={idx}
+            >
+              <span class="pill-dec">{era.shortLabel}</span>
+              <strong class="pill-title">{era.title}</strong>
+            </a>
+          ))}
+        </nav>
+      </header>
 
-          <ol class="era-list">
-            {era.items.map(e => (
-              e.data.visibilidad === 'clasificado' ? (
-                <li class="exp exp-clasificado" data-exp-gated={e.id}>
-                  <div class="exp-row">
-                    <span class="exp-code">
-                      {e.data.caseCode}
-                      <small>{e.data.decade ?? e.data.year}</small>
+      <div class="timeline" id="chrono-timeline">
+        {byEra.map((era, idx) => (
+          <section
+            id={`era-${era.dec}`}
+            class:list={['era', { 'is-active': idx === 0 }]}
+            data-era-section={era.dec}
+            data-era-index={idx}
+            aria-labelledby={`era-title-${era.dec}`}
+          >
+            <header class="era-head">
+              <p class="era-decade" aria-hidden="true">
+                {String(era.dec).slice(2)}<span>s</span>
+              </p>
+              <p class="era-label">{era.label}</p>
+              <h2 id={`era-title-${era.dec}`} class="era-title">{era.title}</h2>
+              <p class="era-lead">{era.lead}</p>
+            </header>
+
+            <ol class="era-list">
+              {era.items.map(e =>
+                e.data.visibilidad === 'clasificado' ? (
+                  <li class="exp exp-clasificado" data-exp-gated={e.id}>
+                    <div class="exp-row">
+                      <span class="exp-code">
+                        {e.data.caseCode}
+                        <small>{e.data.decade ?? e.data.year}</small>
+                      </span>
+                      <div class="exp-body">
+                        <p class="exp-tags">
+                          <span class="tag tag-clasificado">Clasificado</span>
+                          <span class="tag tag-nivel">Nivel · {nivelLabel[e.data.nivelMinimo]}</span>
+                        </p>
+                        <h3 class="exp-title"><s>{e.data.title}</s></h3>
+                        <p class="exp-summary">{e.data.summary}</p>
+                      </div>
+                      <div class="exp-actions">
+                        <a class="exp-action exp-locked" href="/acceso">Desbloquear →</a>
+                        <button
+                          type="button"
+                          class="exp-action exp-unlock"
+                          data-gated-toggle={e.id}
+                          aria-expanded="false"
+                          hidden
+                        >
+                          Abrir expediente →
+                        </button>
+                      </div>
+                    </div>
+                    <div class="exp-secret-body" data-gated-body={e.id} hidden></div>
+                  </li>
+                ) : (
+                  <li class="exp">
+                    <div class="exp-row">
+                      <span class="exp-code">
+                        {e.data.caseCode}
+                        <small>{e.data.decade ?? e.data.year}</small>
+                      </span>
+                      <div class="exp-body">
+                        <p class="exp-tags">
+                          <span class="tag tag-kind-cronica">
+                            {kindLabels[e.data.storyKind ?? 'cronica'] ?? 'Crónica 35mm'}
+                          </span>
+                          <span class="tag tag-class">{e.data.clasificacion}</span>
+                        </p>
+                        <h3 class="exp-title">
+                          <a href={`/historias/${e.id}`}>{e.data.title}</a>
+                        </h3>
+                        <p class="exp-summary">{e.data.summary}</p>
+                      </div>
+                      <div class="exp-actions">
+                        <button
+                          type="button"
+                          class="exp-action exp-action-primary"
+                          data-open-showreader={e.id}
+                          aria-haspopup="dialog"
+                          aria-controls={`showreader-dialog-${e.id}`}
+                        >
+                          ShowReader →
+                        </button>
+                        <a class="exp-link-ficha" href={`/historias/${e.id}`}>
+                          Ficha →
+                        </a>
+                      </div>
+                    </div>
+                  </li>
+                )
+              )}
+
+              {era.bridges?.map(bridge => (
+                <li class="exp exp-bridge">
+                  <a class="exp-row exp-row-bridge" href={bridge.href}>
+                    <span class="exp-code exp-code-bridge">
+                      Conexión
+                      <small>{era.label}</small>
                     </span>
                     <div class="exp-body">
                       <p class="exp-tags">
-                        <span class="tag tag-clasificado">Clasificado</span>
-                        <span class="tag tag-nivel">Nivel · {nivelLabel[e.data.nivelMinimo]}</span>
+                        <span class="tag tag-bridge">{bridge.kicker}</span>
                       </p>
-                      <h3 class="exp-title"><s>{e.data.title}</s></h3>
-                      <p class="exp-summary">{e.data.summary}</p>
+                      <h3 class="exp-title">{bridge.title}</h3>
+                      <p class="exp-summary">{bridge.summary}</p>
                     </div>
-                    <a class="exp-action exp-locked" href="/acceso">Desbloquear →</a>
-                    <button
-                      type="button"
-                      class="exp-action exp-unlock"
-                      data-gated-toggle={e.id}
-                      aria-expanded="false"
-                      hidden
-                    >
-                      Abrir expediente →
-                    </button>
-                  </div>
-                  <div class="exp-secret-body" data-gated-body={e.id} hidden></div>
-                </li>
-              ) : (
-                <li class="exp">
-                  <a class="exp-row exp-row-link" href={`/historias/${e.id}`}>
-                    <span class="exp-code">
-                      {e.data.caseCode}
-                      <small>{e.data.decade ?? e.data.year}</small>
-                    </span>
-                    <div class="exp-body">
-                      <p class="exp-tags">
-                        <span class={`tag tag-kind-${e.data.storyKind ?? (e.data.format === 'diario' ? 'diario' : 'cronica')}`}>
-                          {kindLabels[e.data.storyKind ?? (e.data.format === 'diario' ? 'diario' : e.data.secuencia ? 'cronica' : 'dossier')] ?? 'Crónica'}
-                        </span>
-                        <span class="tag tag-class">{e.data.clasificacion}</span>
-                      </p>
-                      <h3 class="exp-title">{e.data.title}</h3>
-                      <p class="exp-summary">{e.data.summary}</p>
+                    <div class="exp-actions">
+                      <span class="exp-action exp-action-bridge">{bridge.cta}</span>
                     </div>
-                    <span class="exp-action">Leer →</span>
                   </a>
                 </li>
-              )
-            ))}
-          </ol>
-        </section>
-      ))}
-    </div>
-  </main>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </div>
+    </main>
+
+    <Footer flush={true} />
+  </div>
+
+  {readerBooks.map(book => (
+    <ShowReader bookId={book.bookId} bookOverride={book} />
+  ))}
 </Layout>
 
 <script>
+  const shell = document.getElementById('chrono-shell');
+  const modeBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-view-mode]')];
+  const pills = [...document.querySelectorAll<HTMLAnchorElement>('[data-era-pill]')];
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-era-section]')];
+  const desktopQuery = window.matchMedia('(min-width: 1024px) and (min-height: 620px)');
+
+  let currentMode: 'continua' | 'decada' = 'continua';
+  let activeEraIndex = 0;
+  let wheelLockUntil = 0;
+
+  function setActiveEra(index: number) {
+    activeEraIndex = Math.max(0, Math.min(sections.length - 1, index));
+    pills.forEach((pill, i) => {
+      const active = i === activeEraIndex;
+      pill.classList.toggle('is-active', active);
+      if (active) {
+        pill.setAttribute('aria-current', 'true');
+      } else {
+        pill.removeAttribute('aria-current');
+      }
+    });
+    sections.forEach((sec, i) => {
+      sec.classList.toggle('is-active', i === activeEraIndex);
+    });
+  }
+
+  function applyMode(mode: 'continua' | 'decada') {
+    currentMode = mode;
+    if (shell) shell.dataset.mode = mode;
+    document.documentElement.classList.toggle('chrono-monopantalla', mode === 'decada');
+
+    modeBtns.forEach(btn => {
+      const active = btn.dataset.viewMode === mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    if (mode === 'decada') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      setActiveEra(activeEraIndex);
+    } else {
+      const target = sections[activeEraIndex];
+      if (target && activeEraIndex > 0) {
+        target.scrollIntoView({ behavior: 'instant', block: 'start' });
+      }
+    }
+  }
+
+  modeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.viewMode === 'decada' ? 'decada' : 'continua';
+      applyMode(mode);
+    });
+  });
+
+  pills.forEach((pill, idx) => {
+    pill.addEventListener('click', event => {
+      if (currentMode === 'decada') {
+        event.preventDefault();
+        setActiveEra(idx);
+      } else {
+        setActiveEra(idx);
+      }
+    });
+  });
+
+  // Sincronizar década activa durante el scroll en Vista continua
+  const observer = new IntersectionObserver(
+    entries => {
+      if (currentMode !== 'continua') return;
+      const visible = entries
+        .filter(e => e.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      const idx = Number((visible.target as HTMLElement).dataset.eraIndex ?? 0);
+      setActiveEra(idx);
+    },
+    {
+      rootMargin: '-22% 0px -55% 0px',
+      threshold: [0, 0.25, 0.5, 0.75, 1],
+    },
+  );
+  sections.forEach(s => observer.observe(s));
+
+  // En modo "Por década" (monopantalla), la rueda y las flechas cambian de década
+  window.addEventListener(
+    'wheel',
+    event => {
+      if (currentMode !== 'decada' || !desktopQuery.matches) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (Math.abs(event.deltaY) < 12) return;
+
+      event.preventDefault();
+      const now = Date.now();
+      if (now < wheelLockUntil) return;
+      wheelLockUntil = now + 420;
+
+      const dir = event.deltaY > 0 ? 1 : -1;
+      setActiveEra(activeEraIndex + dir);
+    },
+    { passive: false },
+  );
+
+  window.addEventListener('keydown', event => {
+    if (currentMode !== 'decada' || !desktopQuery.matches) return;
+    if (document.querySelector('dialog[open]')) return;
+    const tag = (event.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'PageDown') {
+      event.preventDefault();
+      setActiveEra(activeEraIndex + 1);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'PageUp') {
+      event.preventDefault();
+      setActiveEra(activeEraIndex - 1);
+    }
+  });
+
+  // Desbloqueo de expedientes clasificados para usuarios autenticados
   const desbloqueados = new Set<string>();
 
   if (document.cookie.includes('-auth-token')) {
@@ -212,104 +519,201 @@ const kindLabels: Record<string, string> = {
     padding-top: var(--nav-height);
   }
 
+  .chrono-shell {
+    min-height: var(--slide-height);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
   .chrono-page {
-    max-width: 74rem;
+    flex: 1;
+    width: 100%;
+    max-width: 78rem;
     margin: 0 auto;
-    padding: clamp(2.5rem, 6vh, 4.5rem) 2rem 2rem;
+    padding: clamp(0.65rem, 1.5vh, 1.5rem) 2rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.75rem, 1.6vh, 1.35rem);
   }
 
-  .page-head {
-    text-align: center;
-    max-width: 52rem;
-    margin: 0 auto 4rem;
+  /* ---------- CABECERA COMPACTA + CONMUTADOR DE VISTA + CINTA DE 7 DÉCADAS ---------- */
+  .chrono-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    flex-shrink: 0;
   }
 
-  .lead {
-    margin: 1.5rem auto 0;
-    max-width: 40rem;
+  .chrono-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .chrono-titles {
+    flex: 1;
+    min-width: 18rem;
+  }
+
+  .chrono-titles .eyebrow {
+    font-size: 0.64rem;
+    margin: 0 0 0.15rem;
+  }
+
+  .chrono-heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 1.35rem;
+  }
+
+  .chrono-heading-row .display-title {
+    font-size: clamp(1.65rem, 2.7vw, 2.4rem);
+    margin: 0;
+  }
+
+  .chrono-lead {
+    margin: 0;
     font-family: var(--font-display);
     font-style: italic;
-    font-size: clamp(1rem, 1.7vw, 1.2rem);
-    line-height: 1.6;
+    font-size: clamp(0.84rem, 1.12vw, 0.96rem);
+    line-height: 1.35;
     color: var(--text-muted);
   }
 
-  .head-count {
-    margin: 1rem 0 0;
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--text-faint);
-  }
-
-  .era-nav {
-    margin-top: 2rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.55rem;
-  }
-
-  .era-nav a {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    padding: 0.55rem 0.9rem;
+  .view-switch {
+    display: inline-flex;
     border: 1px solid var(--gold-line);
+    border-radius: 3px;
+    overflow: hidden;
+    background: rgba(21, 17, 15, 0.8);
+    flex-shrink: 0;
+  }
+
+  .view-btn {
+    padding: 0.44rem 0.85rem;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .view-btn + .view-btn {
+    border-left: 1px solid var(--gold-line);
+  }
+
+  .view-btn:hover {
+    color: var(--gold-soft);
+  }
+
+  .view-btn.is-active {
+    background: var(--green);
+    color: var(--bg-deep);
+    font-weight: 500;
+  }
+
+  /* Cinta horizontal de las 7 décadas */
+  .era-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding: 0.35rem 0;
+    background: rgba(10, 8, 7, 0.92);
+    backdrop-filter: blur(10px);
+    z-index: 20;
+  }
+
+  .chrono-shell[data-mode='continua'] .era-strip {
+    position: sticky;
+    top: var(--nav-height);
+    border-bottom: 1px solid rgba(217, 162, 78, 0.16);
+  }
+
+  .era-pill {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.38rem;
+    padding: 0.42rem 0.55rem;
+    border: 1px solid rgba(217, 162, 78, 0.24);
     border-radius: 2px;
-    background: rgba(21, 17, 15, 0.7);
+    background: rgba(21, 17, 15, 0.72);
     text-decoration: none;
     color: inherit;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
   }
 
-  .era-nav a:hover {
+  .era-pill:hover {
     border-color: var(--gold);
-    transform: translateY(-2px);
   }
 
-  .era-nav a span {
+  .era-pill.is-active {
+    border-color: var(--gold);
+    background: linear-gradient(90deg, rgba(217, 162, 78, 0.16), rgba(42, 133, 103, 0.1));
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+
+  .pill-dec {
     font-family: var(--font-mono);
-    font-size: 0.55rem;
-    letter-spacing: 0.18em;
+    font-size: 0.54rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--blood-soft);
+    flex-shrink: 0;
   }
 
-  .era-nav a strong {
-    font-family: var(--font-display);
-    font-size: 0.95rem;
+  .era-pill.is-active .pill-dec {
     color: var(--gold);
-    font-weight: 600;
   }
 
+  .pill-title {
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--gold-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .era-pill.is-active .pill-title {
+    color: var(--gold);
+  }
+
+  /* ---------- LÍNEA TEMPORAL Y DÉCADAS ---------- */
   .timeline {
     display: flex;
     flex-direction: column;
-    gap: 4.5rem;
+    gap: 3rem;
   }
 
   .era {
     display: grid;
-    grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
-    gap: clamp(1.5rem, 4vw, 4rem);
+    grid-template-columns: minmax(13rem, 17.5rem) minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 3rem);
     align-items: start;
-    padding-top: 2rem;
-    border-top: 1px solid rgba(217, 162, 78, 0.2);
-    scroll-margin-top: calc(var(--nav-height) + 1rem);
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(217, 162, 78, 0.22);
+    scroll-margin-top: calc(var(--nav-height) + 3.6rem);
   }
 
   .era-head {
     position: sticky;
-    top: calc(var(--nav-height) + 1.5rem);
+    top: calc(var(--nav-height) + 4rem);
   }
 
   .era-decade {
     margin: 0;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(4rem, 7vw, 6.2rem);
+    font-size: clamp(3.3rem, 5.6vw, 5.1rem);
     line-height: 0.88;
     letter-spacing: -0.04em;
     color: var(--gold);
@@ -323,18 +727,18 @@ const kindLabels: Record<string, string> = {
   }
 
   .era-label {
-    margin: 0.75rem 0 0.25rem;
+    margin: 0.5rem 0 0.15rem;
     font-family: var(--font-mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.24em;
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--blood-soft);
   }
 
   .era-title {
-    margin: 0 0 0.45rem;
+    margin: 0 0 0.35rem;
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
     color: var(--text-main);
   }
 
@@ -342,8 +746,8 @@ const kindLabels: Record<string, string> = {
     margin: 0;
     font-family: var(--font-display);
     font-style: italic;
-    font-size: 0.98rem;
-    line-height: 1.5;
+    font-size: 0.9rem;
+    line-height: 1.42;
     color: var(--green-soft);
   }
 
@@ -352,11 +756,11 @@ const kindLabels: Record<string, string> = {
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.9rem;
+    gap: 0.65rem;
   }
 
   .exp {
-    border: 1px solid rgba(217, 162, 78, 0.22);
+    border: 1px solid rgba(217, 162, 78, 0.24);
     border-radius: 3px;
     background: var(--bg-surface);
     overflow: hidden;
@@ -369,10 +773,10 @@ const kindLabels: Record<string, string> = {
 
   .exp-row {
     display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
-    gap: 0.75rem 1.25rem;
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    gap: 0.65rem 1.15rem;
     align-items: center;
-    padding: 1.2rem 1.35rem;
+    padding: 0.82rem 1.15rem;
     text-decoration: none;
     color: inherit;
   }
@@ -380,49 +784,54 @@ const kindLabels: Record<string, string> = {
   .exp-code {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 0.15rem;
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: 0.58rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--blood-soft);
   }
 
   .exp-code small {
-    font-size: 0.58rem;
+    font-size: 0.54rem;
     color: var(--text-faint);
   }
 
+  .exp-code-bridge {
+    color: var(--green-soft);
+  }
+
   .exp-tags {
-    margin: 0 0 0.35rem;
+    margin: 0 0 0.22rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.35rem;
   }
 
   .tag {
     font-family: var(--font-mono);
-    font-size: 0.55rem;
-    letter-spacing: 0.16em;
+    font-size: 0.52rem;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
-    padding: 0.14rem 0.45rem;
+    padding: 0.1rem 0.4rem;
     border: 1px solid var(--gold-line);
     border-radius: 2px;
     color: var(--text-muted);
+  }
+
+  .tag-kind-cronica {
+    color: var(--gold-soft);
+    background: rgba(217, 162, 78, 0.08);
   }
 
   .tag-class {
     color: var(--blood-soft);
   }
 
-  .tag-kind-relato {
+  .tag-bridge {
     border-color: var(--green-line);
     color: var(--green-soft);
-  }
-
-  .tag-kind-biografia {
-    border-color: rgba(196, 98, 118, 0.5);
-    color: var(--blood-soft);
+    background: rgba(42, 133, 103, 0.12);
   }
 
   .tag-clasificado {
@@ -436,26 +845,41 @@ const kindLabels: Record<string, string> = {
   }
 
   .exp-title {
-    margin: 0 0 0.3rem;
+    margin: 0 0 0.2rem;
     font-family: var(--font-display);
-    font-size: 1.3rem;
-    line-height: 1.18;
+    font-size: 1.14rem;
+    line-height: 1.16;
     color: var(--gold);
+  }
+
+  .exp-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .exp-title a:hover {
+    color: var(--gold-soft);
   }
 
   .exp-summary {
     margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.55;
+    font-size: 0.82rem;
+    line-height: 1.42;
     color: var(--text-muted);
+  }
+
+  .exp-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
   }
 
   .exp-action {
     font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.16em;
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    padding: 0.5rem 0.85rem;
+    padding: 0.4rem 0.75rem;
     border: 1px solid var(--green-line);
     border-radius: 2px;
     color: var(--green-soft);
@@ -463,14 +887,44 @@ const kindLabels: Record<string, string> = {
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
 
-  .exp-row-link:hover .exp-action,
-  .exp-action:hover {
+  .exp-action-primary {
     background: var(--green);
-    color: var(--bg-deep);
     border-color: var(--green);
+    color: var(--bg-deep);
+    font-weight: 500;
+  }
+
+  .exp-action-primary:hover,
+  .exp-action:hover,
+  .exp-row-bridge:hover .exp-action-bridge {
+    background: var(--green-soft);
+    border-color: var(--green-soft);
+    color: var(--bg-deep);
+  }
+
+  .exp-link-ficha {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold-line);
+    padding-bottom: 0.05rem;
+    white-space: nowrap;
+  }
+
+  .exp-link-ficha:hover {
+    color: var(--gold-soft);
+    border-bottom-color: var(--gold);
+  }
+
+  .exp-bridge {
+    border-color: var(--green-line);
+    background: linear-gradient(90deg, rgba(21, 17, 15, 0.9), rgba(14, 24, 20, 0.65));
   }
 
   .exp-clasificado {
@@ -513,16 +967,16 @@ const kindLabels: Record<string, string> = {
   }
 
   .exp-secret-body {
-    padding: 1.5rem 1.75rem 2rem;
+    padding: 1.25rem 1.5rem 1.5rem;
     border-top: 1px solid var(--gold-line);
     background: var(--papel);
     color: #252220;
-    font-size: 1rem;
-    line-height: 1.75;
+    font-size: 0.95rem;
+    line-height: 1.7;
   }
 
   .exp-secret-body :global(p) {
-    margin: 0 0 1rem;
+    margin: 0 0 0.85rem;
   }
 
   .exp-secret-body :global(h3) {
@@ -532,14 +986,86 @@ const kindLabels: Record<string, string> = {
 
   .exp-loading {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: #58564e;
   }
 
-  @media (max-width: 900px) {
+  /* ---------- MODO MONOPANTALLA ("POR DÉCADA") EN ESCRITORIO ---------- */
+  @media (min-width: 1024px) and (min-height: 620px) {
+    :global(html.chrono-monopantalla),
+    :global(html.chrono-monopantalla body) {
+      height: 100%;
+    }
+
+    .chrono-shell[data-mode='decada'] {
+      height: var(--slide-height);
+      max-height: var(--slide-height);
+      overflow: hidden;
+    }
+
+    .chrono-shell[data-mode='decada'] .chrono-page {
+      min-height: 0;
+      padding-bottom: 0.75rem;
+      overflow: hidden;
+      justify-content: flex-start;
+    }
+
+    .chrono-shell[data-mode='decada'] .timeline {
+      flex: 1;
+      min-height: 0;
+      justify-content: center;
+    }
+
+    .chrono-shell[data-mode='decada'] .era {
+      display: none;
+      padding-top: 0.85rem;
+    }
+
+    .chrono-shell[data-mode='decada'] .era.is-active {
+      display: grid;
+    }
+
+    .chrono-shell[data-mode='decada'] .era-head {
+      position: static;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-height: 720px) {
+    .chrono-shell[data-mode='decada'] .chrono-page {
+      padding-top: 0.45rem;
+      padding-bottom: 0.45rem;
+      gap: 0.45rem;
+    }
+
+    .chrono-shell[data-mode='decada'] .era {
+      padding-top: 0.55rem;
+    }
+
+    .chrono-shell[data-mode='decada'] .era-list {
+      gap: 0.45rem;
+    }
+
+    .chrono-shell[data-mode='decada'] .exp-row {
+      padding: 0.56rem 1rem;
+    }
+
+    .chrono-shell[data-mode='decada'] .exp-title {
+      font-size: 1.05rem;
+    }
+
+    .chrono-shell[data-mode='decada'] .exp-summary {
+      font-size: 0.77rem;
+      line-height: 1.32;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .era-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
     .era {
       grid-template-columns: 1fr;
-      gap: 1.5rem;
+      gap: 1.25rem;
     }
     .era-head {
       position: static;
@@ -550,12 +1076,12 @@ const kindLabels: Record<string, string> = {
     .chrono-page {
       padding-inline: 1.25rem;
     }
+    .era-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .exp-row {
       grid-template-columns: 1fr;
       align-items: start;
-    }
-    .exp-action {
-      justify-self: start;
     }
   }
 </style>
