@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import Footer from '../../components/Footer.astro';
 import CharacterCard from '../../components/CharacterCard.astro';
 
 const allCharacters = (await getCollection('characters')).sort(
@@ -13,140 +14,265 @@ const historicos = allCharacters.filter(c => c.data.era === 'historico');
 <Layout
   title="Personajes — Boke Noir"
   description="Fichas de quienes habitan el universo Boke Noir en la Costa del Sol, del presente de las novelas al archivo histórico de los años 60."
+  hideFooter={true}
 >
-  <main class="personajes-page">
-    <header class="page-head">
-      <p class="eyebrow">Quienes habitan esta costa</p>
-      <h1 class="display-title">
-        <span class="gold">Los</span> <span class="light">personajes</span>
-      </h1>
-      <div class="ornament-line"></div>
-      <p class="lead">
-        Unos se dejan fotografiar; otros, por oficio, no. Cada ficha reúne lo que se puede confirmar sin arruinar el misterio.
-      </p>
-    </header>
-
-    <section class="era-group" aria-labelledby="presente-chars">
-      <div class="group-head">
-        <div>
-          <p class="group-kicker">Años 20 · Las novelas</p>
-          <h2 id="presente-chars">Presente de la costa</h2>
-        </div>
-        <p class="group-note">Protagonistas y testigos activos entre Málaga y Marbella.</p>
-      </div>
-      <div class="grid">
-        {presente.map(character => (
-          <CharacterCard character={character} variant="grid" />
-        ))}
-      </div>
-    </section>
-
-    {historicos.length > 0 && (
-      <section class="era-group" aria-labelledby="hist-chars">
-        <div class="group-head">
-          <div>
-            <p class="group-kicker">Archivo histórico · 1941 – 1999</p>
-            <h2 id="hist-chars">Los nombres del pasado</h2>
+  <div class="personajes-shell">
+    <main class="personajes-page">
+      <header class="chars-header">
+        <div class="chars-titles">
+          <p class="eyebrow">Quienes habitan esta costa · Presente a color · Años 60 en archivo</p>
+          <div class="chars-heading-row">
+            <h1 class="display-title">
+              <span class="gold">Los</span> <span class="light">personajes</span>
+            </h1>
+            <p class="chars-lead">
+              Unos se dejan fotografiar; otros, por oficio, solo salen de espaldas. Abre cualquier ficha sin arruinar el misterio.
+            </p>
           </div>
-          <p class="group-note">Quienes levantaron el tablero de la Costa del Sol antes de las novelas publicadas. Cada ficha enlaza a su biografía ampliada.</p>
         </div>
-        <div class="grid grid-hist">
-          {historicos.map(character => (
+
+        <div class="era-tabs" role="tablist" aria-label="Filtrar personajes por época">
+          <button
+            type="button"
+            role="tab"
+            class="era-tab is-active"
+            data-era-filter="all"
+            aria-selected="true"
+          >
+            Todos <span>({allCharacters.length})</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="era-tab"
+            data-era-filter="presente"
+            aria-selected="false"
+          >
+            Presente <span>({presente.length})</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="era-tab"
+            data-era-filter="historico"
+            aria-selected="false"
+          >
+            Años 60 <span>({historicos.length})</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="chars-stage" aria-label="Galería de personajes">
+        <div class="chars-grid" id="chars-grid" data-filter-state="all">
+          {allCharacters.map(character => (
             <CharacterCard character={character} variant="grid" />
           ))}
         </div>
       </section>
-    )}
-  </main>
+    </main>
+
+    <Footer flush={true} />
+  </div>
 </Layout>
+
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-era-filter]')];
+  const grid = document.getElementById('chars-grid');
+  const cards = [...document.querySelectorAll<HTMLElement>('#chars-grid [data-char-era]')];
+
+  function applyFilter(filter: string) {
+    if (grid) grid.dataset.filterState = filter;
+
+    tabs.forEach(tab => {
+      const active = tab.dataset.eraFilter === filter;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    cards.forEach(card => {
+      const era = card.dataset.charEra;
+      card.hidden = filter !== 'all' && era !== filter;
+    });
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const filter = tab.dataset.eraFilter ?? 'all';
+      applyFilter(filter);
+    });
+  });
+</script>
 
 <style>
   :global(body) {
     padding-top: var(--nav-height);
   }
 
+  .personajes-shell {
+    min-height: var(--slide-height);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
   .personajes-page {
-    padding: clamp(2.5rem, 6vh, 4.5rem) 2rem 3rem;
+    flex: 1;
+    width: 100%;
     max-width: 78rem;
     margin: 0 auto;
+    padding: clamp(0.65rem, 1.5vh, 1.5rem) 2rem;
     display: flex;
     flex-direction: column;
-    gap: 4rem;
+    gap: clamp(0.75rem, 1.8vh, 1.5rem);
   }
 
-  .page-head {
-    text-align: center;
-    max-width: 44rem;
-    margin: 0 auto;
+  /* Vista monopantalla sin scroll en escritorio */
+  @media (min-width: 1024px) and (min-height: 620px) {
+    :global(html),
+    :global(body) {
+      height: 100%;
+    }
+
+    .personajes-shell {
+      height: var(--slide-height);
+      max-height: var(--slide-height);
+      overflow: hidden;
+    }
+
+    .personajes-page {
+      min-height: 0;
+      overflow: hidden;
+    }
   }
 
-  .lead {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: clamp(1rem, 1.7vw, 1.2rem);
-    color: var(--text-muted);
-    line-height: 1.6;
-    margin: 1.5rem auto 0;
-  }
-
-  .era-group {
-    display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
-  }
-
-  .group-head {
+  .chars-header {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
     align-items: flex-end;
-    gap: 0.75rem 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--gold-line);
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    flex-shrink: 0;
   }
 
-  .group-kicker {
-    margin: 0 0 0.35rem;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--blood-soft);
+  .chars-titles {
+    flex: 1;
+    min-width: 18rem;
   }
 
-  .group-head h2 {
+  .chars-titles .eyebrow {
+    font-size: 0.64rem;
+    margin: 0 0 0.15rem;
+  }
+
+  .chars-heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 1.35rem;
+  }
+
+  .chars-heading-row .display-title {
+    font-size: clamp(1.65rem, 2.7vw, 2.4rem);
+    margin: 0;
+  }
+
+  .chars-lead {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
-    color: var(--gold);
-  }
-
-  .group-note {
-    margin: 0;
-    max-width: 30rem;
-    font-size: 0.9rem;
+    font-style: italic;
+    font-size: clamp(0.84rem, 1.12vw, 0.96rem);
+    line-height: 1.35;
     color: var(--text-muted);
-    line-height: 1.5;
   }
 
-  /* Grid responsive sin desbordamiento horizontal en escritorio */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 1.5rem;
+  .era-tabs {
+    display: inline-flex;
+    border: 1px solid var(--gold-line);
+    border-radius: 3px;
+    overflow: hidden;
+    background: rgba(21, 17, 15, 0.8);
+    flex-shrink: 0;
+  }
+
+  .era-tab {
+    padding: 0.44rem 0.85rem;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .era-tab + .era-tab {
+    border-left: 1px solid var(--gold-line);
+  }
+
+  .era-tab span {
+    opacity: 0.75;
+  }
+
+  .era-tab:hover {
+    color: var(--gold-soft);
+  }
+
+  .era-tab.is-active {
+    background: var(--green);
+    color: var(--bg-deep);
+    font-weight: 500;
+  }
+
+  .chars-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chars-grid {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.75rem, 1.5vh, 1.15rem) 1rem;
   }
 
-  .grid-hist {
-    grid-template-columns: repeat(auto-fill, minmax(230px, 280px));
+  .chars-grid[data-filter-state='presente'] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .chars-grid[data-filter-state='historico'] {
+    grid-template-columns: repeat(2, minmax(0, 22rem));
+    justify-content: center;
+    gap: 1.5rem;
+  }
+
+  .chars-grid :global([hidden]) {
+    display: none;
+  }
+
+  @media (max-width: 1023px), (max-height: 619px) {
+    .chars-grid,
+    .chars-grid[data-filter-state='presente'] {
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    }
+
+    .chars-grid[data-filter-state='historico'] {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
   }
 
   @media (max-width: 600px) {
     .personajes-page {
       padding-inline: 1.25rem;
     }
-    .grid,
-    .grid-hist {
+
+    .chars-grid,
+    .chars-grid[data-filter-state='presente'],
+    .chars-grid[data-filter-state='historico'] {
       grid-template-columns: 1fr;
     }
   }

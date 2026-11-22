@@ -4,14 +4,17 @@ import type { CollectionEntry } from 'astro:content';
 interface Props {
   character: CollectionEntry<'characters'>;
   /**
-   * "grid": tarjeta del índice (foto + nombre + frase + novelas).
+   * "grid": tarjeta del índice (retrato + época + nombre + frase + novelas).
    * "compact": tarjeta de la sección "Quién aparece" / "Entorno".
    */
   variant?: 'grid' | 'compact';
 }
 
 const { character, variant = 'grid' } = Astro.props;
-const { name, tag, portrait, portraitMode, portraitPosition, novels } = character.data;
+const { name, tag, portrait, portraitMode, portraitPosition, novels, era } = character.data;
+
+const isHistoric = era === 'historico';
+const eraLabel = isHistoric ? 'Años 60' : 'Presente';
 
 const novelLabelMap: Record<string, string> = {
   'las-reglas-de-la-noche': 'Reglas',
@@ -22,8 +25,12 @@ const novelChips = novels.map(slug => novelLabelMap[slug] ?? slug);
 const href = `/personajes/${character.id}`;
 ---
 
-<a class={`card card-${variant}`} href={href}>
-  <div class={`portrait ${portraitMode === 'silhouette' ? 'silhouette' : ''}`}>
+<a
+  class:list={[`card card-${variant}`, { 'is-historic': isHistoric }]}
+  href={href}
+  data-char-era={isHistoric ? 'historico' : 'presente'}
+>
+  <div class:list={['portrait', { silhouette: portraitMode === 'silhouette', 'portrait-historic': isHistoric }]}>
     {portraitMode === 'silhouette' ? (
       <svg viewBox="0 0 100 100" aria-hidden="true">
         {/* Rey de ajedrez — alias canónico Capablanca */}
@@ -47,12 +54,16 @@ const href = `/personajes/${character.id}`;
     )}
   </div>
 
-  <h3 class="name">{name}</h3>
-  <p class="tag">{tag}</p>
-
-  {variant === 'grid' && novelChips.length > 0 && (
-    <p class="novels">{novelChips.join(' · ')}</p>
-  )}
+  <div class="card-copy">
+    {variant === 'grid' && (
+      <span class:list={['era-chip', { 'era-chip-historic': isHistoric }]}>{eraLabel}</span>
+    )}
+    <h3 class="name">{name}</h3>
+    <p class="tag">{tag}</p>
+    {variant === 'grid' && novelChips.length > 0 && (
+      <p class="novels">{novelChips.join(' · ')}</p>
+    )}
+  </div>
 </a>
 
 <style>
@@ -60,21 +71,27 @@ const href = `/personajes/${character.id}`;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.85rem;
-    padding: 1.5rem 1rem;
+    gap: 0.65rem;
+    padding: 1.05rem 0.85rem;
     text-align: center;
     text-decoration: none;
     color: inherit;
-    border: 1px solid rgba(217, 162, 78, 0.14);
-    border-radius: 4px;
-    background: rgba(21, 17, 15, 0.35);
-    transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+    border: 1px solid rgba(217, 162, 78, 0.2);
+    border-radius: 3px;
+    background: rgba(21, 17, 15, 0.52);
+    transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .card.is-historic {
+    border-color: rgba(196, 98, 118, 0.28);
+    background: rgba(18, 14, 13, 0.68);
   }
 
   .card:hover {
     border-color: var(--gold);
-    background: rgba(21, 17, 15, 0.72);
-    transform: translateY(-3px);
+    background: rgba(21, 17, 15, 0.85);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-soft);
   }
 
   .portrait {
@@ -82,9 +99,8 @@ const href = `/personajes/${character.id}`;
     overflow: hidden;
     background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-surface) 100%);
     border: 1px solid var(--gold-line);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-    filter: grayscale(0.7) contrast(1.15) brightness(0.95) sepia(0.1);
-    transition: filter 0.4s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    transition: filter 0.35s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     position: relative;
     display: flex;
     align-items: center;
@@ -92,23 +108,25 @@ const href = `/personajes/${character.id}`;
     flex-shrink: 0;
   }
 
+  /* Solo el archivo histórico de los años 60 va en blanco y negro de época */
+  .portrait.portrait-historic {
+    filter: grayscale(0.92) contrast(1.08) sepia(0.08);
+    border-color: rgba(196, 98, 118, 0.45);
+  }
+
   .card:hover .portrait {
-    filter: grayscale(0) contrast(1.05) brightness(1) sepia(0);
     border-color: var(--gold);
     box-shadow:
-      0 12px 32px rgba(0, 0, 0, 0.6),
-      0 0 24px rgba(217, 162, 78, 0.2);
+      0 12px 28px rgba(0, 0, 0, 0.65),
+      0 0 22px rgba(217, 162, 78, 0.22);
   }
 
   .portrait.silhouette {
     background: radial-gradient(
       circle at 50% 30%,
-      rgba(217, 162, 78, 0.12) 0%,
+      rgba(217, 162, 78, 0.14) 0%,
       var(--bg-deep) 70%
     );
-    filter: none;
-  }
-  .card:hover .portrait.silhouette {
     filter: none;
   }
 
@@ -127,11 +145,39 @@ const href = `/personajes/${character.id}`;
     z-index: 1;
   }
 
+  .card-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    flex: 1;
+    width: 100%;
+  }
+
+  .era-chip {
+    font-family: var(--font-mono);
+    font-size: 0.48rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.08rem 0.38rem;
+    border-radius: 2px;
+    border: 1px solid var(--green-line);
+    color: var(--green-soft);
+    background: rgba(42, 133, 103, 0.1);
+  }
+
+  .era-chip-historic {
+    border-color: rgba(196, 98, 118, 0.45);
+    color: var(--blood-soft);
+    background: rgba(139, 34, 56, 0.14);
+  }
+
   .name {
     font-family: var(--font-display);
     font-weight: 700;
     color: var(--gold);
     margin: 0;
+    line-height: 1.12;
     letter-spacing: -0.005em;
   }
 
@@ -141,32 +187,36 @@ const href = `/personajes/${character.id}`;
     font-weight: 400;
     color: var(--text-muted);
     margin: 0;
-    line-height: 1.45;
+    line-height: 1.35;
   }
 
   .novels {
     font-family: var(--font-mono);
-    letter-spacing: 0.22em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--text-faint);
     margin: 0;
   }
 
   .card-grid .portrait {
-    width: clamp(132px, 14vw, 168px);
-    height: clamp(132px, 14vw, 168px);
+    width: clamp(86px, 9.5vw, 120px);
+    height: clamp(86px, 9.5vw, 120px);
   }
   .card-grid .name {
-    font-size: 1.25rem;
+    font-size: 1.08rem;
   }
   .card-grid .tag {
-    font-size: 0.92rem;
+    font-size: 0.8rem;
     max-width: 16rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .card-grid .novels {
-    font-size: 0.62rem;
+    font-size: 0.54rem;
     margin-top: auto;
-    padding-top: 0.35rem;
+    padding-top: 0.22rem;
   }
 
   .card-compact .portrait {
@@ -179,5 +229,31 @@ const href = `/personajes/${character.id}`;
   .card-compact .tag {
     font-size: 0.82rem;
     max-width: 14rem;
+  }
+
+  @media (min-width: 1024px) and (max-height: 740px) {
+    .card-grid {
+      padding: 0.65rem 0.7rem;
+      gap: 0.42rem;
+    }
+
+    .card-grid .portrait {
+      width: 68px;
+      height: 68px;
+    }
+
+    .card-grid .name {
+      font-size: 0.96rem;
+    }
+
+    .card-grid .tag {
+      font-size: 0.74rem;
+      line-height: 1.28;
+    }
+
+    .card-grid .novels {
+      font-size: 0.5rem;
+      padding-top: 0.15rem;
+    }
   }
 </style>

@@ -10,6 +10,7 @@ cover: '/images/characters/mario-salazar.jpg'
 relatedFiltracion: 'la-pequena-fenicia'
 relatedFichas:
   - mario-salazar
+  - teniente-coronel-valcarcel
   - ray-salazar
 order: 3
 year: 1962

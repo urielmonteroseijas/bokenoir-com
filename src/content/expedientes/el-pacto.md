@@ -10,6 +10,7 @@ cover: '/images/archivo/el-pacto-1962.jpg'
 relatedFiltracion: 'la-pequena-fenicia'
 relatedFichas:
   - mario-salazar
+  - teniente-coronel-valcarcel
   - ray-salazar
 order: 2
 year: 1962
