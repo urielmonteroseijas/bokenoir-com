@@ -1,11 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Footer from '../components/Footer.astro';
 
 type Trazo = {
+  id: string;
   number: string;
+  tabLabel: string;
   eyebrow: string;
   titleGold: string;
   titleLight: string;
+  joinWord?: boolean;
   subtitle: string;
   body: string;     // párrafo de cuerpo (puede contener <em>)
   contrast: string; // bloque "No es..." (puede contener <em>)
@@ -13,7 +17,9 @@ type Trazo = {
 
 const trazos: readonly Trazo[] = [
   {
+    id: 'sol-y-sombra',
     number: '01',
+    tabLabel: 'Sol y Sombra',
     eyebrow: 'El Escenario',
     titleGold: 'Sol y',
     titleLight: 'Sombra',
@@ -22,7 +28,9 @@ const trazos: readonly Trazo[] = [
     contrast: 'No es Nordic Noir deprimente ni detectives con gabardina bajo la lluvia de Seattle. Aquí no llueve, aquí se suda.',
   },
   {
+    id: 'la-risa-nerviosa',
     number: '02',
+    tabLabel: 'La Risa Nerviosa',
     eyebrow: 'El Tono',
     titleGold: 'La Risa',
     titleLight: 'Nerviosa',
@@ -31,7 +39,9 @@ const trazos: readonly Trazo[] = [
     contrast: 'No es parodia ni comedia absurda. La gente muere, sangra y sufre de verdad. No nos reímos del crimen, nos reímos con los criminales para no llorar.',
   },
   {
+    id: 'tech-noir',
     number: '03',
+    tabLabel: 'Tech Noir',
     eyebrow: 'Géneros Cruzados',
     titleGold: 'Tech',
     titleLight: 'Noir',
@@ -40,19 +50,25 @@ const trazos: readonly Trazo[] = [
     contrast: 'No es novela policiaca de procedimiento ni ciencia ficción de naves espaciales. La tecnología es herramienta del crimen, no su protagonista.',
   },
   {
+    id: 'supervivientes',
     number: '04',
+    tabLabel: 'Supervivientes',
     eyebrow: 'Los Personajes',
     titleGold: 'Super',
     titleLight: 'vivientes',
+    joinWord: true,
     subtitle: 'No hay héroes — solo supervivientes',
     body: 'Protagonistas amorales, vagos, hedonistas o rotos que hacen lo correcto por las razones equivocadas (o viceversa). <em>Ray Salazar te salvará la vida, pero te cobrará la gasolina del Ferrari.</em>',
     contrast: 'No hay héroes de una pieza, policías intachables ni villanos de opereta que explican su plan. Aquí no hay lecciones morales, solo consecuencias.',
   },
   {
+    id: 'metaliteratura',
     number: '05',
+    tabLabel: 'Metaliteratura',
     eyebrow: 'La Estructura',
     titleGold: 'Meta',
     titleLight: 'literatura',
+    joinWord: true,
     subtitle: 'Un ecosistema vivo',
     body: 'El autor es un personaje, los negocios ficticios tienen webs reales, las tramas saltan del libro a internet. Es una experiencia inmersiva.',
     contrast: 'No es una novela cerrada que empieza en la página 1 y acaba en la 300. <em>El Boke Noir no se lee; se habita.</em>',
@@ -65,381 +81,630 @@ type Declaracion = {
 };
 
 const declaraciones: readonly Declaracion[] = [
-  { texto: 'No creo en las reglas',                subtexto: 'me gusta romper hasta las mías' },
-  { texto: 'No creo en héroes',                    subtexto: 'mis personajes son humanos y se equivocan como todos los demás' },
-  { texto: 'No creo en villanos arquetípicos',     subtexto: 'todos tenemos nuestros defectos' },
-  { texto: 'No escribo para hacerme rico',         subtexto: 'pero, si lo hago, cambiaré de opinión' },
+  { texto: 'No creo en las reglas', subtexto: 'me gusta romper hasta las mías' },
+  { texto: 'No creo en héroes', subtexto: 'mis personajes son humanos y se equivocan como todos los demás' },
+  { texto: 'No creo en villanos arquetípicos', subtexto: 'todos tenemos nuestros defectos' },
+  { texto: 'No escribo para hacerme rico', subtexto: 'pero, si lo hago, cambiaré de opinión' },
 ];
+
+const tabs = [
+  ...trazos.map((t, idx) => ({ id: t.id, number: t.number, label: t.tabLabel, index: idx })),
+  { id: 'cuatro-no-creos', number: '06', label: 'Cuatro no creos', index: trazos.length },
+] as const;
 ---
 
 <Layout
-  title="El género — Boke Noir"
-  description="Manifiesto del género Boke Noir: novela negra malaguita. Cinco trazos que definen un estilo propio en la Costa del Sol."
+  title="Manifiesto del género — Boke Noir"
+  description="Manifiesto del género Boke Noir: novela negra malaguita. Cinco trazos y cuatro declaraciones que definen un estilo propio en la Costa del Sol."
+  hideFooter={true}
 >
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-content">
-      <p class="hero-tagline">Cómo leer esto</p>
-      <h1 class="hero-title">
-        <span class="title-gold">Boke</span>
-        <span class="title-light">Noir</span>
-      </h1>
-      <p class="hero-subtitle">
-        Una nueva forma de entender el crimen se ha asentado en la Costa del Sol.
-        Cinco trazos para leer lo que se filtró — y para entender por qué se
-        parece tanto a la realidad.
-      </p>
-      <a href="#manifiesto" class="hero-scroll-cue">
-        <span>Manifiesto</span>
-        <span>↓</span>
-      </a>
-    </div>
-  </section>
+  <div class="manifesto-shell">
+    <main class="manifesto-page">
+      <header class="manifesto-header">
+        <div class="manifesto-titles">
+          <p class="eyebrow">Cómo leer esto · Manifiesto del género</p>
+          <div class="manifesto-heading-row">
+            <h1 class="display-title">
+              <span class="gold">Boke</span><span class="light">Noir</span>
+            </h1>
+            <p class="manifesto-lead">
+              Cinco trazos y cuatro declaraciones para entender la novela negra malaguita —y por qué se parece tanto a la realidad.
+            </p>
+          </div>
+        </div>
 
-  <!-- MANIFIESTO -->
-  <section id="manifiesto" class="manifiesto" aria-label="Manifiesto del género">
-    {trazos.map(t => (
-      <article class="manifiesto-section">
-        <span class="manifiesto-number" aria-hidden="true">{t.number}</span>
-        <p class="manifiesto-eyebrow">{t.eyebrow}</p>
-        <h2 class="manifiesto-title">
-          <span class="title-gold">{t.titleGold}</span>{' '}
-          <span class="title-light">{t.titleLight}</span>
-        </h2>
-        <p class="manifiesto-subtitle">{t.subtitle}</p>
-        <p class="manifiesto-body" set:html={t.body} />
-        <p class="manifiesto-no" set:html={t.contrast} />
-      </article>
-    ))}
-  </section>
+        <div class="manifesto-tabs" role="tablist" aria-label="Secciones del manifiesto">
+          {tabs.map((tab, idx) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${tab.id}`}
+              class:list={['m-tab', { 'is-active': idx === 0 }]}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls={`panel-${tab.id}`}
+              data-m-tab={idx}
+            >
+              <span class="m-tab-num">{tab.number}</span>
+              <strong class="m-tab-label">{tab.label}</strong>
+            </button>
+          ))}
+        </div>
+      </header>
 
-  <!-- DECLARACIONES — cierre tipográfico -->
-  <section class="declaraciones" aria-label="Declaraciones del autor">
-    <div class="section-header">
-      <p class="eyebrow">El autor declara</p>
-      <h2 class="display-title">
-        <span class="gold">Cuatro</span> <span class="light">no creos</span>
-      </h2>
-      <div class="ornament-line"></div>
-    </div>
+      <div class="manifesto-stage">
+        {trazos.map((t, idx) => (
+          <section
+            role="tabpanel"
+            id={`panel-${t.id}`}
+            aria-labelledby={`tab-${t.id}`}
+            class:list={['m-panel m-panel-trazo', { 'is-active': idx === 0 }]}
+            data-m-panel={idx}
+            hidden={idx !== 0}
+          >
+            <div class="trazo-left">
+              <span class="trazo-big-num" aria-hidden="true">{t.number}</span>
+              <p class="trazo-eyebrow">Trazo {t.number} · {t.eyebrow}</p>
+              <h2 class="trazo-title">
+                <span class="title-gold">{t.titleGold}</span>{t.joinWord ? '' : ' '}<span class="title-light">{t.titleLight}</span>
+              </h2>
+              <p class="trazo-subtitle">{t.subtitle}</p>
+              <div class="panel-nav">
+                <button type="button" class="nav-step" data-m-step="-1" disabled={idx === 0}>
+                  ← Anterior
+                </button>
+                <span class="nav-progress">{t.number} / 06</span>
+                <button type="button" class="nav-step nav-step-primary" data-m-step="1">
+                  Siguiente →
+                </button>
+              </div>
+            </div>
 
-    <ol class="declaraciones-list">
-      {declaraciones.map((d, i) => {
-        const [first, ...rest] = d.texto.split(' ');
-        return (
-          <li class="declaracion">
-            <span class="declaracion-numero" aria-hidden="true">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <h3 class="declaracion-texto">
-              <span class="title-gold">{first}</span>{' '}
-              <span class="title-light">{rest.join(' ')}</span>
-            </h3>
-            <p class="declaracion-subtexto">{d.subtexto}</p>
-          </li>
-        );
-      })}
-    </ol>
+            <div class="trazo-right">
+              <article class="trazo-card trazo-card-yes">
+                <p class="card-kicker">Qué es Boke Noir</p>
+                <p class="trazo-body" set:html={t.body} />
+              </article>
 
-    <div class="declaraciones-cierre">
-      <span class="line" aria-hidden="true"></span>
-      <img class="seal" src="/images/branding/sello_boke_noir.png" alt="Sello Boke Noir" />
-      <span class="line" aria-hidden="true"></span>
-    </div>
-  </section>
+              <article class="trazo-card trazo-card-no">
+                <p class="card-kicker card-kicker-no">Qué no es</p>
+                <p class="trazo-contrast" set:html={t.contrast} />
+              </article>
+            </div>
+          </section>
+        ))}
+
+        <section
+          role="tabpanel"
+          id="panel-cuatro-no-creos"
+          aria-labelledby="tab-cuatro-no-creos"
+          class="m-panel m-panel-decl"
+          data-m-panel={trazos.length}
+          hidden
+        >
+          <div class="decl-top">
+            <div>
+              <p class="trazo-eyebrow">06 · El autor declara</p>
+              <h2 class="decl-heading">
+                <span class="title-gold">Cuatro</span> <span class="title-light">no creos</span>
+              </h2>
+            </div>
+            <div class="decl-seal-box">
+              <img class="decl-seal" src="/images/branding/sello_boke_noir.png" alt="Sello Boke Noir" width="44" height="44" />
+              <div class="panel-nav">
+                <button type="button" class="nav-step" data-m-step="-1">← Anterior</button>
+                <a class="nav-step nav-step-primary" href="/novelas">Ir a Novelas →</a>
+              </div>
+            </div>
+          </div>
+
+          <ol class="decl-grid">
+            {declaraciones.map((d, i) => {
+              const [first, ...rest] = d.texto.split(' ');
+              return (
+                <li class="decl-card">
+                  <span class="decl-num">{String(i + 1).padStart(2, '0')}</span>
+                  <h3 class="decl-text">
+                    <span class="title-gold">{first}</span>{' '}
+                    <span class="title-light">{rest.join(' ')}</span>
+                  </h3>
+                  <p class="decl-sub">{d.subtexto}</p>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      </div>
+    </main>
+
+    <Footer flush={true} />
+  </div>
 </Layout>
 
+<script>
+  const tabBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-m-tab]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-m-panel]')];
+  const stepBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-m-step]')];
+  const desktopQuery = window.matchMedia('(min-width: 1024px) and (min-height: 620px)');
+
+  let activeIdx = 0;
+  let wheelLockUntil = 0;
+
+  function setTab(index: number) {
+    activeIdx = Math.max(0, Math.min(panels.length - 1, index));
+
+    tabBtns.forEach((btn, i) => {
+      const active = i === activeIdx;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    panels.forEach((panel, i) => {
+      const active = i === activeIdx;
+      panel.classList.toggle('is-active', active);
+      panel.hidden = !active;
+    });
+  }
+
+  tabBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => setTab(idx));
+  });
+
+  stepBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const delta = Number(btn.dataset.mStep ?? 0);
+      setTab(activeIdx + delta);
+    });
+  });
+
+  window.addEventListener(
+    'wheel',
+    event => {
+      if (!desktopQuery.matches) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (Math.abs(event.deltaY) < 12) return;
+
+      event.preventDefault();
+      const now = Date.now();
+      if (now < wheelLockUntil) return;
+      wheelLockUntil = now + 420;
+
+      const dir = event.deltaY > 0 ? 1 : -1;
+      setTab(activeIdx + dir);
+    },
+    { passive: false },
+  );
+
+  window.addEventListener('keydown', event => {
+    if (!desktopQuery.matches) return;
+    if (document.querySelector('dialog[open]')) return;
+    const tag = (event.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'PageDown') {
+      event.preventDefault();
+      setTab(activeIdx + 1);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'PageUp') {
+      event.preventDefault();
+      setTab(activeIdx - 1);
+    }
+  });
+</script>
+
 <style>
-  main { padding: 0; }
-  :global(body) { padding-top: var(--nav-height); }
+  :global(body) {
+    padding-top: var(--nav-height);
+  }
 
-  /* HERO */
-  .hero {
-    min-height: min(76svh, 46rem);
+  :global(.title-gold) {
+    color: var(--gold);
+  }
+
+  :global(.title-light) {
+    color: var(--text-main);
+  }
+
+  .manifesto-shell {
+    min-height: var(--slide-height);
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: clamp(3rem, 8vh, 6rem) 2rem;
-    position: relative;
-  }
-
-  .hero-content {
-    text-align: center;
-    max-width: var(--max-line);
-  }
-
-  .hero-tagline {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.4em;
-    color: var(--blood-soft);
-    margin: 0 0 1.5rem;
-  }
-
-  .hero-title {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: clamp(3.5rem, 12vw, 8rem);
-    line-height: 0.95;
-    letter-spacing: -0.02em;
-    margin: 0 0 1.5rem;
-    font-variation-settings: 'opsz' 144, 'SOFT' 50;
-  }
-
-  .hero-subtitle {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-style: italic;
-    font-size: clamp(1.125rem, 2.2vw, 1.5rem);
-    line-height: 1.45;
-    color: var(--text-muted);
-    margin: 0 0 2.5rem;
-  }
-
-  .hero-scroll-cue {
-    display: inline-flex;
     flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--text-faint);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
-    text-decoration: none;
-    animation: float 2.4s ease-in-out infinite;
-  }
-  .hero-scroll-cue:hover { color: var(--gold); }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(0.4rem); }
+    justify-content: space-between;
   }
 
-  /* SHARED bicolor titles helpers (scoped to this page) */
-  :global(.title-gold) { color: var(--gold); }
-  :global(.title-light) { color: var(--text-main); }
-
-  /* MANIFIESTO */
-  .manifiesto {
-    padding: 0 2rem;
-  }
-
-  .manifiesto-section {
-    max-width: var(--max-content);
+  .manifesto-page {
+    flex: 1;
+    width: 100%;
+    max-width: 78rem;
     margin: 0 auto;
-    padding: clamp(3.5rem, 8vh, 6rem) 0;
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-    align-content: center;
+    padding: clamp(0.65rem, 1.5vh, 1.5rem) 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.75rem, 1.6vh, 1.35rem);
   }
 
-  .manifiesto-section + .manifiesto-section {
-    border-top: 1px solid rgba(217, 162, 78, 0.12);
-  }
+  /* Vista monopantalla sin scroll en escritorio */
+  @media (min-width: 1024px) and (min-height: 620px) {
+    :global(html),
+    :global(body) {
+      height: 100%;
+    }
 
-  .manifiesto-number {
-    position: absolute;
-    top: clamp(2rem, 7vh, 5rem);
-    left: -3rem;
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 8rem;
-    line-height: 1;
-    color: rgba(217, 162, 78, 0.06);
-    pointer-events: none;
-    user-select: none;
-    font-variation-settings: 'opsz' 144;
-  }
+    .manifesto-shell {
+      height: var(--slide-height);
+      max-height: var(--slide-height);
+      overflow: hidden;
+    }
 
-  @media (max-width: 900px) {
-    .manifiesto-number {
-      position: static;
-      font-size: 5rem;
-      text-align: center;
-      margin-bottom: -3rem;
+    .manifesto-page {
+      min-height: 0;
+      overflow: hidden;
     }
   }
 
-  .manifiesto-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.32em;
-    color: var(--blood-soft);
+  /* ---------- CABECERA Y SELECTOR DE 6 PESTAÑAS ---------- */
+  .manifesto-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .manifesto-titles .eyebrow {
+    font-size: 0.64rem;
+    margin: 0 0 0.15rem;
+  }
+
+  .manifesto-heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 1.35rem;
+  }
+
+  .manifesto-heading-row .display-title {
+    font-size: clamp(1.65rem, 2.7vw, 2.4rem);
     margin: 0;
   }
 
-  .manifiesto-title {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(2.25rem, 6vw, 4.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.015em;
+  .manifesto-lead {
     margin: 0;
-    font-variation-settings: 'opsz' 144, 'SOFT' 40;
-  }
-
-  .manifiesto-subtitle {
     font-family: var(--font-display);
     font-style: italic;
-    font-weight: 400;
-    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    font-size: clamp(0.84rem, 1.12vw, 0.96rem);
+    line-height: 1.35;
     color: var(--text-muted);
+  }
+
+  .manifesto-tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .m-tab {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid rgba(217, 162, 78, 0.24);
+    border-radius: 2px;
+    background: rgba(21, 17, 15, 0.72);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .m-tab:hover {
+    border-color: var(--gold);
+  }
+
+  .m-tab.is-active {
+    border-color: var(--gold);
+    background: linear-gradient(90deg, rgba(217, 162, 78, 0.16), rgba(42, 133, 103, 0.1));
+    box-shadow: inset 0 -2px 0 var(--gold);
+  }
+
+  .m-tab-num {
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    letter-spacing: 0.12em;
+    color: var(--blood-soft);
+    flex-shrink: 0;
+  }
+
+  .m-tab.is-active .m-tab-num {
+    color: var(--gold);
+  }
+
+  .m-tab-label {
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--gold-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .m-tab.is-active .m-tab-label {
+    color: var(--gold);
+  }
+
+  /* ---------- ESCENARIO CENTRAL ---------- */
+  .manifesto-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .m-panel {
+    width: 100%;
+  }
+
+  .m-panel[hidden] {
+    display: none;
+  }
+
+  .m-panel-trazo {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+    gap: clamp(1.5rem, 3.5vw, 3rem);
+    align-items: center;
+  }
+
+  .trazo-left {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .trazo-big-num {
+    position: absolute;
+    top: -2.2rem;
+    left: -0.5rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(5.5rem, 10vw, 8.5rem);
+    line-height: 1;
+    color: rgba(217, 162, 78, 0.08);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .trazo-eyebrow {
     margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--blood-soft);
   }
 
-  .manifiesto-body {
-    font-family: var(--font-body);
-    font-size: 1.0625rem;
-    line-height: 1.7;
-    color: var(--text-main);
-    max-width: var(--max-line);
+  .trazo-title {
     margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.4rem, 4.6vw, 4.1rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
   }
 
-  .manifiesto-body :global(em) {
-    color: var(--green);
-    font-style: italic;
-    font-weight: 500;
-  }
-
-  .manifiesto-no {
-    margin-top: 0.5rem;
+  .trazo-subtitle {
+    margin: 0.2rem 0 0.85rem;
     font-family: var(--font-display);
     font-style: italic;
-    font-weight: 400;
-    font-size: 1.05rem;
-    color: var(--blood-soft);
-    max-width: var(--max-line);
+    font-size: clamp(1rem, 1.55vw, 1.28rem);
+    color: var(--text-muted);
   }
 
-  .manifiesto-no :global(em) {
-    color: var(--green);
+  .panel-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .nav-step {
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 2px;
+    background: rgba(21, 17, 15, 0.72);
+    color: var(--gold-soft);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+
+  .nav-step:hover:not(:disabled) {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .nav-step:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .nav-step-primary {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--bg-deep);
+    font-weight: 500;
+  }
+
+  .nav-step-primary:hover:not(:disabled) {
+    background: var(--green-soft);
+    border-color: var(--green-soft);
+    color: var(--bg-deep);
+  }
+
+  .nav-progress {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.16em;
+    color: var(--text-faint);
+  }
+
+  .trazo-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .trazo-card {
+    padding: clamp(1.05rem, 2.2vh, 1.55rem) 1.5rem;
+    border: 1px solid var(--gold-line);
+    border-left: 3px solid var(--gold);
+    border-radius: 3px;
+    background: var(--bg-surface);
+  }
+
+  .trazo-card-no {
+    border-color: rgba(168, 58, 79, 0.35);
+    border-left-color: var(--blood-soft);
+    background: rgba(21, 14, 15, 0.75);
+  }
+
+  .card-kicker {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green-soft);
+  }
+
+  .card-kicker-no {
+    color: var(--blood-soft);
+  }
+
+  .trazo-body {
+    margin: 0;
+    font-size: clamp(0.96rem, 1.3vw, 1.12rem);
+    line-height: 1.62;
+    color: var(--text-main);
+  }
+
+  .trazo-contrast {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(0.94rem, 1.25vw, 1.08rem);
+    line-height: 1.55;
+    color: #d68b98;
+  }
+
+  .trazo-body :global(em),
+  .trazo-contrast :global(em) {
+    color: var(--green-soft);
     font-style: italic;
     font-weight: 500;
   }
 
-  /* DECLARACIONES */
-  .declaraciones {
-    padding: 0 2rem;
-    max-width: 70rem;
-    margin: 0 auto;
-    position: relative;
+  /* ---------- PANEL 06 · CUATRO NO CREOS ---------- */
+  .m-panel-decl {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
   }
 
-  .declaraciones-list {
+  .decl-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .decl-heading {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.85rem, 3vw, 2.65rem);
+    line-height: 1.05;
+  }
+
+  .decl-seal-box {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .decl-seal {
+    width: 2.75rem;
+    height: 2.75rem;
+    object-fit: contain;
+    filter: drop-shadow(0 0 10px rgba(217, 162, 78, 0.35));
+  }
+
+  .decl-grid {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
   }
 
-  .declaracion {
+  .decl-card {
     position: relative;
-    padding: clamp(3rem, 7vh, 5.5rem) 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    padding: clamp(0.95rem, 2vh, 1.35rem) 1.35rem;
+    border: 1px solid rgba(217, 162, 78, 0.25);
+    border-left: 2px solid var(--gold);
+    border-radius: 3px;
+    background: var(--bg-surface);
   }
 
-  .declaracion::before {
-    content: '';
+  .decl-num {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      var(--gold-line) 50%,
-      transparent 100%
-    );
-    z-index: -1;
+    top: 0.65rem;
+    right: 0.95rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    color: var(--gold-dim);
   }
 
-  .declaracion:nth-child(odd)  { text-align: left; }
-  .declaracion:nth-child(even) { text-align: right; }
-
-  .declaracion-numero {
+  .decl-text {
+    margin: 0 0 0.35rem;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: clamp(4rem, 10vw, 8rem);
-    line-height: 1;
-    color: rgba(217, 162, 78, 0.07);
-    position: absolute;
-    top: -2rem;
-    pointer-events: none;
-    user-select: none;
-    font-variation-settings: 'opsz' 144;
-  }
-
-  .declaracion:nth-child(odd) .declaracion-numero  { right: 0; }
-  .declaracion:nth-child(even) .declaracion-numero { left: 0; }
-
-  .declaracion-texto {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(1.75rem, 4.5vw, 3.25rem);
+    font-size: clamp(1.18rem, 1.75vw, 1.5rem);
     line-height: 1.15;
-    letter-spacing: -0.01em;
-    margin: 0 0 1rem;
-    font-variation-settings: 'opsz' 144, 'SOFT' 40;
   }
 
-  .declaracion-subtexto {
+  .decl-sub {
+    margin: 0;
     font-family: var(--font-display);
     font-style: italic;
-    font-weight: 400;
-    font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+    font-size: clamp(0.86rem, 1.15vw, 0.98rem);
+    line-height: 1.42;
     color: var(--text-muted);
-    margin: 0;
   }
 
-  .declaraciones-cierre {
-    margin-top: calc(var(--rhythm) * 0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
-  }
+  @media (max-width: 1023px), (max-height: 619px) {
+    .manifesto-tabs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 
-  @media (max-width: 900px) {
-    .hero,
-    .manifiesto-section,
-    .declaracion {
-      min-height: auto;
+    .m-panel-trazo,
+    .decl-grid {
+      grid-template-columns: 1fr;
     }
   }
 
-  @media (max-height: 760px) and (min-width: 901px) {
-    .hero-title { font-size: 5.5rem; }
-    .hero-subtitle { margin-bottom: 1.5rem; }
-    .manifiesto-section { gap: 1rem; }
-    .manifiesto-title { font-size: 3rem; }
-    .manifiesto-body { font-size: 0.95rem; line-height: 1.55; }
-    .declaracion-texto { font-size: 2.6rem; }
-  }
+  @media (max-width: 600px) {
+    .manifesto-page {
+      padding-inline: 1.25rem;
+    }
 
-  .declaraciones-cierre .line {
-    width: 4rem;
-    height: 1px;
-    background: var(--gold);
-    opacity: 0.5;
-  }
-
-  .declaraciones-cierre .seal {
-    width: 3.5rem;
-    height: 3.5rem;
-    object-fit: contain;
-    opacity: 0.75;
-    filter: drop-shadow(0 0 12px rgba(217, 162, 78, 0.3));
+    .manifesto-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 </style>
